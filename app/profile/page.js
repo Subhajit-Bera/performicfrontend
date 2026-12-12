@@ -101,6 +101,7 @@ import CompleteProfileModal from '../components/CompleteProfileModal';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import api from '../utils/api';
+import { ProfilePageSkeleton, StreamListSkeleton } from '../components/Skeleton';
 import { User, Mail, Phone, MapPin, GraduationCap, Building2, HelpCircle, FileText, CheckCircle, Clock } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 import Link from 'next/link';
@@ -142,7 +143,13 @@ function ProfilePageContent() {
     }, [isAuthenticated, loading, router, searchParams]);
 
     if (loading || !user) {
-        return <div className="min-h-screen flex items-center justify-center">Loading profile...</div>;
+        return (
+            <>
+                <Header />
+                <ProfilePageSkeleton />
+                <Footer />
+            </>
+        );
     }
 
     return (
@@ -188,7 +195,7 @@ function ProfilePageContent() {
                             <FileText className="text-accent" size={24} /> My University Applications ({applications.length})
                         </h2>
                         {loadingApps ? (
-                            <div className="text-center py-6 text-text-secondary text-sm">Loading applications...</div>
+                            <StreamListSkeleton count={3} />
                         ) : applications.length === 0 ? (
                             <div className="text-center py-8 bg-secondary/20 rounded-lg p-6">
                                 <p className="text-text-secondary text-sm mb-4">You have not submitted applications to any universities yet.</p>

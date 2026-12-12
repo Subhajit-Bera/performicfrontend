@@ -616,6 +616,7 @@ import { MapPin, Building, Award, Ruler, BookOpen, Briefcase, Sparkles, CheckCir
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'sonner';
 import { DetailPageSkeleton } from '@/app/components/Skeleton';
+import CampusGallery from '../../components/CampusGallery';
 
 const DetailItem = ({ icon, label, value }) => (
     <div className="flex items-start gap-3">
@@ -703,30 +704,30 @@ export default function UniversityDetailPage() {
             <main className="pt-20 bg-background min-h-screen">
                 <div className="container mx-auto px-4 py-8">
                     {/* --- Header Section --- */}
-                    <div className="relative w-full h-64 md:h-80 rounded-xl overflow-hidden mb-8 md:mb-0">
+                    <div className="relative w-full h-64 md:h-80 rounded-xl overflow-hidden mb-8">
                         <Image src={university.image_url} alt={university.name} fill style={{ objectFit: 'cover' }} priority />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
                         
                         {university.admission_open && (
-                            <div className="absolute top-4 left-4 bg-white text-blue-900 text-sm font-bold px-3 py-1.5 rounded-md shadow-lg animate-pulse">
-                                ADMISSION {university.admission_year} OPEN
+                            <div className="absolute top-4 left-4 bg-[#9F1239] text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-md shadow-sm uppercase tracking-wider">
+                                Admission {university.admission_year} Open
                             </div>
                         )}
                         
-                        <div className="absolute bottom-6 left-6 text-white max-w-[calc(100%-180px)]">
-                            <h1 className="text-3xl md:text-5xl font-bold">{university.name}</h1>
-                            <p className="flex items-center gap-2 mt-2"><MapPin size={18} /> {university.location}</p>
+                        <div className="absolute bottom-6 left-6 text-white max-w-[calc(100%-3rem)] md:max-w-[calc(100%-180px)]">
+                            <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold">{university.name}</h1>
+                            <p className="flex items-center gap-2 mt-2 text-sm sm:text-base text-white/90"><MapPin size={18} /> {university.location}</p>
                         </div>
                         
                         <div className="absolute top-4 right-4 hidden md:block">
-                             <button onClick={handleApply} className="bg-accent text-white font-bold py-3 px-8 rounded-lg hover:bg-accent-hover transition-all duration-300 transform hover:scale-105 shadow-lg">
+                             <button onClick={handleApply} className="btn-primary btn-lg shadow-sm">
                                 Apply Now
                             </button>
                         </div>
                     </div>
                      {/* Mobile Apply Button */}
-                    <div className="md:hidden mt-[-2rem] mb-8 flex justify-center z-10 relative">
-                        <button onClick={handleApply} className="bg-accent text-white font-bold py-3 px-12 rounded-lg hover:bg-accent-hover transition-colors duration-300 shadow-lg">
+                    <div className="md:hidden mb-8 flex justify-center">
+                        <button onClick={handleApply} className="btn-primary btn-md w-full">
                             Apply Now
                         </button>
                     </div>
@@ -734,12 +735,12 @@ export default function UniversityDetailPage() {
                     {/* --- Main Content Grid --- */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         <div className="lg:col-span-2 space-y-8">
-                            <div className="bg-primary p-6 rounded-xl border border-secondary">
+                            <div className="surface p-6">
                                 <h2 className="text-2xl font-bold mb-4">About {university.name}</h2>
                                 <p className="text-text-secondary leading-relaxed">{university.description}</p>
                             </div>
 
-                            <div className="bg-primary p-6 rounded-xl border border-secondary">
+                            <div className="surface p-6">
                                 <h2 className="text-2xl font-bold mb-6">University Details</h2>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-8">
                                     <DetailItem icon={<Award size={22} className="text-accent" />} label="Established Year" value={university.details?.established_year || 'N/A'} />
@@ -748,8 +749,14 @@ export default function UniversityDetailPage() {
                                     <DetailItem icon={<Ruler size={22} className="text-accent" />} label="Campus Size" value={university.details?.campus_size_acres ? `${university.details.campus_size_acres} Acres` : 'N/A'} />
                                 </div>
                             </div>
+
+                            <CampusGallery
+                                galleryImages={university.gallery_images || university.details?.gallery_images || []}
+                                heroImage={university.image_url}
+                                universityName={university.name}
+                            />
                             
-                            <div className="bg-primary rounded-xl border border-secondary">
+                            <div className="surface overflow-hidden">
                                 <div className="flex border-b border-secondary">
                                     <button onClick={() => setActiveTab('Courses')} className={`py-3 px-6 font-semibold transition-colors ${activeTab === 'Courses' ? 'text-accent border-b-2 border-accent' : 'text-text-secondary hover:text-text'}`}>
                                         <BookOpen className="inline-block mr-2" size={18} /> Courses & Fees

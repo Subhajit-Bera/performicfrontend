@@ -41,12 +41,29 @@ function PartnerTile({ partner }) {
     );
 }
 
+function PartnerSkeletonTile() {
+    return (
+        <div className="surface flex w-[18.5rem] shrink-0 items-center gap-4 p-5 animate-pulse">
+            <div className="h-16 w-24 shrink-0 rounded-lg bg-ink-700" />
+            <div className="flex-1 space-y-2">
+                <div className="h-4 w-2/3 rounded bg-ink-700" />
+                <div className="h-3 w-full rounded bg-ink-700/70" />
+                <div className="h-3 w-1/3 rounded bg-ink-700/70" />
+            </div>
+        </div>
+    );
+}
+
 export default function CareerPartners() {
     const [partners, setPartners] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         let alive = true;
-        api.get('/partners').then((res) => alive && setPartners(res.data)).catch(() => {});
+        api.get('/partners')
+            .then((res) => alive && setPartners(res.data))
+            .catch(() => {})
+            .finally(() => alive && setLoading(false));
         return () => { alive = false; };
     }, []);
 
@@ -61,7 +78,11 @@ export default function CareerPartners() {
             </div>
 
             <Reveal delay={0.1} className="mt-12">
-                {partners.length > 0 ? (
+                {loading ? (
+                    <div className="flex gap-4 overflow-hidden px-5 sm:px-6">
+                        {[0, 1, 2, 3].map((i) => <PartnerSkeletonTile key={i} />)}
+                    </div>
+                ) : partners.length > 0 ? (
                     <Marquee duration={80}>
                         {partners.map((p) => <PartnerTile key={p.id} partner={p} />)}
                     </Marquee>

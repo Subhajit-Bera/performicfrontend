@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import api from '@/app/utils/api';
 import { toast } from 'sonner';
 import { Search, UserCheck } from 'lucide-react';
+import { StreamListSkeleton } from '@/app/components/Skeleton';
 
 export default function ReferStudentPage() {
     const [name, setName] = useState('');
@@ -55,7 +56,9 @@ export default function ReferStudentPage() {
                 </form>
                 
                 <div className="space-y-3">
-                    {searchResults.map(user => (
+                    {loading ? (
+                        <StreamListSkeleton count={3} />
+                    ) : searchResults.map(user => (
                         <div key={user.id} className="bg-secondary/50 p-4 rounded-lg flex justify-between items-center">
                             <div>
                                 <p className="font-semibold text-text">{user.full_name}</p>

@@ -1308,7 +1308,7 @@ const FormTextarea = ({ label, name, value, onChange, placeholder, rows = 3 }) =
 export default function UniversityForm({ onSave, initialData }) {
     const [formData, setFormData] = useState({
         name: '', location: '', stream_ids: [], rating: '0.0',
-        description: '', image_url: '',
+        description: '', image_url: '', gallery_images: [],
         admission_open: false, admission_year: new Date().getFullYear() + 1,
         is_top_university: false, top_stream_ids: [],
         details: { established_year: '', university_type: '', accredited_by: '', campus_size_acres: '' },
@@ -1349,6 +1349,13 @@ export default function UniversityForm({ onSave, initialData }) {
                 admission_year: initialData.admission_year ?? '',
                 admission_open: Boolean(initialData.admission_open),
                 is_top_university: Boolean(initialData.is_top_university),
+                gallery_images: Array.isArray(initialData.gallery_images)
+                    ? initialData.gallery_images.map((item) =>
+                        typeof item === 'string'
+                            ? { url: item, caption: '' }
+                            : { url: item?.url ?? '', caption: item?.caption ?? '' }
+                    )
+                    : [],
                 stream_ids: initialData.stream_ids || [],
                 top_stream_ids: initialData.top_stream_ids || [],
                 details: initialData.details || {},
@@ -1408,6 +1415,29 @@ export default function UniversityForm({ onSave, initialData }) {
         }));
     };
 
+    const addGalleryPhoto = () => {
+        setFormData(prev => ({
+            ...prev,
+            gallery_images: [...(prev.gallery_images || []), { url: '', caption: '' }]
+        }));
+    };
+
+    const updateGalleryPhoto = (index, field, value) => {
+        setFormData(prev => ({
+            ...prev,
+            gallery_images: (prev.gallery_images || []).map((item, i) =>
+                i === index ? { ...item, [field]: value } : item
+            )
+        }));
+    };
+
+    const removeGalleryPhoto = (index) => {
+        setFormData(prev => ({
+            ...prev,
+            gallery_images: (prev.gallery_images || []).filter((_, i) => i !== index)
+        }));
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -1426,9 +1456,17 @@ export default function UniversityForm({ onSave, initialData }) {
         const toList = (value) => (Array.isArray(value) ? value : String(value ?? '').split(',').map(s => s.trim()).filter(Boolean));
         const rating = parseFloat(formData.rating);
 
+        const cleanGallery = (formData.gallery_images || [])
+            .map((item) => ({
+                url: (typeof item === 'string' ? item : item?.url || '').trim(),
+                caption: (typeof item === 'object' ? item?.caption || '' : '').trim(),
+            }))
+            .filter((item) => item.url.length > 0);
+
         setLoading(true);
         const payload = {
             ...formData,
+            gallery_images: cleanGallery,
             stream_ids: streamIds,
             top_stream_ids: topStreamIds,
             rating: Number.isFinite(rating) ? rating : null,
@@ -1460,6 +1498,50 @@ export default function UniversityForm({ onSave, initialData }) {
                          <FormTextarea label="Description" name="description" value={formData.description} onChange={handleChange} rows="4" />
                     </div>
                 </div>
+            </section>
+
+            <section>
+                <div className="flex items-center justify-between border-b border-secondary pb-2 mb-4">
+                    <h2 className="text-xl font-bold">Campus Gallery Photos</h2>
+                    <button type="button" onClick={addGalleryPhoto} className="text-accent flex items-center gap-1.5 text-sm font-semibold hover:text-accent-hover">
+                        <PlusCircle size={16} /> Add Photo
+                    </button>
+                </div>
+                {(formData.gallery_images || []).length === 0 ? (
+                    <p className="text-sm text-text-secondary">No extra gallery photos added yet. Click &ldquo;Add Photo&rdquo; to attach campus photos.</p>
+                ) : (
+                    <div className="space-y-3">
+                        {(formData.gallery_images || []).map((photo, index) => (
+                            <div key={index} className="bg-secondary/20 p-3 sm:p-4 rounded-lg border border-secondary/50 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                                <div className="md:col-span-6">
+                                    <label className="block text-sm font-medium text-text-secondary mb-1">Photo {index + 1} URL</label>
+                                    <input
+                                        type="url"
+                                        value={photo.url || ''}
+                                        onChange={(e) => updateGalleryPhoto(index, 'url', e.target.value)}
+                                        placeholder="https://images.unsplash.com/..."
+                                        className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-2.5 focus:outline-none focus:border-accent"
+                                    />
+                                </div>
+                                <div className="md:col-span-5">
+                                    <label className="block text-sm font-medium text-text-secondary mb-1">Caption (optional)</label>
+                                    <input
+                                        type="text"
+                                        value={photo.caption || ''}
+                                        onChange={(e) => updateGalleryPhoto(index, 'caption', e.target.value)}
+                                        placeholder="e.g. Central Library, Auditorium"
+                                        className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-2.5 focus:outline-none focus:border-accent"
+                                    />
+                                </div>
+                                <div className="md:col-span-1 flex justify-end md:justify-center pb-1">
+                                    <button type="button" onClick={() => removeGalleryPhoto(index)} aria-label={`Remove photo ${index + 1}`} className="text-red-500 hover:text-red-400 p-1.5 rounded hover:bg-secondary/50 transition-colors">
+                                        <XCircle size={20} />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </section>
             
             <section>

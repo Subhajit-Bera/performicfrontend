@@ -3,7 +3,7 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import AdminSidebar from '../admin/components/AdminSidebar';
-import Loader from '../components/Loader';
+import { DashboardGuardSkeleton } from '../components/Skeleton';
 import { Users, UserPlus } from 'lucide-react';
 
 export default function AgentLayout({ children }) {
@@ -11,12 +11,12 @@ export default function AgentLayout({ children }) {
     const router = useRouter();
 
     if (loading) {
-        return <Loader text="Authenticating..." />;
+        return <DashboardGuardSkeleton title="Authenticating agent workspace..." />;
     }
 
     if (!user || user.role !== 'agent') {
         if (typeof window !== 'undefined') router.push('/login');
-        return <Loader text="Redirecting..." />;
+        return <DashboardGuardSkeleton title="Redirecting..." />;
     }
     
     const agentNavItems = [

@@ -307,15 +307,6 @@ export default function Hero() {
                         </div>
                     ))}
                 </motion.div>
-
-                <div className="mt-10 flex justify-center">
-                    <a href="#universities" aria-label="Scroll to universities" className="group flex flex-col items-center gap-2 text-muted transition-colors hover:text-brand-600 dark:hover:text-brand-300">
-                        <span className="text-[10px] uppercase tracking-[0.3em]">Scroll</span>
-                        <span className="flex h-9 w-5 items-start justify-center rounded-full border border-ink-600 p-1">
-                            <span className="h-1.5 w-1.5 rounded-full bg-brand-600 dark:bg-brand-400 animate-scroll-dot" />
-                        </span>
-                    </a>
-                </div>
             </div>
         </section>
     );

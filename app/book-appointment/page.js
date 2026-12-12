@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { Calendar, PenSquare, Loader2, Clock, CheckCircle2, XCircle, AlertCircle, RefreshCw } from 'lucide-react';
 import api from '../utils/api';
 import { toast } from 'sonner';
-import Loader from '@/app/components/Loader';
+import { AppointmentsListSkeleton, BookAppointmentSkeleton } from '@/app/components/Skeleton';
 
 export default function BookAppointmentPage() {
     const { isAuthenticated, loading, profileCompletion } = useAuth();
@@ -101,7 +101,15 @@ export default function BookAppointmentPage() {
         }
     };
 
-    if (loading) return <Loader />;
+    if (loading) {
+        return (
+            <>
+                <Header />
+                <BookAppointmentSkeleton />
+                <Footer />
+            </>
+        );
+    }
 
     return (
         <>
@@ -261,7 +269,7 @@ export default function BookAppointmentPage() {
                             </div>
 
                             {fetchingAppts && myAppointments.length === 0 ? (
-                                <div className="text-center py-12 text-text-secondary">Loading appointments...</div>
+                                <AppointmentsListSkeleton count={3} />
                             ) : myAppointments.length === 0 ? (
                                 <div className="text-center py-12 bg-primary rounded-xl border border-secondary p-8">
                                     <Calendar size={48} className="mx-auto text-secondary mb-3" />

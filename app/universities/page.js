@@ -479,15 +479,28 @@ import { useSearchParams } from 'next/navigation';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import UniversityCard from '../components/UniversityCard';
+import { GridCardsSkeleton } from '../components/Skeleton';
 import api from '../utils/api';
-import { Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+
+const PAGE_SIZE = 9;
+
+const toSlug = (value = '') =>
+    String(value)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-+|-+$)/g, '');
 
 // A new component to handle the logic, wrapped in Suspense
 const UniversityFilterComponent = () => {
     const [universities, setUniversities] = useState([]);
+    const [streams, setStreams] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
-    const [streamFilter, setStreamFilter] = useState('All');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
+    const [streamFilter, setStreamFilter] = useState('all');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
 
     const searchParams = useSearchParams();
     const streamQuery = searchParams.get('stream');
@@ -496,69 +509,132 @@ const UniversityFilterComponent = () => {
     const cityQuery = searchParams.get('city');
 
     useEffect(() => {
-        let initialStream = 'All';
-        if (streamQuery) {
-            const formattedStream = streamQuery.charAt(0).toUpperCase() + streamQuery.slice(1).replace('-', ' ');
-            initialStream = formattedStream;
-        }
-        setStreamFilter(initialStream);
-        setSearchTerm(searchQuery || cityQuery || '');
+        api.get('/streams')
+            .then((res) => setStreams(Array.isArray(res.data) ? res.data : []))
+            .catch(() => {});
+    }, []);
 
+    useEffect(() => {
+        const nextStream = streamQuery ? toSlug(streamQuery) : 'all';
+        const nextSearch = searchQuery || cityQuery || '';
+        setStreamFilter(nextStream);
+        setSearchTerm(nextSearch);
+        setDebouncedSearch(nextSearch);
+        setCurrentPage(1);
+    }, [streamQuery, searchQuery, cityQuery, filterQuery]);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(searchTerm);
+        }, 250);
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
+
+    useEffect(() => {
+        let alive = true;
         const fetchUniversities = async () => {
             setLoading(true);
             try {
-                const { data } = await api.get('/universities');
-                setUniversities(data);
+                const params = {
+                    page: currentPage,
+                    limit: PAGE_SIZE,
+                    paginated: 'true',
+                };
+                if (streamFilter !== 'all') params.stream = streamFilter;
+                if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+                if (filterQuery === 'top') params.filter = 'top';
+
+                const { data } = await api.get('/universities', { params });
+                if (!alive) return;
+
+                if (data && Array.isArray(data.data) && data.meta) {
+                    setUniversities(data.data);
+                    setPagination({
+                        total: data.meta.total ?? data.data.length,
+                        totalPages: Math.max(data.meta.totalPages ?? 1, 1),
+                    });
+                } else {
+                    // Graceful fallback if the backend returns an unpaginated array
+                    const rawList = Array.isArray(data) ? data : [];
+                    const filtered = rawList.filter((uni) => {
+                        const term = debouncedSearch.trim().toLowerCase();
+                        const matchesSearch =
+                            !term ||
+                            uni.name?.toLowerCase().includes(term) ||
+                            uni.location?.toLowerCase().includes(term) ||
+                            (uni.streams || []).some((s) => s.toLowerCase().includes(term));
+                        const matchesStream =
+                            streamFilter === 'all' ||
+                            (uni.stream_slugs || []).includes(streamFilter) ||
+                            (uni.streams || []).some((s) => toSlug(s) === streamFilter);
+                        const matchesTop = filterQuery !== 'top' || Boolean(uni.is_top_university);
+                        return matchesSearch && matchesStream && matchesTop;
+                    });
+                    const total = filtered.length;
+                    const totalPages = Math.max(Math.ceil(total / PAGE_SIZE), 1);
+                    const safePage = Math.min(currentPage, totalPages);
+                    const start = (safePage - 1) * PAGE_SIZE;
+                    setUniversities(filtered.slice(start, start + PAGE_SIZE));
+                    setPagination({ total, totalPages });
+                }
             } catch (error) {
-                console.error("Failed to fetch universities", error);
+                if (alive) {
+                    console.error('Failed to fetch universities', error);
+                }
             } finally {
-                setLoading(false);
+                if (alive) setLoading(false);
             }
         };
         fetchUniversities();
-        // Only URL queries drive initial state; the university fetch is unfiltered,
-        // so typing in the search box must not re-trigger it.
-    }, [streamQuery, searchQuery, cityQuery]);
+        return () => { alive = false; };
+    }, [currentPage, streamFilter, debouncedSearch, filterQuery]);
 
-    const filteredUniversities = useMemo(() => {
-        let results = universities;
-
-        if (filterQuery === 'top') {
-            const topPerStream = new Map();
-            universities.forEach(uni => {
-                if (uni.streams) {
-                    uni.streams.forEach(stream => {
-                        if (stream && (!topPerStream.has(stream) || uni.rating > topPerStream.get(stream).rating)) {
-                            topPerStream.set(stream, uni);
-                        }
-                    });
+    const streamTabs = useMemo(() => {
+        if (streams.length > 0) {
+            return [{ slug: 'all', name: 'All' }, ...streams];
+        }
+        const map = new Map();
+        universities.forEach((uni) => {
+            (uni.streams || []).forEach((name, idx) => {
+                const slug = uni.stream_slugs?.[idx] || toSlug(name);
+                if (name && slug && !map.has(slug)) {
+                    map.set(slug, { slug, name });
                 }
             });
-            const uniqueTopUnis = Array.from(new Set(topPerStream.values()));
-            results = uniqueTopUnis;
+        });
+        return [{ slug: 'all', name: 'All' }, ...Array.from(map.values())];
+    }, [streams, universities]);
+
+    const handleStreamChange = (slug) => {
+        setStreamFilter(slug);
+        setCurrentPage(1);
+    };
+
+    const handleSearchChange = (e) => {
+        setSearchTerm(e.target.value);
+        setCurrentPage(1);
+    };
+
+    const goToPage = (pageNum) => {
+        const clamped = Math.max(1, Math.min(pageNum, pagination.totalPages));
+        if (clamped === currentPage) return;
+        setCurrentPage(clamped);
+        if (typeof window !== 'undefined') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+    };
 
-        return results.filter(uni => {
-            const term = searchTerm.toLowerCase();
-            const matchesSearch = !term || uni.name.toLowerCase().includes(term) ||
-                uni.location.toLowerCase().includes(term) ||
-                (uni.streams || []).some(s => s.toLowerCase().includes(term));
-            const matchesStream = streamFilter === 'All' || (uni.streams && uni.streams.includes(streamFilter));
-            return matchesSearch && matchesStream;
-        });
-    }, [universities, searchTerm, streamFilter, filterQuery]);
+    const pageNumbers = useMemo(() => {
+        const total = pagination.totalPages;
+        if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+        const pages = new Set([1, total, currentPage, currentPage - 1, currentPage + 1]);
+        return Array.from(pages)
+            .filter((p) => p >= 1 && p <= total)
+            .sort((a, b) => a - b);
+    }, [pagination.totalPages, currentPage]);
 
-    const allStreams = useMemo(() => {
-        const streamSet = new Set(['All']);
-        universities.forEach(uni => {
-            if (uni.streams) {
-                uni.streams.forEach(stream => {
-                    if (stream) streamSet.add(stream);
-                });
-            }
-        });
-        return Array.from(streamSet);
-    }, [universities]);
+    const rangeStart = pagination.total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+    const rangeEnd = Math.min(currentPage * PAGE_SIZE, pagination.total);
 
     return (
         <div className="relative overflow-hidden">
@@ -573,7 +649,7 @@ const UniversityFilterComponent = () => {
                     search by name or city, and apply when your profile is ready.
                 </p>
 
-                <div className="surface sticky top-24 z-40 mt-10 p-4 backdrop-blur-xl md:p-5">
+                <div className="surface sticky top-20 sm:top-24 z-40 mt-10 p-4 backdrop-blur-xl md:p-5">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                         <div className="relative flex-grow">
                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={17} aria-hidden="true" />
@@ -582,24 +658,24 @@ const UniversityFilterComponent = () => {
                                 placeholder="Search by name, city or stream…"
                                 aria-label="Search universities"
                                 value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
+                                onChange={handleSearchChange}
                                 className="field pl-11"
                             />
                         </div>
                         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by stream">
-                            {allStreams.map(stream => (
+                            {streamTabs.map((stream) => (
                                 <button
-                                    key={stream}
+                                    key={stream.slug}
                                     type="button"
-                                    onClick={() => setStreamFilter(stream)}
-                                    aria-pressed={streamFilter === stream}
+                                    onClick={() => handleStreamChange(stream.slug)}
+                                    aria-pressed={streamFilter === stream.slug}
                                     className={`rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 ${
-                                        streamFilter === stream
+                                        streamFilter === stream.slug
                                             ? 'bg-[#0B417A] dark:bg-brand-500 text-white shadow-xs'
                                             : 'border border-ink-600 bg-ink-800 text-text-secondary hover:border-ink-500 hover:text-text shadow-xs'
                                     }`}
                                 >
-                                    {stream}
+                                    {stream.name}
                                 </button>
                             ))}
                         </div>
@@ -607,24 +683,24 @@ const UniversityFilterComponent = () => {
                 </div>
 
                 {loading ? (
-                    <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                        {[0, 1, 2].map((i) => (
-                            <div key={i} className="surface h-80 animate-pulse p-6">
-                                <div className="h-36 w-full rounded-lg bg-ink-700" />
-                                <div className="mt-5 h-5 w-2/3 rounded bg-ink-700" />
-                                <div className="mt-3 h-3 w-full rounded bg-ink-700/70" />
-                            </div>
-                        ))}
+                    <div className="mt-10">
+                        <div className="mb-4 h-4 w-36 rounded bg-ink-700 animate-pulse" />
+                        <GridCardsSkeleton count={PAGE_SIZE} />
                     </div>
                 ) : (
                     <>
-                        <p className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-muted" aria-live="polite">
-                            {filteredUniversities.length} {filteredUniversities.length === 1 ? 'campus' : 'campuses'}
-                            {searchTerm ? ` matching “${searchTerm}”` : ''}
-                        </p>
+                        <div className="mt-8 flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted" aria-live="polite">
+                                {pagination.total > 0
+                                    ? `Showing ${rangeStart}–${rangeEnd} of ${pagination.total} ${pagination.total === 1 ? 'campus' : 'campuses'}`
+                                    : '0 campuses'}
+                                {debouncedSearch ? ` matching “${debouncedSearch}”` : ''}
+                            </p>
+                        </div>
+
                         <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                            {filteredUniversities.length > 0 ? (
-                                filteredUniversities.map(uni => <UniversityCard key={uni.id} university={uni} />)
+                            {universities.length > 0 ? (
+                                universities.map((uni) => <UniversityCard key={uni.id} university={uni} />)
                             ) : (
                                 <div className="surface col-span-full flex flex-col items-center gap-4 p-14 text-center">
                                     <span className="flex h-14 w-14 items-center justify-center rounded-xl border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
@@ -636,7 +712,12 @@ const UniversityFilterComponent = () => {
                                     </p>
                                     <button
                                         type="button"
-                                        onClick={() => { setSearchTerm(''); setStreamFilter('All'); }}
+                                        onClick={() => {
+                                            setSearchTerm('');
+                                            setDebouncedSearch('');
+                                            setStreamFilter('all');
+                                            setCurrentPage(1);
+                                        }}
                                         className="btn-ghost btn-sm"
                                     >
                                         Clear filters
@@ -644,6 +725,48 @@ const UniversityFilterComponent = () => {
                                 </div>
                             )}
                         </div>
+
+                        {pagination.totalPages > 1 && (
+                            <nav className="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Pagination">
+                                <button
+                                    type="button"
+                                    onClick={() => goToPage(currentPage - 1)}
+                                    disabled={currentPage <= 1}
+                                    className="btn-ghost btn-sm !px-3 disabled:opacity-40 disabled:pointer-events-none"
+                                >
+                                    <ChevronLeft size={16} /> Prev
+                                </button>
+                                {pageNumbers.map((pageNum, idx) => {
+                                    const prev = pageNumbers[idx - 1];
+                                    const showGap = prev && pageNum - prev > 1;
+                                    return (
+                                        <React.Fragment key={pageNum}>
+                                            {showGap && <span className="px-1.5 text-sm text-muted">…</span>}
+                                            <button
+                                                type="button"
+                                                onClick={() => goToPage(pageNum)}
+                                                aria-current={pageNum === currentPage ? 'page' : undefined}
+                                                className={`h-9 min-w-[2.25rem] rounded-lg px-3 text-sm font-semibold transition-colors ${
+                                                    pageNum === currentPage
+                                                        ? 'bg-[#0B417A] dark:bg-brand-500 text-white shadow-xs'
+                                                        : 'border border-ink-600 bg-ink-800 text-text-secondary hover:border-ink-500 hover:text-text'
+                                                }`}
+                                            >
+                                                {pageNum}
+                                            </button>
+                                        </React.Fragment>
+                                    );
+                                })}
+                                <button
+                                    type="button"
+                                    onClick={() => goToPage(currentPage + 1)}
+                                    disabled={currentPage >= pagination.totalPages}
+                                    className="btn-ghost btn-sm !px-3 disabled:opacity-40 disabled:pointer-events-none"
+                                >
+                                    Next <ChevronRight size={16} />
+                                </button>
+                            </nav>
+                        )}
                     </>
                 )}
             </div>
@@ -657,17 +780,14 @@ export default function UniversitiesPage() {
             <Header />
             <main className="pt-24 min-h-screen bg-background">
                 <Suspense fallback={
-                    <div className="container mx-auto px-5 py-14">
-                        <div className="h-10 w-64 rounded bg-secondary/70 animate-pulse mb-8" />
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {[0, 1, 2, 3, 4, 5].map(i => (
-                                <div key={i} className="surface h-72 rounded-xl bg-secondary/30 border border-secondary/40 p-5 space-y-4 animate-pulse">
-                                    <div className="h-32 rounded-lg bg-secondary/50" />
-                                    <div className="h-5 w-3/4 rounded bg-secondary/60" />
-                                    <div className="h-3 w-1/2 rounded bg-secondary/40" />
-                                </div>
-                            ))}
+                    <div className="container mx-auto px-5 py-14 sm:px-6 md:py-20 space-y-8 animate-pulse">
+                        <div className="space-y-4">
+                            <div className="h-6 w-36 rounded bg-ink-700" />
+                            <div className="h-10 w-80 max-w-full rounded bg-ink-700" />
+                            <div className="h-4 w-96 max-w-full rounded bg-ink-700/70" />
                         </div>
+                        <div className="surface h-20 w-full" />
+                        <GridCardsSkeleton count={PAGE_SIZE} />
                     </div>
                 }>
                     <UniversityFilterComponent />

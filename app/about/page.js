@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import { Target, Flag, UserCircle } from 'lucide-react';
 
 const StatCard = ({ icon, title, children }) => (
-    <motion.div 
+    <motion.div
         className="surface surface-hover p-8 text-center"
         whileHover={{ y: -4 }}
     >
@@ -23,7 +23,7 @@ export default function AboutUsPage() {
             <Header />
             <main className="pt-24 bg-background min-h-screen">
                 <div className="container mx-auto px-6 py-16">
-                    <motion.div 
+                    <motion.div
                         className="text-center mb-16"
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -34,7 +34,7 @@ export default function AboutUsPage() {
                             Simplifying education and career planning through a reliable, user-friendly platform designed for your success.
                         </p>
                     </motion.div>
-                    
+
                     <div className="grid md:grid-cols-3 gap-8 mb-20">
                         <StatCard icon={<Target size={40} />} title="Our Vision">
                             To become India&apos;s most trusted educational and career guidance platform, empowering students to achieve their full potential.
@@ -42,13 +42,13 @@ export default function AboutUsPage() {
                         <StatCard icon={<Flag size={40} />} title="Our Mission">
                             To make the path to higher education clear and accessible by providing comprehensive resources and personalized support.
                         </StatCard>
-                         <StatCard icon={<UserCircle size={40} />} title="Our Founder">
+                        <StatCard icon={<UserCircle size={40} />} title="Our Founder">
                             Founded by Mahaveer Jain, Performic was born from a passion to guide students through complex career decisions with clarity and confidence.
                         </StatCard>
                     </div>
 
                     <div className="flex flex-col md:flex-row items-center gap-12 bg-primary p-8 md:p-12 rounded-xl border border-secondary">
-                        <motion.div 
+                        <motion.div
                             className="w-full md:w-1/2"
                             initial={{ opacity: 0, x: -50 }}
                             whileInView={{ opacity: 1, x: 0 }}
@@ -60,15 +60,15 @@ export default function AboutUsPage() {
                                 At Performic, we believe that every student deserves a clear path to their dream career. Our approach is built on three pillars: comprehensive data, personalized guidance, and unwavering support. We meticulously gather information on universities, exams, and courses to ensure you have the most accurate and up-to-date resources at your fingertips. Our expert counselors then work with you to understand your unique aspirations and challenges, helping you craft a personalized roadmap to success. From application to admission, we&apos;re with you every step of the way.
                             </p>
                         </motion.div>
-                        <motion.div 
+                        <motion.div
                             className="w-full md:w-1/2"
                             initial={{ opacity: 0, scale: 0.8 }}
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true, amount: 0.5 }}
                             transition={{ duration: 0.6 }}
                         >
-                            <Image 
-                                src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2070&auto=format&fit=crop" 
+                            <Image
+                                src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2070&auto=format&fit=crop"
                                 alt="Team working collaboratively"
                                 width={600}
                                 height={400}

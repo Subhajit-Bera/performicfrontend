@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import UniversityCard from '../../components/UniversityCard';
+import { GridCardsSkeleton } from '../../components/Skeleton';
 import api from '../../utils/api';
 
 export default function CourseDetailPage() {
@@ -35,16 +36,8 @@ export default function CourseDetailPage() {
                             <div className="h-4 w-full max-w-2xl rounded bg-secondary/50" />
                             <div className="h-4 w-4/5 max-w-xl rounded bg-secondary/40" />
                         </div>
-                        <div className="h-8 w-60 rounded bg-secondary/60 animate-pulse mb-8" />
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                            {[0, 1, 2, 3].map(i => (
-                                <div key={i} className="surface h-72 rounded-xl bg-secondary/30 border border-secondary/40 p-5 space-y-4 animate-pulse">
-                                    <div className="h-32 rounded-lg bg-secondary/50" />
-                                    <div className="h-5 w-3/4 rounded bg-secondary/60" />
-                                    <div className="h-3 w-1/2 rounded bg-secondary/40" />
-                                </div>
-                            ))}
-                        </div>
+                        <div className="h-8 w-60 rounded bg-ink-700 animate-pulse mb-8" />
+                        <GridCardsSkeleton count={4} className="grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8" />
                     </div>
                 </main>
                 <Footer />

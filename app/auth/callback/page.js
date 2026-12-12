@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import api, { setAccessToken } from '../../utils/api';
 import { homePathForRole } from '../../context/AuthContext';
-import Loader from '../../components/Loader';
+import { AuthCallbackSkeleton } from '../../components/Skeleton';
 
 function CallbackHandler() {
     const router = useRouter();
@@ -59,16 +59,12 @@ function CallbackHandler() {
         );
     }
 
-    return (
-        <main id="main-content" className="min-h-screen flex items-center justify-center bg-background">
-            <Loader />
-        </main>
-    );
+    return <AuthCallbackSkeleton />;
 }
 
 export default function AuthCallbackPage() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-background" />}>
+        <Suspense fallback={<AuthCallbackSkeleton />}>
             <CallbackHandler />
         </Suspense>
     );

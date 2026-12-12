@@ -3,7 +3,7 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import AdminSidebar from './components/AdminSidebar';
-import Loader from '../components/Loader';
+import { DashboardGuardSkeleton } from '../components/Skeleton';
 import { LayoutDashboard, Building, BookOpen, GraduationCap, Users, CalendarCheck, FileText, Star, UserSquare } from 'lucide-react';
 
 export default function AdminLayout({ children }) {
@@ -11,12 +11,12 @@ export default function AdminLayout({ children }) {
     const router = useRouter();
 
     if (loading) {
-        return <Loader text="Authenticating..." />;
+        return <DashboardGuardSkeleton title="Authenticating admin workspace..." />;
     }
 
     if (!user || user.role !== 'admin') {
         if (typeof window !== 'undefined') router.push('/login');
-        return <Loader text="Redirecting..." />;
+        return <DashboardGuardSkeleton title="Redirecting..." />;
     }
     
     const adminNavItems = [
