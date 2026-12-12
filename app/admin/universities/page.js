@@ -74,12 +74,18 @@ export default function ManageUniversitiesPage() {
                                     <td colSpan="5" className="text-center p-8 text-text-secondary">No universities found.</td>
                                 </tr>
                             ) : (
-                                universities.map(uni => (
+                                universities.map(uni => {
+                                    const streamsLabel = Array.isArray(uni.stream_names) && uni.stream_names.length > 0
+                                        ? uni.stream_names.join(', ')
+                                        : Array.isArray(uni.streams) && uni.streams.length > 0
+                                            ? uni.streams.join(', ')
+                                            : (uni.stream_name || '');
+                                    return (
                                     <tr key={uni.id} className="border-b border-secondary hover:bg-secondary/20 transition-colors">
                                         <td className="p-4 font-medium text-text">{uni.name}</td>
                                         <td className="p-4 text-text-secondary">{uni.location}</td>
-                                        <td className="p-4 text-text-secondary max-w-xs truncate" title={uni.stream_names?.join(', ')}>
-                                            {uni.stream_names?.join(', ') || 'N/A'}
+                                        <td className="p-4 text-text-secondary max-w-xs truncate" title={streamsLabel || 'N/A'}>
+                                            {streamsLabel || 'N/A'}
                                         </td>
                                         <td className="p-4 text-text-secondary">{uni.rating || 'N/A'}</td>
                                         <td className="p-4">
@@ -93,7 +99,8 @@ export default function ManageUniversitiesPage() {
                                             </div>
                                         </td>
                                     </tr>
-                                ))
+                                    );
+                                })
                             )}
                         </tbody>
                     </table>
