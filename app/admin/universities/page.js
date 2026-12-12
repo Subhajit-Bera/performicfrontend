@@ -68,7 +68,7 @@ export default function ManageUniversitiesPage() {
                         </thead>
                         <tbody>
                             {loading ? (
-                                <TableSkeleton rows={6} cols={5} colWidths={['35%', '25%', '25%', '15%', '15%']} />
+                                <TableSkeleton rows={6} cols={5} colWidths={['30%', '25%', '20%', '10%', '15%']} />
                             ) : universities.length === 0 ? (
                                 <tr>
                                     <td colSpan="5" className="text-center p-8 text-text-secondary">No universities found.</td>

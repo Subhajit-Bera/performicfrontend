@@ -66,16 +66,25 @@ export default function EditExamPage() {
     const { id } = useParams();
     const [examData, setExamData] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    const fetchExam = React.useCallback(() => {
+        if (!id) return;
+        setLoading(true);
+        setError(null);
+        api.get(`/admin/exams/${id}`)
+            .then(res => setExamData(res.data))
+            .catch(err => {
+                const msg = err.response?.data?.message || "Failed to fetch exam data.";
+                setError(msg);
+                toast.error(msg);
+            })
+            .finally(() => setLoading(false));
+    }, [id]);
 
     useEffect(() => {
-        if (id) {
-            // THE FIX: Call the new admin-specific route
-            api.get(`/admin/exams/${id}`)
-                .then(res => setExamData(res.data))
-                .catch(() => toast.error("Failed to fetch exam data."))
-                .finally(() => setLoading(false));
-        }
-    }, [id]);
+        fetchExam();
+    }, [fetchExam]);
 
     const handleSave = async (data) => {
         try {
@@ -100,7 +109,14 @@ export default function EditExamPage() {
                 ) : examData ? (
                     <ExamForm onSave={handleSave} initialData={examData} />
                 ) : (
-                    <div>Exam not found.</div>
+                    <div className="p-6 text-center space-y-3">
+                        <p className="text-text font-semibold">{error || 'Exam not found.'}</p>
+                        {error && (
+                            <button type="button" onClick={fetchExam} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white">
+                                Retry
+                            </button>
+                        )}
+                    </div>
                 )}
             </div>
         </div>

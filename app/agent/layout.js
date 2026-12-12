@@ -11,12 +11,12 @@ export default function AgentLayout({ children }) {
     const router = useRouter();
 
     if (loading) {
-        return <DashboardGuardSkeleton title="Authenticating agent workspace..." />;
+        return <DashboardGuardSkeleton title="Authenticating agent workspace..." sidebarCount={2} variant="table" />;
     }
 
     if (!user || user.role !== 'agent') {
         if (typeof window !== 'undefined') router.push('/login');
-        return <DashboardGuardSkeleton title="Redirecting..." />;
+        return <DashboardGuardSkeleton title="Redirecting..." sidebarCount={2} variant="table" />;
     }
     
     const agentNavItems = [

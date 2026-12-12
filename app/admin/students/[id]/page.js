@@ -82,24 +82,37 @@ export default function StudentDetailPage() {
     if (loading) {
         return (
             <div className="space-y-6 animate-pulse">
-                <div className="h-4 w-36 rounded bg-secondary/60" />
-                <div className="bg-primary border border-secondary rounded-xl p-6 space-y-4">
-                    <div className="flex items-center gap-4">
-                        <div className="h-16 w-16 rounded-full bg-secondary/70" />
-                        <div className="space-y-2 flex-1">
-                            <div className="h-7 w-56 rounded bg-secondary/70" />
-                            <div className="h-4 w-44 rounded bg-secondary/50" />
+                <div className="h-4 w-36 rounded bg-ink-700" />
+                <div className="bg-primary border border-secondary rounded-xl p-5 sm:p-6 shadow-sm space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-secondary">
+                        <div className="flex items-center gap-4">
+                            <div className="h-14 w-14 rounded-full bg-ink-700 shrink-0" />
+                            <div className="space-y-2">
+                                <div className="h-7 w-56 rounded bg-ink-700" />
+                                <div className="h-4 w-44 rounded bg-ink-700/70" />
+                            </div>
+                        </div>
+                        <div className="flex gap-2">
+                            <div className="h-6 w-24 rounded-full bg-ink-700/70" />
+                            <div className="h-6 w-28 rounded-full bg-ink-700/70" />
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-                        {[0, 1, 2, 3, 4, 5].map((i) => (
-                            <div key={i} className="h-16 rounded-lg bg-secondary/40" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                            <div key={i} className="h-16 rounded-lg bg-ink-700/60" />
                         ))}
                     </div>
                 </div>
-                <div className="bg-primary border border-secondary rounded-xl overflow-x-auto">
+                <div className="bg-primary border border-secondary rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
+                    <div className="h-6 w-52 rounded bg-ink-700" />
                     <table className="w-full text-left text-sm">
-                        <tbody><TableSkeleton rows={3} cols={4} colWidths={['30%', '30%', '20%', '20%']} /></tbody>
+                        <tbody><TableSkeleton rows={3} cols={4} colWidths={['32%', '28%', '20%', '20%']} /></tbody>
+                    </table>
+                </div>
+                <div className="bg-primary border border-secondary rounded-xl p-5 sm:p-6 shadow-sm space-y-4">
+                    <div className="h-6 w-56 rounded bg-ink-700" />
+                    <table className="w-full text-left text-sm">
+                        <tbody><TableSkeleton rows={3} cols={4} colWidths={['28%', '32%', '20%', '20%']} /></tbody>
                     </table>
                 </div>
             </div>
@@ -112,8 +125,13 @@ export default function StudentDetailPage() {
                 <Link href="/admin/students" className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text mb-6">
                     <ChevronLeft size={18} /> Back to Students
                 </Link>
-                <div className="bg-primary border border-secondary rounded-xl p-8 text-center">
+                <div className="bg-primary border border-secondary rounded-xl p-8 text-center space-y-4">
                     <p className="text-lg font-semibold text-text">{error || 'Student not found.'}</p>
+                    {error && (
+                        <button type="button" onClick={fetchStudent} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white">
+                            Retry
+                        </button>
+                    )}
                 </div>
             </div>
         );

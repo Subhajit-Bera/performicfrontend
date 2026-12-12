@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import api from '../utils/api';
 import {
@@ -7,7 +7,7 @@ import {
     TrendingUp, ArrowUpRight,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { StatCardsSkeleton } from '../components/Skeleton';
+import { AdminDashboardSkeleton } from '../components/Skeleton';
 
 const PERIODS = [
     { key: 'week', short: 'W', label: 'This Week' },
@@ -301,7 +301,9 @@ export default function AdminDashboardPage() {
     const [chartMode, setChartMode] = useState('overview');
     const { user } = useAuth();
 
-    useEffect(() => {
+    const fetchStats = useCallback(() => {
+        setLoading(true);
+        setError(null);
         api.get('/admin/dashboard-stats')
             .then((res) => setStats(res.data))
             .catch((err) => {
@@ -310,6 +312,10 @@ export default function AdminDashboardPage() {
             })
             .finally(() => setLoading(false));
     }, []);
+
+    useEffect(() => {
+        fetchStats();
+    }, [fetchStats]);
 
     const handleGlobalPeriodChange = (period) => {
         setGlobalPeriod(period);
@@ -321,16 +327,7 @@ export default function AdminDashboardPage() {
     };
 
     if (loading) {
-        return (
-            <div className="space-y-6">
-                <div className="space-y-2">
-                    <div className="h-8 w-60 rounded bg-secondary/70 animate-pulse" />
-                    <div className="h-4 w-64 rounded bg-secondary/50 animate-pulse" />
-                </div>
-                <StatCardsSkeleton count={4} />
-                <div className="h-80 rounded-xl bg-primary border border-secondary animate-pulse" />
-            </div>
-        );
+        return <AdminDashboardSkeleton />;
     }
 
     const firstName = user?.full_name ? user.full_name.split(' ')[0] : 'Admin';
@@ -354,8 +351,15 @@ export default function AdminDashboardPage() {
             </div>
 
             {error && (
-                <div className="rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-400">
-                    {error}
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-400">
+                    <span role="alert">{error}</span>
+                    <button
+                        type="button"
+                        onClick={fetchStats}
+                        className="rounded-md bg-red-500/20 px-3 py-1.5 font-semibold text-red-200 hover:bg-red-500/30"
+                    >
+                        Retry
+                    </button>
                 </div>
             )}
 

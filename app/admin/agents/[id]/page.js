@@ -10,12 +10,19 @@ import { TableSkeleton } from '@/app/components/Skeleton';
 export default function AgentDetailPage() {
     const [agentData, setAgentData] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     const { id } = useParams();
 
     const fetchAgentDetails = useCallback(() => {
+        setLoading(true);
+        setError(null);
         api.get(`/admin/agents/${id}`)
             .then(res => setAgentData(res.data))
-            .catch(err => toast.error(err.response?.data?.message || 'Could not load this agent.'))
+            .catch(err => {
+                const msg = err.response?.data?.message || 'Could not load this agent.';
+                setError(msg);
+                toast.error(msg);
+            })
             .finally(() => setLoading(false));
     }, [id]);
 
@@ -40,28 +47,47 @@ export default function AgentDetailPage() {
     if (loading) {
         return (
             <div>
-                <div className="h-4 w-32 rounded bg-secondary/60 animate-pulse mb-4" />
-                <div className="h-8 w-64 rounded bg-secondary/70 animate-pulse mb-2" />
-                <div className="h-4 w-44 rounded bg-secondary/50 animate-pulse mb-8" />
-                <div className="h-6 w-48 rounded bg-secondary/60 animate-pulse mb-4" />
+                <div className="h-4 w-32 rounded bg-ink-700 animate-pulse mb-4" />
+                <div className="h-8 w-64 rounded bg-ink-700 animate-pulse mb-2" />
+                <div className="h-4 w-44 rounded bg-ink-700/70 animate-pulse mb-8" />
+                <div className="h-6 w-48 rounded bg-ink-700 animate-pulse mb-4" />
                 <div className="bg-primary border border-secondary rounded-xl overflow-x-auto shadow-sm">
-                    <table className="w-full text-left text-sm min-w-[500px]">
+                    <table className="w-full text-left text-sm min-w-[760px]">
                         <thead className="bg-secondary/50">
                             <tr>
-                                <th className="p-4">Student Name</th>
-                                <th className="p-4">Email</th>
+                                <th className="p-4">Student</th>
+                                <th className="p-4">Phone</th>
+                                <th className="p-4">Stream &amp; University</th>
+                                <th className="p-4">Address</th>
+                                <th className="p-4">Type</th>
                                 <th className="p-4">Status</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <TableSkeleton rows={4} cols={3} colWidths={['35%', '40%', '25%']} />
+                            <TableSkeleton rows={4} cols={6} colWidths={['22%', '14%', '20%', '22%', '10%', '12%']} />
                         </tbody>
                     </table>
                 </div>
             </div>
         );
     }
-    if (!agentData) return <div>Agent not found.</div>;
+    if (error || !agentData) {
+        return (
+            <div>
+                <Link href="/admin/agents" className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text mb-4">
+                    <ChevronLeft size={18} /> Back to Agents List
+                </Link>
+                <div className="bg-primary border border-secondary rounded-xl p-8 text-center space-y-4">
+                    <p className="text-base font-semibold text-text">{error || 'Agent not found.'}</p>
+                    {error && (
+                        <button type="button" onClick={fetchAgentDetails} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white">
+                            Retry
+                        </button>
+                    )}
+                </div>
+            </div>
+        );
+    }
 
     return (
          <div>

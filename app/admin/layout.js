@@ -1,6 +1,6 @@
 "use client";
 import React from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import AdminSidebar from './components/AdminSidebar';
 import { DashboardGuardSkeleton } from '../components/Skeleton';
@@ -9,14 +9,16 @@ import { LayoutDashboard, Building, BookOpen, GraduationCap, Users, CalendarChec
 export default function AdminLayout({ children }) {
     const { user, loading } = useAuth();
     const router = useRouter();
+    const pathname = usePathname();
+    const guardVariant = pathname === '/admin' ? 'dashboard' : 'table';
 
     if (loading) {
-        return <DashboardGuardSkeleton title="Authenticating admin workspace..." />;
+        return <DashboardGuardSkeleton title="Authenticating admin workspace..." sidebarCount={11} variant={guardVariant} />;
     }
 
     if (!user || user.role !== 'admin') {
         if (typeof window !== 'undefined') router.push('/login');
-        return <DashboardGuardSkeleton title="Redirecting..." />;
+        return <DashboardGuardSkeleton title="Redirecting..." sidebarCount={11} variant={guardVariant} />;
     }
     
     const adminNavItems = [

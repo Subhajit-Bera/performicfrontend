@@ -485,8 +485,8 @@ const ManageCoursesModal = ({ stream, onClose, onDone }) => {
                     <div className="space-y-3 p-4">
                         {[0, 1, 2, 3].map(i => (
                             <div key={i} className="flex items-center gap-3">
-                                <div className="h-4 w-4 rounded bg-secondary/70 animate-pulse" />
-                                <div className="h-4 w-40 rounded bg-secondary/60 animate-pulse" />
+                                <div className="h-4 w-4 rounded bg-ink-700 animate-pulse" />
+                                <div className="h-4 w-40 rounded bg-ink-700/80 animate-pulse" />
                             </div>
                         ))}
                     </div>
@@ -523,15 +523,17 @@ const ManageCoursesModal = ({ stream, onClose, onDone }) => {
 export default function ManageStreamsPage() {
     const [streams, setStreams] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [currentStream, setCurrentStream] = useState(null);
     const [isCoursesModalOpen, setIsCoursesModalOpen] = useState(false);
 
     const fetchStreams = () => {
         setLoading(true);
+        setError(null);
         api.get('/admin/streams')
             .then(res => setStreams(Array.isArray(res.data?.data) ? res.data.data : (Array.isArray(res.data) ? res.data : [])))
-            .catch(() => toast.error("Failed to fetch streams."))
+            .catch(err => setError(err.response?.data?.message || 'Could not load streams.'))
             .finally(() => setLoading(false));
     };
 
@@ -568,10 +570,22 @@ export default function ManageStreamsPage() {
                     <Plus size={18} /> Add New Stream
                 </button>
             </div>
+
+            {error && (
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
+                    <span role="alert">{error}</span>
+                    <button type="button" onClick={fetchStreams} className="rounded-md bg-red-500/20 px-3 py-1.5 font-semibold text-red-200 hover:bg-red-500/30">
+                        Retry
+                    </button>
+                </div>
+            )}
             
             <div className="bg-primary border border-secondary rounded-xl p-4 sm:p-6 shadow-sm">
                 <div className="space-y-3">
                     {loading ? ( <StreamListSkeleton count={5} /> ) :
+                     streams.length === 0 ? (
+                        <p className="text-center text-sm text-text-secondary py-6">No streams found.</p>
+                     ) :
                      streams.map(stream => (
                         <div key={stream.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-secondary/50 p-3.5 sm:p-4 rounded-lg gap-3">
                             <span className="font-medium text-sm sm:text-base">{stream.name}</span>

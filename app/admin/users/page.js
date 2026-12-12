@@ -70,7 +70,7 @@ export default function ManageUsersPage() {
                     </thead>
                     <tbody>
                         {loading ? (
-                            <TableSkeleton rows={6} cols={5} colWidths={['25%', '35%', '15%', '25%', '20%']} />
+                            <TableSkeleton rows={6} cols={5} colWidths={['22%', '28%', '15%', '17%', '18%']} />
                         ) : users.length === 0 ? (
                             <tr><td colSpan="5" className="text-center p-4 text-text-secondary">No users found.</td></tr>
                         ) : users.map(user => (

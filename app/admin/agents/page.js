@@ -49,7 +49,7 @@ export default function ManageAgentsPage() {
                     </thead>
                     <tbody>
                         {loading ? (
-                            <TableSkeleton rows={5} cols={5} colWidths={['25%', '35%', '20%', '20%', '10%']} />
+                            <TableSkeleton rows={5} cols={5} colWidths={['22%', '30%', '18%', '18%', '12%']} />
                         ) : agents.length === 0 ? (
                             <tr><td colSpan="5" className="text-center p-4 text-text-secondary">No agents found.</td></tr>
                         ) : agents.map(agent => (

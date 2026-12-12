@@ -12,12 +12,14 @@ export default function CourseForm({ course, onSave, onDone }) {
         stream_ids: []
     });
     const [streams, setStreams] = useState([]);
+    const [loadingStreams, setLoadingStreams] = useState(true);
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         api.get('/admin/streams')
             .then(res => setStreams(Array.isArray(res.data?.data) ? res.data.data : (Array.isArray(res.data) ? res.data : [])))
-            .catch(() => toast.error("Could not load the streams list."));
+            .catch(() => toast.error("Could not load the streams list."))
+            .finally(() => setLoadingStreams(false));
     }, []);
 
     useEffect(() => {
@@ -73,20 +75,28 @@ export default function CourseForm({ course, onSave, onDone }) {
             </div>
             <fieldset>
                 <legend className="block text-sm font-medium text-text-secondary mb-2">Streams</legend>
-                <div className="grid grid-cols-2 gap-2">
-                    {streams.map(stream => (
-                        <div key={stream.id} className="flex items-center">
-                            <input
-                                type="checkbox"
-                                id={`course-stream-${stream.id}`}
-                                checked={formData.stream_ids.includes(stream.id)}
-                                onChange={() => toggleStream(stream.id)}
-                                className="h-4 w-4 rounded border-secondary text-accent focus:ring-accent"
-                            />
-                            <label htmlFor={`course-stream-${stream.id}`} className="ml-2 text-sm text-text">{stream.name}</label>
-                        </div>
-                    ))}
-                </div>
+                {loadingStreams ? (
+                    <div className="grid grid-cols-2 gap-2 animate-pulse">
+                        {[0, 1, 2, 3].map((i) => (
+                            <div key={i} className="h-6 w-28 rounded bg-ink-700/80" />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                        {streams.map(stream => (
+                            <div key={stream.id} className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    id={`course-stream-${stream.id}`}
+                                    checked={formData.stream_ids.includes(stream.id)}
+                                    onChange={() => toggleStream(stream.id)}
+                                    className="h-4 w-4 rounded border-secondary text-accent focus:ring-accent"
+                                />
+                                <label htmlFor={`course-stream-${stream.id}`} className="ml-2 text-sm text-text">{stream.name}</label>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </fieldset>
             <div className="flex justify-end gap-4 pt-4">
                 <button type="button" onClick={onDone} className="bg-secondary text-text font-bold py-2 px-4 rounded-lg">Cancel</button>

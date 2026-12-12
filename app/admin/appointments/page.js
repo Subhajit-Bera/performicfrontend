@@ -64,7 +64,7 @@ export default function ManageAppointmentsPage() {
                     </thead>
                     <tbody>
                         {loading ? (
-                            <TableSkeleton rows={5} cols={5} colWidths={['25%', '25%', '20%', '30%', '15%']} />
+                            <TableSkeleton rows={5} cols={5} colWidths={['22%', '22%', '16%', '22%', '18%']} />
                         ) : appointments.length === 0 ? (
                             <tr><td colSpan="5" className="text-center p-4 text-text-secondary">No appointments found.</td></tr>
                         ) : appointments.map(app => (

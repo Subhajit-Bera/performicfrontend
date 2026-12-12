@@ -81,18 +81,25 @@ export default function EditUniversityPage() {
     const { id } = useParams();
     const [universityData, setUniversityData] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    const fetchUniversity = React.useCallback(() => {
+        if (!id) return;
+        setLoading(true);
+        setError(null);
+        api.get(`/admin/universities/${id}`)
+            .then(res => setUniversityData(res.data))
+            .catch(err => {
+                const msg = err.response?.data?.message || "Failed to fetch university data.";
+                setError(msg);
+                toast.error(msg);
+            })
+            .finally(() => setLoading(false));
+    }, [id]);
 
     useEffect(() => {
-        if (id) {
-            api.get(`/admin/universities/${id}`)
-                .then(res => {
-                    // THE FIX: Pass the raw data directly to the form
-                    setUniversityData(res.data);
-                })
-                .catch(() => toast.error("Failed to fetch university data."))
-                .finally(() => setLoading(false));
-        }
-    }, [id]);
+        fetchUniversity();
+    }, [fetchUniversity]);
 
     const handleSave = async (data) => {
         try {
@@ -117,7 +124,14 @@ export default function EditUniversityPage() {
                 ) : universityData ? (
                     <UniversityForm onSave={handleSave} initialData={universityData} />
                 ) : (
-                    <div>University not found.</div>
+                    <div className="p-6 text-center space-y-3">
+                        <p className="text-text font-semibold">{error || 'University not found.'}</p>
+                        {error && (
+                            <button type="button" onClick={fetchUniversity} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white">
+                                Retry
+                            </button>
+                        )}
+                    </div>
                 )}
             </div>
         </div>
