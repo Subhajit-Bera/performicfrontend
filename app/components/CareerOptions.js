@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import * as LucideIcons from 'lucide-react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import api from '../utils/api';
@@ -79,23 +78,19 @@ export default function CareerOptions() {
                     {loading ? (
                         [0, 1, 2, 3].map((i) => <CourseSkeletonCard key={i} />)
                     ) : (
-                        courses.map((course, i) => {
+                        courses.map((course) => {
                             const Icon = LucideIcons[course.icon_name] || LucideIcons.GraduationCap;
                             return (
-                                <motion.div
+                                <div
                                     key={course.id}
-                                    initial={{ opacity: 0, y: 18 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true, amount: 0.15 }}
-                                    transition={{ duration: 0.5, delay: Math.min(i * 0.06, 0.3), ease: [0.22, 1, 0.36, 1] }}
                                     className="w-[74vw] max-w-[18.5rem] shrink-0 snap-start sm:w-[20.5rem] sm:max-w-none"
                                 >
-                                    <Link href={`/courses/${course.slug}`} className="group surface surface-hover flex h-full flex-col p-5 sm:p-6">
+                                    <Link href={`/courses/${course.slug}`} className="group surface flex h-full flex-col p-5 transition-colors duration-200 hover:border-brand-600/40 dark:hover:border-brand-400/50 sm:p-6">
                                         <div className="flex items-center justify-between">
                                             <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-ink-600 bg-ink-700/70 text-brand-600 dark:text-brand-300 transition-colors duration-200 group-hover:border-[#0B417A] group-hover:bg-[#0B417A] group-hover:text-white dark:group-hover:border-brand-500 dark:group-hover:bg-brand-500">
                                                 <Icon size={21} />
                                             </span>
-                                            <ArrowUpRight size={18} className="text-muted transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-600 dark:group-hover:text-brand-300" />
+                                            <ArrowUpRight size={18} className="text-muted transition-colors duration-200 group-hover:text-brand-600 dark:group-hover:text-brand-300" />
                                         </div>
                                         <h3 className="mt-4 font-display text-lg font-bold text-text transition-colors duration-300 group-hover:text-brand-600 dark:group-hover:text-brand-300">
                                             {course.name}
@@ -107,7 +102,7 @@ export default function CareerOptions() {
                                             View programme
                                         </span>
                                     </Link>
-                                </motion.div>
+                                </div>
                             );
                         })
                     )}

@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, GraduationCap, Trophy } from 'lucide-react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -9,7 +8,7 @@ import UniversityCard from '../components/UniversityCard';
 import { Reveal } from '../components/ui';
 import api from '../utils/api';
 
-function StreamShowcase({ streamData, index }) {
+function StreamShowcase({ streamData }) {
     const railRef = useRef(null);
     const [progress, setProgress] = useState(0);
     const count = streamData.universities?.length || 0;
@@ -28,13 +27,7 @@ function StreamShowcase({ streamData, index }) {
     };
 
     return (
-        <motion.section
-            className="relative"
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.65, delay: Math.min(index * 0.08, 0.3), ease: [0.22, 1, 0.36, 1] }}
-        >
+        <section className="relative">
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
                 <div className="flex min-w-0 items-center gap-3">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
@@ -75,7 +68,7 @@ function StreamShowcase({ streamData, index }) {
                 )}
                 <Link
                     href={`/universities?stream=${streamData.stream_slug}`}
-                    className="group surface surface-hover flex w-[74vw] max-w-[18.5rem] shrink-0 snap-start flex-col justify-between p-5 sm:w-[16rem] sm:max-w-none"
+                    className="group surface flex w-[74vw] max-w-[18.5rem] shrink-0 snap-start flex-col justify-between p-5 transition-colors duration-200 hover:border-brand-600/40 dark:hover:border-brand-400/50 sm:w-[16rem] sm:max-w-none"
                 >
                     <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
                         <ArrowUpRight size={18} />
@@ -115,7 +108,7 @@ function StreamShowcase({ streamData, index }) {
                     </button>
                 </div>
             </div>
-        </motion.section>
+        </section>
     );
 }
 
@@ -170,8 +163,8 @@ export default function TopUniversitiesPage() {
                                 </div>
                             ))
                         ) : topUniversities.length > 0 ? (
-                            topUniversities.map((streamData, index) => (
-                                <StreamShowcase key={streamData.stream_id} streamData={streamData} index={index} />
+                            topUniversities.map((streamData) => (
+                                <StreamShowcase key={streamData.stream_id} streamData={streamData} />
                             ))
                         ) : (
                             <div className="surface flex flex-col items-center gap-4 p-14 text-center">

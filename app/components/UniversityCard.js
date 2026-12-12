@@ -52,7 +52,7 @@ export default function UniversityCard({ university }) {
     const showImage = university.image_url && !imageFailed;
 
     return (
-        <article className="group surface surface-hover flex h-full flex-col overflow-hidden">
+        <article className="group surface flex h-full flex-col overflow-hidden transition-colors duration-200 hover:border-brand-600/40 dark:hover:border-brand-400/50">
             <Link href={`/universities/${university.slug}`} className="flex h-full flex-col">
                 <div className="relative h-36 overflow-hidden">
                     {showImage ? (
@@ -63,7 +63,6 @@ export default function UniversityCard({ university }) {
                             sizes="(max-width: 768px) 75vw, 330px"
                             style={{ objectFit: 'cover' }}
                             onError={() => setImageFailed(true)}
-                            className="transition-transform duration-500 ease-premium group-hover:scale-105"
                         />
                     ) : (
                         <div className={`flex h-full w-full items-center justify-center ${tone}`}>
@@ -101,7 +100,7 @@ export default function UniversityCard({ university }) {
 
                     <div className="mt-auto flex items-center gap-2 pt-3.5">
                         <span className="btn-ghost btn-sm flex-1 !py-1.5 !px-2.5 text-xs whitespace-nowrap justify-center">
-                            Details <ArrowUpRight size={13} className="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            Details <ArrowUpRight size={13} className="shrink-0" />
                         </span>
                         <button
                             onClick={handleApply}

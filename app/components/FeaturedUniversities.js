@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Compass, CalendarCheck, GraduationCap } from 'lucide-react';
 import api from '../utils/api';
 import UniversityCard from './UniversityCard';
@@ -109,17 +108,13 @@ export default function FeaturedUniversities() {
                         [0, 1, 2, 3].map((i) => <SkeletonCard key={i} />)
                     ) : (
                         <>
-                            {visible.map((uni, i) => (
-                                <motion.div
+                            {visible.map((uni) => (
+                                <div
                                     key={uni.id}
-                                    initial={{ opacity: 0, y: 18 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true, amount: 0.15 }}
-                                    transition={{ duration: 0.5, delay: Math.min(i * 0.06, 0.3), ease: [0.22, 1, 0.36, 1] }}
                                     className="w-[74vw] max-w-[18.5rem] shrink-0 snap-start sm:w-[19.5rem] sm:max-w-none lg:w-[20.5rem]"
                                 >
                                     <UniversityCard university={uni} />
-                                </motion.div>
+                                </div>
                             ))}
 
                             {visible.length === 0 && (

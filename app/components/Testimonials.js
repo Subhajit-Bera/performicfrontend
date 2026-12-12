@@ -1,6 +1,5 @@
 "use client";
 import React, { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Quote, Star } from 'lucide-react';
 import { SectionHeading } from './ui';
 
@@ -60,14 +59,10 @@ export default function Testimonials() {
                     onScroll={onRailScroll}
                     className="scrollbar-hide -mx-5 mt-12 flex snap-x snap-mandatory gap-4 sm:gap-5 overflow-x-auto px-5 py-2 scroll-pl-5 sm:-mx-6 sm:px-6 sm:scroll-pl-6"
                 >
-                    {STORIES.map((s, i) => (
-                        <motion.figure
+                    {STORIES.map((s) => (
+                        <figure
                             key={s.name}
-                            initial={{ opacity: 0, y: 18 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 0.15 }}
-                            transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                            className="group surface surface-hover relative flex w-[74vw] max-w-[19rem] shrink-0 snap-start flex-col p-5 sm:w-[22rem] sm:max-w-none sm:p-6 lg:w-[25.5rem]"
+                            className="group surface relative flex w-[74vw] max-w-[19rem] shrink-0 snap-start flex-col p-5 transition-colors duration-200 hover:border-brand-600/40 dark:hover:border-brand-400/50 sm:w-[22rem] sm:max-w-none sm:p-6 lg:w-[25.5rem]"
                         >
                             <Quote size={26} className="absolute right-5 top-5 text-ink-600 transition-colors duration-300 group-hover:text-brand-600/30" />
                             <div className="flex items-center gap-1 text-amber-500">
@@ -85,7 +80,7 @@ export default function Testimonials() {
                                     <span className="block truncate text-xs text-text-secondary">{s.detail}</span>
                                 </span>
                             </figcaption>
-                        </motion.figure>
+                        </figure>
                     ))}
                 </div>
 
