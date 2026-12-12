@@ -112,6 +112,36 @@ export default function ExamForm({ onSave, initialData }) {
                     <FormInput label="Courses Offered" name="courses_offered" value={formData.info.courses_offered} onChange={(e) => handleChange(e, 'info')} />
                 </div>
             </section>
+
+            <section>
+                <h2 className="text-xl font-bold border-b border-secondary pb-2 mb-4">Application Form</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormInput label="Application Mode" name="application_mode" value={formData.application_form.application_mode} onChange={(e) => handleChange(e, 'application_form')} />
+                    <FormInput label="Application Fee (General)" name="application_fee_general" value={formData.application_form.application_fee_general} onChange={(e) => handleChange(e, 'application_form')} />
+                    <FormInput label="Application Fee (OBC / Reserved)" name="application_fee_obc" value={formData.application_form.application_fee_obc} onChange={(e) => handleChange(e, 'application_form')} />
+                    <FormInput label="Official Website" name="official_website" value={formData.application_form.official_website} onChange={(e) => handleChange(e, 'application_form')} />
+                </div>
+            </section>
+
+            <section>
+                <h2 className="text-xl font-bold border-b border-secondary pb-2 mb-4">Important Dates</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormInput label="Application Start Date" name="application_start" value={formData.important_dates.application_start} onChange={(e) => handleChange(e, 'important_dates')} />
+                    <FormInput label="Application End Date" name="application_end" value={formData.important_dates.application_end} onChange={(e) => handleChange(e, 'important_dates')} />
+                    <FormInput label="Admit Card Release" name="admit_card_release" value={formData.important_dates.admit_card_release} onChange={(e) => handleChange(e, 'important_dates')} />
+                    <FormInput label="Result Declaration" name="result_declaration" value={formData.important_dates.result_declaration} onChange={(e) => handleChange(e, 'important_dates')} />
+                </div>
+            </section>
+
+            <section>
+                <h2 className="text-xl font-bold border-b border-secondary pb-2 mb-4">Exam Pattern</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormInput label="Mode of Exam" name="mode_of_exam" value={formData.exam_pattern.mode_of_exam} onChange={(e) => handleChange(e, 'exam_pattern')} />
+                    <FormInput label="Duration" name="duration" value={formData.exam_pattern.duration} onChange={(e) => handleChange(e, 'exam_pattern')} />
+                    <FormInput label="Total Questions" name="total_questions" value={formData.exam_pattern.total_questions} onChange={(e) => handleChange(e, 'exam_pattern')} />
+                    <FormInput label="Marking Scheme" name="marking_scheme" value={formData.exam_pattern.marking_scheme} onChange={(e) => handleChange(e, 'exam_pattern')} />
+                </div>
+            </section>
             
             <section>
                 <h2 className="text-xl font-bold border-b border-secondary pb-2 mb-4">Syllabus (Comma-separated topics)</h2>

@@ -1360,7 +1360,11 @@ export default function UniversityForm({ onSave, initialData }) {
                 top_stream_ids: initialData.top_stream_ids || [],
                 details: initialData.details || {},
                 courses_and_fees: Array.isArray(initialData.courses_and_fees)
-                    ? initialData.courses_and_fees.map((item) => ({ ...item, course: item?.course ?? '' }))
+                    ? initialData.courses_and_fees.map((item) => ({
+                        course: item?.course ?? item?.course_name ?? '',
+                        duration: item?.duration ?? '',
+                        fees_per_year: item?.fees_per_year || item?.fees || '',
+                    }))
                     : [],
                 placements: { ...placements, top_recruiters: topRecruiters },
                 facilities: facilities
@@ -1378,7 +1382,7 @@ export default function UniversityForm({ onSave, initialData }) {
         if (section) {
             if (index !== null) {
                 const newArray = [...(formData[section] || [])];
-                newArray[index][field] = value;
+                newArray[index] = { ...newArray[index], [field]: value };
                 setFormData(prev => ({ ...prev, [section]: newArray }));
             } else {
                 setFormData(prev => ({ ...prev, [section]: { ...prev[section], [name]: value } }));
@@ -1463,9 +1467,18 @@ export default function UniversityForm({ onSave, initialData }) {
             }))
             .filter((item) => item.url.length > 0);
 
+        const cleanCourses = (formData.courses_and_fees || [])
+            .map((item) => ({
+                course: String(item?.course ?? '').trim(),
+                duration: String(item?.duration ?? '').trim(),
+                fees_per_year: String(item?.fees_per_year || item?.fees || '').trim(),
+            }))
+            .filter((item) => item.course || item.duration || item.fees_per_year);
+
         setLoading(true);
         const payload = {
             ...formData,
+            courses_and_fees: cleanCourses,
             gallery_images: cleanGallery,
             stream_ids: streamIds,
             top_stream_ids: topStreamIds,
@@ -1628,6 +1641,9 @@ export default function UniversityForm({ onSave, initialData }) {
                                     className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-2.5 focus:outline-none focus:border-accent"
                                 >
                                     <option value="">Select a Course</option>
+                                    {courseItem.course && !availableCourses.some(c => c.name === courseItem.course) && (
+                                        <option value={courseItem.course}>{courseItem.course}</option>
+                                    )}
                                     {availableCourses.length > 0 ? availableCourses.map(c => (
                                         <option key={c.id} value={c.name}>{c.name}</option>
                                     )) : <option disabled>Select university streams first</option>}

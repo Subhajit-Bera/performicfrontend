@@ -1,10 +1,11 @@
 "use client";
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { Beaker, Briefcase, HeartPulse, Microscope, ArrowUpRight, CalendarDays, AlarmClock } from 'lucide-react';
+import { Beaker, Briefcase, HeartPulse, Microscope, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, AlarmClock } from 'lucide-react';
 import api from '../utils/api';
 import { SectionHeading, Reveal } from './ui';
+
+const PAGE_SIZE = 4;
 
 const CALENDAR = [
     { month: 'Jan – Apr', exam: 'JEE Main · both sessions', tone: 'bg-[#0B417A] dark:bg-brand-400' },
@@ -30,54 +31,59 @@ const iconKey = (name) => {
     return 'other';
 };
 
-function ExamCard({ exam, index }) {
+function ExamCard({ exam }) {
     const Icon = EXAM_ICONS[iconKey(exam.name)];
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.65, delay: index * 0.09, ease: [0.22, 1, 0.36, 1] }}
+        <Link
+            href={`/exams/${exam.slug}`}
+            className="group surface flex h-full min-w-0 flex-col p-5 transition-colors duration-200 hover:border-brand-600/40 dark:hover:border-brand-400/50 sm:p-6"
         >
-            <Link
-                href={`/exams/${exam.slug}`}
-                className="group surface surface-hover flex h-full flex-col p-6"
-            >
-                <div className="flex items-start justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
-                        <Icon size={21} />
-                    </span>
-                    <span className="chip">{exam.exam_level || 'National level'}</span>
-                </div>
-                <h3 className="mt-5 font-display text-xl font-bold text-text">{exam.name}</h3>
-                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-text-secondary">
-                    {EXAM_COPY[exam.slug] || exam.info?.exam_full_name || `Complete syllabus, pattern and cutoff analysis for ${exam.name}.`}
-                </p>
-                <div className="mt-auto flex items-center justify-between pt-6">
-                    <span className="flex items-center gap-1.5 text-xs font-semibold text-[#C2590F] dark:text-amber-400">
-                        <CalendarDays size={14} /> {exam.exam_date || 'Dates announced soon'}
-                    </span>
-                    <span className="flex items-center gap-1 text-xs font-bold text-brand-600 dark:text-brand-300 transition-transform duration-300 group-hover:translate-x-1">
-                        Syllabus & pattern <ArrowUpRight size={14} />
-                    </span>
-                </div>
-            </Link>
-        </motion.div>
+            <div className="flex items-start justify-between gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
+                    <Icon size={21} />
+                </span>
+                <span className="chip whitespace-nowrap shrink-0">{exam.exam_level || 'National level'}</span>
+            </div>
+            <h3 className="mt-5 font-display text-xl font-bold text-text break-words transition-colors duration-200 group-hover:text-brand-600 dark:group-hover:text-brand-300">
+                {exam.name}
+            </h3>
+            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-text-secondary">
+                {EXAM_COPY[exam.slug] || exam.info?.exam_full_name || `Complete syllabus, pattern and cutoff analysis for ${exam.name}.`}
+            </p>
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-6">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#C2590F] dark:text-amber-400">
+                    <CalendarDays size={14} className="shrink-0" /> {exam.exam_date || 'Dates announced soon'}
+                </span>
+                <span className="flex items-center gap-1 text-xs font-bold text-brand-600 dark:text-brand-300 whitespace-nowrap">
+                    Syllabus & pattern <ArrowUpRight size={14} />
+                </span>
+            </div>
+        </Link>
     );
 }
 
 export default function UpcomingExams() {
     const [exams, setExams] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(0);
 
     useEffect(() => {
         let alive = true;
         api.get('/exams')
-            .then((res) => alive && setExams(res.data.slice(0, 6)))
+            .then((res) => {
+                if (!alive) return;
+                const list = Array.isArray(res.data) ? res.data : (res.data?.data || []);
+                setExams(list);
+                setPage(0);
+            })
             .catch(() => {})
             .finally(() => alive && setLoading(false));
         return () => { alive = false; };
     }, []);
+
+    const totalPages = Math.max(1, Math.ceil(exams.length / PAGE_SIZE));
+    const safePage = Math.min(page, totalPages - 1);
+    const visibleExams = exams.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
 
     return (
         <section id="exams" className="relative overflow-hidden py-20 md:py-28">
@@ -90,13 +96,13 @@ export default function UpcomingExams() {
                 />
 
                 <div className="mt-14 grid gap-6 lg:grid-cols-12">
-                    <Reveal className="lg:col-span-4">
+                    <Reveal className="lg:col-span-4 min-w-0">
                         <div className="surface sticky top-28 p-6">
                             <div className="flex items-center gap-2.5">
-                                <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-amber-700/15 bg-amber-600/10 text-[#C2590F] dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-700/15 bg-amber-600/10 text-[#C2590F] dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
                                     <AlarmClock size={19} />
                                 </span>
-                                <div>
+                                <div className="min-w-0">
                                     <h3 className="font-display text-base font-bold text-text">2026 exam calendar</h3>
                                     <p className="text-xs text-text-secondary">Indicative windows, confirmed on registration</p>
                                 </div>
@@ -108,7 +114,7 @@ export default function UpcomingExams() {
                                             <span className="absolute left-[4.5px] top-4 h-full w-px bg-ink-600" />
                                         )}
                                         <span className={`relative mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${row.tone} ring-4 ring-ink-800`} />
-                                        <div>
+                                        <div className="min-w-0">
                                             <p className="font-display text-sm font-bold text-text">{row.month}</p>
                                             <p className="text-xs text-text-secondary">{row.exam}</p>
                                         </div>
@@ -121,19 +127,60 @@ export default function UpcomingExams() {
                         </div>
                     </Reveal>
 
-                    <div className="grid gap-6 sm:grid-cols-2 lg:col-span-8">
-                        {loading
-                            ? [0, 1, 2, 3].map((i) => (
-                                <div key={i} className="surface h-56 animate-pulse p-6">
-                                    <div className="h-11 w-11 rounded-lg bg-ink-700" />
-                                    <div className="mt-5 h-5 w-2/3 rounded bg-ink-700" />
-                                    <div className="mt-3 h-3 w-full rounded bg-ink-700/70" />
+                    <div className="flex min-w-0 flex-col lg:col-span-8">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                            {loading ? (
+                                [0, 1, 2, 3].map((i) => (
+                                    <div key={i} className="surface h-52 animate-pulse p-6">
+                                        <div className="flex items-start justify-between">
+                                            <div className="h-11 w-11 rounded-lg bg-ink-700" />
+                                            <div className="h-6 w-24 rounded-md bg-ink-700/70" />
+                                        </div>
+                                        <div className="mt-5 h-5 w-2/3 rounded bg-ink-700" />
+                                        <div className="mt-3 h-3 w-full rounded bg-ink-700/70" />
+                                        <div className="mt-8 flex justify-between">
+                                            <div className="h-3.5 w-28 rounded bg-ink-700/70" />
+                                            <div className="h-3.5 w-24 rounded bg-ink-700/70" />
+                                        </div>
+                                    </div>
+                                ))
+                            ) : visibleExams.length > 0 ? (
+                                visibleExams.map((exam) => <ExamCard key={exam.id} exam={exam} />)
+                            ) : (
+                                <div className="surface col-span-full p-10 text-center text-sm text-text-secondary">
+                                    Exam guides are being updated. Book a session and we will walk you through the current cycle.
                                 </div>
-                            ))
-                            : exams.map((exam, i) => <ExamCard key={exam.id} exam={exam} index={i} />)}
-                        {!loading && exams.length === 0 && (
-                            <div className="surface col-span-full p-10 text-center text-sm text-text-secondary">
-                                Exam guides are being updated. Book a session and we will walk you through the current cycle.
+                            )}
+                        </div>
+
+                        {!loading && exams.length > 0 && (
+                            <div className="mt-5 flex items-center justify-center gap-4 sm:justify-between">
+                                <div className="hidden h-1 flex-1 overflow-hidden rounded-full bg-ink-600 sm:block">
+                                    <div
+                                        className="h-full rounded-full bg-[#0B417A] dark:bg-brand-400 transition-[width] duration-300"
+                                        style={{ width: `${Math.max(((safePage + 1) / totalPages) * 100, 14)}%` }}
+                                    />
+                                </div>
+                                <div className="flex shrink-0 items-center gap-2.5 sm:gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setPage((p) => Math.max(0, p - 1))}
+                                        disabled={safePage <= 0}
+                                        aria-label="Previous entrance exams page"
+                                        className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text disabled:pointer-events-none disabled:opacity-40 shadow-xs"
+                                    >
+                                        <ArrowLeft size={16} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                                        disabled={safePage >= totalPages - 1}
+                                        aria-label="Next entrance exams page"
+                                        className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text disabled:pointer-events-none disabled:opacity-40 shadow-xs"
+                                    >
+                                        <ArrowRight size={16} />
+                                    </button>
+                                </div>
                             </div>
                         )}
                     </div>

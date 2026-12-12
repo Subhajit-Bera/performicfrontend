@@ -619,29 +619,76 @@ import { DetailPageSkeleton } from '@/app/components/Skeleton';
 import CampusGallery from '../../components/CampusGallery';
 
 const DetailItem = ({ icon, label, value }) => (
-    <div className="flex items-start gap-3">
-        <div className="flex-shrink-0 bg-primary p-2 rounded-md mt-1">{icon}</div>
-        <div>
+    <div className="flex min-w-0 items-start gap-3">
+        <div className="flex-shrink-0 bg-ink-700/70 border border-ink-600 p-2 rounded-lg mt-0.5">{icon}</div>
+        <div className="min-w-0">
             <p className="text-sm text-text-secondary">{label}</p>
             <p className="font-semibold text-text break-words">{value}</p>
         </div>
     </div>
 );
 
-const InfoTable = ({ data, headers }) => (
+const buildCourseRows = (university) => {
+    const offerings = Array.isArray(university?.offerings) ? university.offerings : [];
+    const coursesAndFees = Array.isArray(university?.courses_and_fees) ? university.courses_and_fees : [];
+
+    if (coursesAndFees.length > 0) {
+        return coursesAndFees.map((row) => {
+            const courseName = String(row?.course || row?.course_name || row?.name || '').trim();
+            const matchedOffering = offerings.find(
+                (o) => String(o?.course_name || '').trim().toLowerCase() === courseName.toLowerCase()
+            );
+            const duration = String(row?.duration || matchedOffering?.duration || '').trim() || 'N/A';
+            const rawFee =
+                row?.fees_per_year ||
+                row?.fees ||
+                row?.fee_display ||
+                matchedOffering?.fee_display ||
+                (matchedOffering?.fee_amount ? `Rs ${matchedOffering.fee_amount}` : '');
+            const feesPerYear = String(rawFee || '').trim() || 'On Request';
+
+            return {
+                courseName: courseName || 'N/A',
+                duration,
+                feesPerYear,
+            };
+        });
+    }
+
+    return offerings.map((o) => ({
+        courseName: String(o?.course_name || '').trim() || 'N/A',
+        duration: String(o?.duration || '').trim() || 'N/A',
+        feesPerYear:
+            String(o?.fee_display || (o?.fee_amount ? `Rs ${o.fee_amount}` : '') || '').trim() || 'On Request',
+    }));
+};
+
+const CoursesTable = ({ rows }) => (
     <div className="overflow-x-auto">
-        <table className="w-full text-left">
+        <table className="w-full text-left border-collapse">
             <thead>
-                <tr className="bg-secondary/50">
-                    {headers.map(h => <th key={h} className="p-3 font-semibold text-sm">{h}</th>)}
+                <tr className="bg-ink-700/70 border-b border-ink-600">
+                    <th className="p-3 font-semibold text-sm text-text">Course Name</th>
+                    <th className="p-3 font-semibold text-sm text-text whitespace-nowrap">Duration</th>
+                    <th className="p-3 font-semibold text-sm text-text whitespace-nowrap">Fees Per Year</th>
                 </tr>
             </thead>
             <tbody>
-                {data && data.map((row, index) => (
-                    <tr key={index} className="border-b border-secondary">
-                        {Object.values(row).map((cell, i) => <td key={i} className="p-3 text-sm text-text-secondary">{cell}</td>)}
+                {rows.length > 0 ? (
+                    rows.map((row, index) => (
+                        <tr key={`${row.courseName}-${index}`} className="border-b border-ink-600/80 last:border-b-0">
+                            <td className="p-3 text-sm font-medium text-text break-words">{row.courseName}</td>
+                            <td className="p-3 text-sm text-text-secondary whitespace-nowrap">{row.duration}</td>
+                            <td className="p-3 text-sm text-text-secondary whitespace-nowrap">{row.feesPerYear}</td>
+                        </tr>
+                    ))
+                ) : (
+                    <tr>
+                        <td colSpan={3} className="p-4 text-center text-sm text-text-secondary">
+                            Course and fee details will be updated soon.
+                        </td>
                     </tr>
-                ))}
+                )}
             </tbody>
         </table>
     </div>
@@ -734,7 +781,7 @@ export default function UniversityDetailPage() {
 
                     {/* --- Main Content Grid --- */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        <div className="lg:col-span-2 space-y-8">
+                        <div className="lg:col-span-2 min-w-0 space-y-8">
                             <div className="surface p-6">
                                 <h2 className="text-2xl font-bold mb-4">About {university.name}</h2>
                                 <p className="text-text-secondary leading-relaxed">{university.description}</p>
@@ -749,36 +796,19 @@ export default function UniversityDetailPage() {
                                     <DetailItem icon={<Ruler size={22} className="text-accent" />} label="Campus Size" value={university.details?.campus_size_acres ? `${university.details.campus_size_acres} Acres` : 'N/A'} />
                                 </div>
                             </div>
-
-                            <CampusGallery
-                                galleryImages={university.gallery_images || university.details?.gallery_images || []}
-                                heroImage={university.image_url}
-                                universityName={university.name}
-                            />
                             
                             <div className="surface overflow-hidden">
-                                <div className="flex border-b border-secondary">
-                                    <button onClick={() => setActiveTab('Courses')} className={`py-3 px-6 font-semibold transition-colors ${activeTab === 'Courses' ? 'text-accent border-b-2 border-accent' : 'text-text-secondary hover:text-text'}`}>
+                                <div className="flex border-b border-ink-600 overflow-x-auto">
+                                    <button onClick={() => setActiveTab('Courses')} className={`py-3.5 px-5 sm:px-6 text-sm sm:text-base font-semibold whitespace-nowrap transition-colors ${activeTab === 'Courses' ? 'text-accent border-b-2 border-accent' : 'text-text-secondary hover:text-text'}`}>
                                         <BookOpen className="inline-block mr-2" size={18} /> Courses & Fees
                                     </button>
-                                    <button onClick={() => setActiveTab('Placements')} className={`py-3 px-6 font-semibold transition-colors ${activeTab === 'Placements' ? 'text-accent border-b-2 border-accent' : 'text-text-secondary hover:text-text'}`}>
+                                    <button onClick={() => setActiveTab('Placements')} className={`py-3.5 px-5 sm:px-6 text-sm sm:text-base font-semibold whitespace-nowrap transition-colors ${activeTab === 'Placements' ? 'text-accent border-b-2 border-accent' : 'text-text-secondary hover:text-text'}`}>
                                         <Briefcase className="inline-block mr-2" size={18} /> Placements
                                     </button>
                                 </div>
-                                <div className="p-6">
+                                <div className="p-4 sm:p-6">
                                     {activeTab === 'Courses' && (
-                                        <InfoTable 
-                                            data={
-                                                university.courses_and_fees && university.courses_and_fees.length > 0
-                                                    ? university.courses_and_fees
-                                                    : (university.offerings || []).map(o => ({
-                                                        course: o.course_name,
-                                                        duration: o.duration,
-                                                        fees: o.fee_display || (o.fee_amount ? `Rs ${o.fee_amount}` : 'N/A')
-                                                      }))
-                                            } 
-                                            headers={['Course Name', 'Duration','Fees Per Year']} 
-                                        />
+                                        <CoursesTable rows={buildCourseRows(university)} />
                                     )}
                                     {activeTab === 'Placements' && (
                                         <div className="space-y-4">
@@ -797,10 +827,15 @@ export default function UniversityDetailPage() {
                                     )}
                                 </div>
                             </div>
+
+                            <CampusGallery
+                                galleryImages={university.gallery_images || university.details?.gallery_images || []}
+                                heroImage={university.image_url}
+                                universityName={university.name}
+                            />
                         </div>
-                        <div className="lg:col-span-1 space-y-8">
-                            {/* REPLACEMENT for the sticky admission card */}
-                            <div className="bg-primary p-6 rounded-xl border border-secondary">
+                        <div className="lg:col-span-1 min-w-0 space-y-8">
+                            <div className="surface p-6">
                                 <h3 className="text-xl font-bold mb-4">Available Streams & Courses</h3>
                                 <div className="space-y-4">
                                     <div>
@@ -814,18 +849,14 @@ export default function UniversityDetailPage() {
                                     <div>
                                         <h4 className="font-semibold text-text mb-2 flex items-center gap-2"><BookOpen size={18} className="text-accent" /> Top Courses</h4>
                                         <ul className="space-y-1">
-                                            {(
-                                                university.courses_and_fees && university.courses_and_fees.length > 0
-                                                    ? university.courses_and_fees
-                                                    : (university.offerings || []).map(o => ({ course: o.course_name }))
-                                            ).slice(0, 5).map((c, i) => (
-                                                <li key={c.course || i} className="text-sm text-text-secondary">{c.course}</li>
+                                            {buildCourseRows(university).slice(0, 5).map((c, i) => (
+                                                <li key={`${c.courseName}-${i}`} className="text-sm text-text-secondary">{c.courseName}</li>
                                             ))}
                                         </ul>
                                     </div>
                                 </div>
                             </div>
-                           <div className="bg-primary p-6 rounded-xl border border-secondary">
+                           <div className="surface p-6">
                                 <h3 className="text-xl font-bold mb-4"><Sparkles size={20} className="inline-block mr-2 text-accent" /> Facilities</h3>
                                 <ul className="space-y-2">
                                     {university.facilities && university.facilities.map(facility => (

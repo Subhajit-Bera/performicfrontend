@@ -270,7 +270,7 @@
   }
 
   .eyebrow {
-    @apply inline-flex items-center gap-2 rounded-md border border-ink-600 bg-ink-800
+    @apply inline-flex items-center gap-2 rounded-md border border-ink-600 bg-ink-800 whitespace-nowrap
       px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600 dark:text-brand-300 shadow-xs;
   }
 
