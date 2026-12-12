@@ -607,16 +607,15 @@
 
 "use client";
 import React, { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import api from '../../utils/api';
 import Image from 'next/image';
 import { MapPin, Building, Award, Ruler, BookOpen, Briefcase, Sparkles, CheckCircle, GraduationCap } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
-import { toast } from 'sonner';
 import { DetailPageSkeleton } from '@/app/components/Skeleton';
 import CampusGallery from '../../components/CampusGallery';
+import { ApplyCourseModal, useUniversityApply } from '../../components/ApplyCourseModal';
 
 const DetailItem = ({ icon, label, value }) => (
     <div className="flex min-w-0 items-start gap-3">
@@ -700,8 +699,7 @@ export default function UniversityDetailPage() {
     const [error, setError] = useState(null);
     const [activeTab, setActiveTab] = useState('Courses');
     const { slug } = useParams();
-    const router = useRouter();
-    const { isAuthenticated, profileCompletion } = useAuth();
+    const { handleApplyClick, preparing, modalProps } = useUniversityApply(university);
 
     useEffect(() => {
         if (slug) {
@@ -711,25 +709,6 @@ export default function UniversityDetailPage() {
                 .finally(() => setLoading(false));
         }
     }, [slug]);
-
-    const handleApply = () => {
-        if (!isAuthenticated) {
-            toast.error("Please log in to apply.");
-            router.push('/login');
-            return;
-        }
-        if (profileCompletion < 100) {
-            toast.info("Please complete your profile before applying.");
-            router.push(`/profile?action=complete&redirect=/universities/${slug}`);
-            return;
-        }
-        const applyPromise = api.post('/users/apply', { universityId: university.id });
-        toast.promise(applyPromise, {
-            loading: `Submitting application to ${university.name}...`,
-            success: 'Application submitted successfully!',
-            error: (err) => err.response?.data?.message || 'Error submitting application.',
-        });
-    };
 
     if (loading) {
         return (
@@ -767,15 +746,15 @@ export default function UniversityDetailPage() {
                         </div>
                         
                         <div className="absolute top-4 right-4 hidden md:block">
-                             <button onClick={handleApply} className="btn-primary btn-lg shadow-sm">
-                                Apply Now
+                             <button onClick={handleApplyClick} disabled={preparing} className="btn-primary btn-lg shadow-sm disabled:opacity-60">
+                                {preparing ? 'Checking courses...' : 'Apply Now'}
                             </button>
                         </div>
                     </div>
                      {/* Mobile Apply Button */}
                     <div className="md:hidden mb-8 flex justify-center">
-                        <button onClick={handleApply} className="btn-primary btn-md w-full">
-                            Apply Now
+                        <button onClick={handleApplyClick} disabled={preparing} className="btn-primary btn-md w-full disabled:opacity-60">
+                            {preparing ? 'Checking courses...' : 'Apply Now'}
                         </button>
                     </div>
 
@@ -871,6 +850,7 @@ export default function UniversityDetailPage() {
                 </div>
             </main>
             <Footer />
+            <ApplyCourseModal {...modalProps} />
         </>
     );
 }

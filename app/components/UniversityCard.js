@@ -2,11 +2,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Star, MapPin, ArrowUpRight, BadgeCheck } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
-import api from '../utils/api';
+import { Star, MapPin, ArrowUpRight, BadgeCheck, Loader2 } from 'lucide-react';
+import { ApplyCourseModal, useUniversityApply } from './ApplyCourseModal';
 
 const MONOGRAM_TONES = [
     'bg-[#0B417A]',
@@ -16,30 +13,8 @@ const MONOGRAM_TONES = [
 ];
 
 export default function UniversityCard({ university }) {
-    const { isAuthenticated, profileCompletion } = useAuth();
-    const router = useRouter();
     const [imageFailed, setImageFailed] = useState(false);
-
-    const handleApply = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (!isAuthenticated) {
-            toast.error('Please log in to apply.');
-            router.push('/login');
-            return;
-        }
-        if (profileCompletion < 100) {
-            toast.info('Please complete your profile before applying.');
-            router.push(`/profile?action=complete&redirect=/universities/${university.slug}`);
-            return;
-        }
-        const applyPromise = api.post('/users/apply', { universityId: university.id });
-        toast.promise(applyPromise, {
-            loading: `Submitting application to ${university.name}…`,
-            success: 'Application submitted successfully!',
-            error: (err) => err.response?.data?.message || 'Error submitting application.',
-        });
-    };
+    const { handleApplyClick, preparing, modalProps } = useUniversityApply(university);
 
     const tone = MONOGRAM_TONES[university.id % MONOGRAM_TONES.length];
     const initials = university.name
@@ -103,15 +78,17 @@ export default function UniversityCard({ university }) {
                             Details <ArrowUpRight size={13} className="shrink-0" />
                         </span>
                         <button
-                            onClick={handleApply}
-                            className="btn-primary btn-sm flex-1 !py-1.5 !px-2.5 text-xs whitespace-nowrap justify-center"
+                            onClick={handleApplyClick}
+                            disabled={preparing}
+                            className="btn-primary btn-sm flex-1 !py-1.5 !px-2.5 text-xs whitespace-nowrap justify-center disabled:opacity-60"
                         >
-                            <BadgeCheck size={14} className="shrink-0" />
+                            {preparing ? <Loader2 size={14} className="shrink-0 animate-spin" /> : <BadgeCheck size={14} className="shrink-0" />}
                             <span>Apply now</span>
                         </button>
                     </div>
                 </div>
             </Link>
+            <ApplyCourseModal {...modalProps} />
         </article>
     );
 }

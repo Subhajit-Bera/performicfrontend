@@ -71,7 +71,12 @@ export default function ManageApplicationsPage() {
                         ) : applications.map(app => (
                             <tr key={app.id} className="border-b border-secondary">
                                 <td className="p-4">{app.full_name}<br /><span className="text-text-secondary">{app.email}</span></td>
-                                <td className="p-4">{app.university_name}</td>
+                                <td className="p-4">
+                                    <span className="font-medium text-text">{app.university_name}</span>
+                                    {app.course_name && (
+                                        <p className="text-xs text-text-secondary mt-0.5">{app.course_name}</p>
+                                    )}
+                                </td>
                                 <td className="p-4">{app.phone_number || 'N/A'}</td>
                                 <td className="p-4">
                                     <select

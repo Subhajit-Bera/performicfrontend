@@ -23,14 +23,17 @@ export default function AgentDetailPage() {
         if (id) fetchAgentDetails();
     }, [id, fetchAgentDetails]);
 
-    const handleStatusChange = (referralId, status) => {
-        toast.promise(api.put(`/admin/referrals/${referralId}/status`, { status }), {
+    const handleStatusChange = (referralId, status, source) => {
+        toast.promise(api.put(`/admin/referrals/${referralId}/status`, { status, source }), {
             loading: 'Updating status...',
             success: () => {
                 fetchAgentDetails();
                 return 'Status updated successfully.';
             },
-            error: 'Failed to update status.'
+            error: (err) => {
+                fetchAgentDetails();
+                return err.response?.data?.message || 'Failed to update status.';
+            }
         });
     };
 
@@ -70,25 +73,41 @@ export default function AgentDetailPage() {
 
             <h2 className="text-xl sm:text-2xl font-bold mb-4">Referred Students</h2>
             <div className="bg-primary border border-secondary rounded-xl overflow-x-auto shadow-sm">
-                <table className="w-full text-left text-sm min-w-[500px]">
+                <table className="w-full text-left text-sm min-w-[760px]">
                      <thead className="bg-secondary/50">
                         <tr>
-                            <th className="p-4">Student Name</th>
-                            <th className="p-4">Email</th>
+                            <th className="p-4">Student</th>
+                            <th className="p-4">Phone</th>
+                            <th className="p-4">Stream &amp; University</th>
+                            <th className="p-4">Address</th>
+                            <th className="p-4">Type</th>
                             <th className="p-4">Status</th>
                         </tr>
                     </thead>
                      <tbody>
                         {agentData.referrals.length === 0 ? (
-                            <tr><td colSpan="3" className="text-center p-4 text-text-secondary">This agent has no referrals.</td></tr>
+                            <tr><td colSpan="6" className="text-center p-4 text-text-secondary">This agent has no referrals.</td></tr>
                         ) : agentData.referrals.map(ref => (
-                            <tr key={ref.id} className="border-b border-secondary">
-                                <td className="p-4">{ref.full_name}</td>
-                                <td className="p-4">{ref.email}</td>
+                            <tr key={`${ref.referral_source || 'registered'}-${ref.id}`} className="border-b border-secondary last:border-b-0">
+                                <td className="p-4">
+                                    <p className="font-semibold text-text">{ref.full_name}</p>
+                                    <p className="text-xs text-text-secondary">{ref.email}</p>
+                                </td>
+                                <td className="p-4 text-text-secondary whitespace-nowrap">{ref.phone_number || 'N/A'}</td>
+                                <td className="p-4 text-text-secondary">
+                                    <p>{ref.choice_of_stream || 'N/A'}</p>
+                                    {ref.university_name && <p className="text-xs text-text-secondary">{ref.university_name}</p>}
+                                </td>
+                                <td className="p-4 text-text-secondary max-w-xs break-words">{ref.address || 'N/A'}</td>
+                                <td className="p-4">
+                                    <span className="inline-flex px-2 py-0.5 text-[11px] font-semibold rounded-md bg-secondary/50 text-text-secondary">
+                                        {ref.referral_source === 'external' ? 'New Lead' : 'Registered'}
+                                    </span>
+                                </td>
                                 <td className="p-4">
                                      <select 
                                         value={ref.referral_status} 
-                                        onChange={(e) => handleStatusChange(ref.id, e.target.value)}
+                                        onChange={(e) => handleStatusChange(ref.id, e.target.value, ref.referral_source || 'registered')}
                                         className="bg-secondary/50 border border-secondary rounded-md p-1 focus:outline-none focus:border-accent"
                                     >
                                         <option value="Referred">Referred</option>

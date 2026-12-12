@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import AdminSidebar from './components/AdminSidebar';
 import { DashboardGuardSkeleton } from '../components/Skeleton';
-import { LayoutDashboard, Building, BookOpen, GraduationCap, Users, CalendarCheck, FileText, Star, UserSquare } from 'lucide-react';
+import { LayoutDashboard, Building, BookOpen, GraduationCap, Users, CalendarCheck, FileText, Star, UserSquare, UserCheck } from 'lucide-react';
 
 export default function AdminLayout({ children }) {
     const { user, loading } = useAuth();
@@ -23,6 +23,7 @@ export default function AdminLayout({ children }) {
         { href: '/admin', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
         { href: '/admin/users', label: 'Users', icon: <Users size={20} /> },
         { href: '/admin/agents', label: 'Agents', icon: <UserSquare size={20} /> },
+        { href: '/admin/students', label: 'Students', icon: <UserCheck size={20} /> },
         { href: '/admin/applications', label: 'Applications', icon: <FileText size={20} /> },
         { href: '/admin/appointments', label: 'Appointments', icon: <CalendarCheck size={20} /> },
         { href: '/admin/universities', label: 'Universities', icon: <Building size={20} /> },
