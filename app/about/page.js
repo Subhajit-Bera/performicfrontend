@@ -8,8 +8,8 @@ import { Target, Flag, UserCircle } from 'lucide-react';
 
 const StatCard = ({ icon, title, children }) => (
     <motion.div 
-        className="bg-primary p-8 rounded-xl border border-secondary text-center"
-        whileHover={{ y: -5, boxShadow: "0px 10px 20px rgba(0, 168, 150, 0.1)" }}
+        className="surface surface-hover p-8 text-center"
+        whileHover={{ y: -4 }}
     >
         <div className="flex justify-center mb-4 text-accent">{icon}</div>
         <h3 className="text-2xl font-bold mb-2">{title}</h3>

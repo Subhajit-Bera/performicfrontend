@@ -10,10 +10,10 @@ import { toast } from 'sonner';
 import api from '../utils/api';
 
 const MONOGRAM_TONES = [
-    'from-brand-600 via-violet to-rose',
-    'from-cyan-deep via-brand-500 to-violet',
-    'from-gold-deep via-rose to-violet',
-    'from-emerald-deep via-cyan-deep to-brand-600',
+    'bg-[#0B417A]',
+    'bg-[#1E293B]',
+    'bg-[#14532D]',
+    'bg-[#7F1D1D]',
 ];
 
 export default function UniversityCard({ university }) {
@@ -71,36 +71,34 @@ export default function UniversityCard({ university }) {
                             className="transition-transform duration-700 ease-premium group-hover:scale-110"
                         />
                     ) : (
-                        <div className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${tone}`}>
-                            <span className="font-display text-5xl font-extrabold text-white/90 drop-shadow-lg">{initials || 'PU'}</span>
-                            <div className="absolute inset-0 grid-lines opacity-40" />
+                        <div className={`flex h-full w-full items-center justify-center ${tone}`}>
+                            <span className="font-display text-5xl font-extrabold tracking-tight text-white/95">{initials || 'PU'}</span>
                         </div>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/20" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
 
                     {university.admission_open && (
-                        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-rose/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-plate backdrop-blur">
-                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+                        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-[#9F1239]/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
                             Admission {university.admission_year} open
                         </span>
                     )}
-                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/60 px-2.5 py-1 text-xs font-bold text-amber-300 backdrop-blur">
-                        <Star size={12} className="fill-current" /> {university.rating}
+                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md border border-black/10 bg-white/95 px-2 py-0.5 text-xs font-bold text-[#111827] shadow-sm">
+                        <Star size={12} className="fill-[#D97706] text-[#D97706]" /> {university.rating}
                     </span>
                 </div>
 
                 <div className="flex flex-1 flex-col p-5">
-                    <h3 className="font-display text-base font-bold leading-snug text-text transition-colors duration-300 group-hover:text-brand-600 dark:group-hover:text-brand-300">
+                    <h3 className="font-display text-base font-bold leading-snug text-text transition-colors duration-200 group-hover:text-brand-600 dark:group-hover:text-brand-300">
                         {university.name}
                     </h3>
                     <p className="mt-1.5 flex items-center gap-1.5 text-xs text-text-secondary">
-                        <MapPin size={13} className="shrink-0 text-[#0891B2] dark:text-cyan" />
+                        <MapPin size={13} className="shrink-0 text-brand-600 dark:text-brand-400" />
                         <span className="truncate">{location || 'Location on request'}</span>
                     </p>
 
                     <div className="mt-3 flex flex-wrap gap-1.5">
                         {(university.streams || []).slice(0, 3).map((stream) => (
-                            <span key={stream} className="rounded-md border border-slate-200 dark:border-white/[0.08] bg-slate-100/90 dark:bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-700 dark:text-text-secondary">
+                            <span key={stream} className="rounded border border-ink-600 bg-ink-700/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-text-secondary">
                                 {stream}
                             </span>
                         ))}

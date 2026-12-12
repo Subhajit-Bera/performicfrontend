@@ -16,15 +16,6 @@ const COURSE_COPY = {
     pharmd: 'Six-year doctor of pharmacy programme built around hospital rotations.',
 };
 
-const TONES = [
-    'from-brand-500/25 to-violet/10 text-brand-300',
-    'from-cyan/25 to-brand-500/10 text-cyan',
-    'from-gold/25 to-rose/10 text-gold',
-    'from-emerald/25 to-cyan/10 text-emerald',
-    'from-rose/25 to-violet/10 text-rose-soft',
-    'from-violet/25 to-brand-500/10 text-violet-soft',
-];
-
 export default function CareerOptions() {
     const [courses, setCourses] = useState([]);
 
@@ -35,8 +26,7 @@ export default function CareerOptions() {
     }, []);
 
     return (
-        <section id="careers" className="relative overflow-hidden py-20 md:py-28">
-            <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-[24rem] w-[40rem] -translate-x-1/2 rounded-full bg-brand-600/10 blur-[140px]" />
+        <section id="careers" className="relative overflow-hidden border-y border-ink-600/80 bg-ink-700/40 dark:bg-ink-900/40 py-20 md:py-28">
             <div className="container relative mx-auto px-5 sm:px-6">
                 <SectionHeading
                     eyebrow="Career options"
@@ -48,7 +38,6 @@ export default function CareerOptions() {
                 <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {courses.map((course, i) => {
                         const Icon = LucideIcons[course.icon_name] || LucideIcons.GraduationCap;
-                        const tone = TONES[i % TONES.length];
                         return (
                             <motion.div
                                 key={course.id}
@@ -59,10 +48,10 @@ export default function CareerOptions() {
                             >
                                 <Link href={`/courses/${course.slug}`} className="group surface surface-hover flex h-full flex-col p-6">
                                     <div className="flex items-center justify-between">
-                                        <span className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${tone}`}>
-                                            <Icon size={22} />
+                                        <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-ink-600 bg-ink-700/70 text-brand-600 dark:text-brand-300 transition-colors duration-200 group-hover:border-[#0B417A] group-hover:bg-[#0B417A] group-hover:text-white dark:group-hover:border-brand-500 dark:group-hover:bg-brand-500">
+                                            <Icon size={21} />
                                         </span>
-                                        <ArrowUpRight size={18} className="text-muted transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gold" />
+                                        <ArrowUpRight size={18} className="text-muted transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-600 dark:group-hover:text-brand-300" />
                                     </div>
                                     <h3 className="mt-5 font-display text-lg font-bold text-text transition-colors duration-300 group-hover:text-brand-600 dark:group-hover:text-brand-300">
                                         {course.name}

@@ -562,7 +562,6 @@ const UniversityFilterComponent = () => {
 
     return (
         <div className="relative overflow-hidden">
-            <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[-16rem] h-[26rem] w-[46rem] -translate-x-1/2 rounded-full bg-brand-600/15 blur-[140px]" />
             <div className="container relative mx-auto px-5 py-14 sm:px-6 md:py-20">
                 <span className="eyebrow">Campus catalogue</span>
                 <h1 className="mt-4 max-w-3xl text-display-md font-bold text-text">
@@ -594,10 +593,10 @@ const UniversityFilterComponent = () => {
                                     type="button"
                                     onClick={() => setStreamFilter(stream)}
                                     aria-pressed={streamFilter === stream}
-                                    className={`rounded-full px-4 py-2 text-xs font-semibold transition-all duration-300 ${
+                                    className={`rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 ${
                                         streamFilter === stream
-                                            ? 'bg-brand-gradient text-white shadow-glow'
-                                            : 'border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.03] text-slate-600 dark:text-text-secondary hover:border-slate-300 dark:hover:border-brand-400/40 hover:text-slate-900 dark:hover:text-text shadow-xs dark:shadow-none'
+                                            ? 'bg-[#0B417A] dark:bg-brand-500 text-white shadow-xs'
+                                            : 'border border-ink-600 bg-ink-800 text-text-secondary hover:border-ink-500 hover:text-text shadow-xs'
                                     }`}
                                 >
                                     {stream}
@@ -611,9 +610,9 @@ const UniversityFilterComponent = () => {
                     <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                         {[0, 1, 2].map((i) => (
                             <div key={i} className="surface h-80 animate-pulse p-6">
-                                <div className="h-36 w-full rounded-xl bg-white/[0.06]" />
-                                <div className="mt-5 h-5 w-2/3 rounded bg-white/[0.07]" />
-                                <div className="mt-3 h-3 w-full rounded bg-white/[0.05]" />
+                                <div className="h-36 w-full rounded-lg bg-ink-700" />
+                                <div className="mt-5 h-5 w-2/3 rounded bg-ink-700" />
+                                <div className="mt-3 h-3 w-full rounded bg-ink-700/70" />
                             </div>
                         ))}
                     </div>
@@ -628,7 +627,7 @@ const UniversityFilterComponent = () => {
                                 filteredUniversities.map(uni => <UniversityCard key={uni.id} university={uni} />)
                             ) : (
                                 <div className="surface col-span-full flex flex-col items-center gap-4 p-14 text-center">
-                                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500/15 text-brand-300">
+                                    <span className="flex h-14 w-14 items-center justify-center rounded-xl border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
                                         <Search size={24} />
                                     </span>
                                     <p className="font-display text-lg font-bold text-text">No campuses match that search.</p>

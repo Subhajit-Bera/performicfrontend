@@ -9,17 +9,9 @@ import UniversityCard from '../components/UniversityCard';
 import { Reveal } from '../components/ui';
 import api from '../utils/api';
 
-const TONES = [
-    'from-rose/25 to-violet/10 text-rose-soft',
-    'from-cyan/25 to-brand-500/10 text-cyan',
-    'from-gold/25 to-rose/10 text-gold',
-    'from-emerald/25 to-cyan/10 text-emerald',
-];
-
 function StreamShowcase({ streamData, index }) {
     const railRef = useRef(null);
     const [progress, setProgress] = useState(0);
-    const tone = TONES[index % TONES.length];
     const count = streamData.universities?.length || 0;
 
     const onRailScroll = () => {
@@ -39,7 +31,7 @@ function StreamShowcase({ streamData, index }) {
         >
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
                 <div className="flex min-w-0 items-center gap-3">
-                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${tone}`}>
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
                         <Trophy size={19} />
                     </span>
                     <div className="min-w-0">
@@ -79,7 +71,7 @@ function StreamShowcase({ streamData, index }) {
                     href={`/universities?stream=${streamData.stream_slug}`}
                     className="group surface surface-hover flex w-[70vw] shrink-0 snap-start flex-col justify-between p-6 sm:w-[16rem]"
                 >
-                    <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${tone}`}>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
                         <ArrowUpRight size={18} />
                     </span>
                     <div className="mt-6">
@@ -92,9 +84,9 @@ function StreamShowcase({ streamData, index }) {
             </div>
 
             <div className="mt-1 flex items-center gap-3">
-                <div className="h-0.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.06]">
+                <div className="h-1 flex-1 overflow-hidden rounded-full bg-ink-600">
                     <div
-                        className="h-full rounded-full bg-brand-gradient transition-[width] duration-300"
+                        className="h-full rounded-full bg-[#0B417A] dark:bg-brand-400 transition-[width] duration-300"
                         style={{ width: `${Math.max(progress * 100, 8)}%` }}
                     />
                 </div>
@@ -123,7 +115,6 @@ export default function TopUniversitiesPage() {
         <>
             <Header />
             <main id="main-content" className="relative min-h-screen overflow-hidden bg-background pt-24">
-                <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[-16rem] h-[26rem] w-[46rem] -translate-x-1/2 rounded-full bg-brand-600/15 blur-[140px]" />
                 <div className="container relative mx-auto px-5 py-14 sm:px-6 md:py-20">
                     <Reveal>
                         <span className="eyebrow">Ranked by outcomes</span>
@@ -141,12 +132,12 @@ export default function TopUniversitiesPage() {
                         {loading ? (
                             [0, 1].map((i) => (
                                 <div key={i}>
-                                    <div className="h-8 w-64 animate-pulse rounded-lg bg-slate-200 dark:bg-white/[0.07]" />
+                                    <div className="h-8 w-64 animate-pulse rounded-lg bg-ink-700" />
                                     <div className="mt-6 flex gap-5 overflow-hidden">
                                         {[0, 1, 2].map((j) => (
                                             <div key={j} className="surface h-80 w-[85vw] max-w-[22rem] shrink-0 animate-pulse p-6 sm:w-[22rem]">
-                                                <div className="h-36 w-full rounded-xl bg-slate-200/80 dark:bg-white/[0.06]" />
-                                                <div className="mt-5 h-5 w-2/3 rounded bg-slate-200 dark:bg-white/[0.07]" />
+                                                <div className="h-36 w-full rounded-lg bg-ink-700" />
+                                                <div className="mt-5 h-5 w-2/3 rounded bg-ink-700" />
                                             </div>
                                         ))}
                                     </div>
@@ -158,7 +149,7 @@ export default function TopUniversitiesPage() {
                             ))
                         ) : (
                             <div className="surface flex flex-col items-center gap-4 p-14 text-center">
-                                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500/15 text-brand-300">
+                                <span className="flex h-14 w-14 items-center justify-center rounded-xl border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
                                     <Trophy size={24} />
                                 </span>
                                 <p className="font-display text-lg font-bold text-text">Leaderboards are being compiled.</p>

@@ -81,71 +81,72 @@
   -------------------------------------------------------------------------- */
 
   /* ==========================================================================
-     [ACTIVE PALETTE 1 - RECOMMENDED]: OXFORD SAPPHIRE & SOVEREIGN AMBER
-     The Ivy-League / Academic Advisory Standard: Deep Trust Blue & Career Gold
+     PERFORMIC BESPOKE INSTITUTIONAL PALETTE
+     Derived directly from the PerFormic Consultancy Services logo (#0B417A Cobalt
+     wordmark & #C2590F Burnished Amber monogram), set against architectural paper.
      ========================================================================== */
   :root {
-    /* Light Theme (Default) */
-    --color-bg: 248 250 252;          /* #F8FAFC (Clean Academic Canvas) */
-    --color-primary: 255 255 255;      /* #FFFFFF (Pure Card Surface) */
-    --color-secondary: 241 245 249;    /* #F1F5F9 (Soft Slate Partition) */
-    --color-accent: 29 78 216;         /* #1D4ED8 (Deep Oxford Sapphire Blue) */
-    --color-accent-hover: 30 58 138;   /* #1E3A8A (Prestige Navy Blue) */
-    --color-text: 15 23 42;            /* #0F172A (Deep Obsidian Slate - Title Contrast) */
-    --color-text-secondary: 51 65 85;  /* #334155 (Slate-700 - 7.8:1 AAA Body Contrast) */
-    --color-muted: 100 116 139;        /* #64748B (Slate-500 - Secondary Meta) */
+    /* Light Theme (Default - Studio Alabaster & Heritage Navy) */
+    --color-bg: 247 248 250;          /* #F7F8FA (Clean Architectural Paper) */
+    --color-primary: 255 255 255;      /* #FFFFFF (Pure Studio Card Surface) */
+    --color-secondary: 226 230 236;    /* #E2E6EC (Hairline Structural Border & Muted Plate) */
+    --color-accent: 11 65 122;         /* #0B417A (PerFormic Heritage Navy from Logo) */
+    --color-accent-hover: 8 47 89;     /* #082F59 (Deep Oxford Navy) */
+    --color-text: 17 24 39;            /* #111827 (Crisp Editorial Charcoal Ink) */
+    --color-text-secondary: 75 85 99;  /* #4B5563 (Balanced Neutral Slate) */
+    --color-muted: 107 114 128;        /* #6B7280 (Subtle Meta Slate) */
 
     --color-ink-950: 255 255 255;      /* #FFFFFF */
-    --color-ink-900: 248 250 252;      /* #F8FAFC */
+    --color-ink-900: 247 248 250;      /* #F7F8FA */
     --color-ink-800: 255 255 255;      /* #FFFFFF */
-    --color-ink-700: 241 245 249;      /* #F1F5F9 */
-    --color-ink-600: 226 232 240;      /* #E2E8F0 */
-    --color-ink-500: 203 213 225;      /* #CBD5E1 */
+    --color-ink-700: 241 243 246;      /* #F1F3F6 */
+    --color-ink-600: 226 230 236;      /* #E2E6EC */
+    --color-ink-500: 203 210 220;      /* #CBD2DC */
 
     /* Shadcn / compatibility variables */
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    --background: 220 23% 97%;
+    --foreground: 221 39% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 221 39% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221.2 83.2% 53.3%;      /* Sapphire Primary */
+    --popover-foreground: 221 39% 11%;
+    --primary: 211 83% 26%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222 47% 11%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.875rem;
+    --secondary: 216 20% 91%;
+    --secondary-foreground: 221 39% 11%;
+    --border: 216 20% 91%;
+    --input: 216 20% 91%;
+    --ring: 211 83% 26%;
+    --radius: 0.75rem;
   }
 
   html.dark {
-    /* Dark Theme - Royal Navy Midnight */
-    --color-bg: 11 17 32;              /* #0B1120 (Refined Navy Midnight) */
-    --color-primary: 15 23 42;         /* #0F172A (Deep Slate Card Surface) */
-    --color-secondary: 30 41 59;       /* #1E293B (Partition Border/Plate) */
-    --color-accent: 59 130 246;        /* #3B82F6 (Electric Sapphire Blue) */
-    --color-accent-hover: 96 165 250;  /* #60A5FA (Bright Sapphire Glow) */
-    --color-text: 248 250 252;         /* #F8FAFC (Pristine Crisp Title) */
-    --color-text-secondary: 148 163 184;/* #94A3B8 (Soft Steel Body Text) */
-    --color-muted: 100 116 139;        /* #64748B (Muted Tertiary) */
+    /* Dark Theme - Executive Slate Charcoal */
+    --color-bg: 13 17 23;              /* #0D1117 */
+    --color-primary: 22 27 34;         /* #161B22 */
+    --color-secondary: 42 50 62;       /* #2A323E */
+    --color-accent: 47 116 208;        /* #2F74D0 */
+    --color-accent-hover: 79 140 230;  /* #4F8CE6 */
+    --color-text: 240 244 248;         /* #F0F4F8 */
+    --color-text-secondary: 156 163 175;/* #9CA3AF */
+    --color-muted: 110 118 129;        /* #6E7681 */
 
-    --color-ink-950: 11 17 32;         /* #0B1120 */
-    --color-ink-900: 15 23 42;         /* #0F172A */
-    --color-ink-800: 23 37 68;         /* #172544 */
-    --color-ink-700: 30 41 59;         /* #1E293B */
-    --color-ink-600: 51 65 85;         /* #334155 */
-    --color-ink-500: 71 85 105;        /* #475569 */
+    --color-ink-950: 13 17 23;         /* #0D1117 */
+    --color-ink-900: 18 23 31;         /* #12171F */
+    --color-ink-800: 22 27 34;         /* #161B22 */
+    --color-ink-700: 33 38 45;         /* #21262D */
+    --color-ink-600: 48 54 61;         /* #30363D */
+    --color-ink-500: 68 76 86;         /* #444C56 */
 
     /* Shadcn dark */
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
+    --background: 216 28% 7%;
+    --foreground: 210 40% 96%;
+    --card: 215 21% 11%;
+    --card-foreground: 210 40% 96%;
+    --popover: 215 21% 11%;
+    --popover-foreground: 210 40% 96%;
+    --border: 215 15% 21%;
+    --input: 215 15% 21%;
   }
 
   html {
@@ -161,8 +162,8 @@
   }
 
   ::selection {
-    background: rgba(29, 78, 216, 0.35);
-    color: #fff;
+    background: rgba(11, 65, 122, 0.22);
+    color: inherit;
   }
 
   h1, h2, h3, h4 {
@@ -171,50 +172,50 @@
   }
 
   :focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: 3px;
+    outline: 2px solid #0B417A;
+    outline-offset: 2px;
     border-radius: 6px;
   }
 
-  /* Scrollbars: light mode default, dark mode when html.dark */
+  /* Scrollbars: quiet neutral slate in both themes */
   * {
     scrollbar-width: thin;
-    scrollbar-color: #94a3b8 #f1f5f9;
+    scrollbar-color: #cbd2dc #f7f8fa;
   }
   *::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
   }
   *::-webkit-scrollbar-track {
-    background: #f1f5f9;
+    background: #f7f8fa;
   }
   *::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #cbd2dc;
     border-radius: 999px;
-    border: 2px solid #f1f5f9;
+    border: 2px solid #f7f8fa;
   }
   *::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: #9ca3af;
   }
   *::-webkit-scrollbar-corner {
-    background: #f1f5f9;
+    background: #f7f8fa;
   }
 
   html.dark * {
-    scrollbar-color: #4338ca #0a0e1c;
+    scrollbar-color: #30363d #0d1117;
   }
   html.dark *::-webkit-scrollbar-track {
-    background: #0a0e1c;
+    background: #0d1117;
   }
   html.dark *::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #4f46e5, #7c3aed);
-    border: 2px solid #0a0e1c;
+    background: #30363d;
+    border: 2px solid #0d1117;
   }
   html.dark *::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, #818cf8, #a855f7);
+    background: #444c56;
   }
   html.dark *::-webkit-scrollbar-corner {
-    background: #0a0e1c;
+    background: #0d1117;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -231,60 +232,56 @@
 
 @layer components {
   .btn {
-    @apply relative inline-flex max-w-full items-center justify-center gap-2 rounded-xl font-semibold
-      transition-all duration-300 ease-premium select-none whitespace-normal text-center;
+    @apply relative inline-flex max-w-full items-center justify-center gap-2 rounded-lg font-semibold
+      transition-all duration-200 ease-premium select-none whitespace-normal text-center;
   }
   .btn-primary {
-    @apply btn text-white bg-brand-gradient bg-[length:200%_200%] shadow-glow
-      hover:shadow-lift hover:-translate-y-0.5 active:translate-y-0;
-    background-image: linear-gradient(120deg, #1d4ed8, #2563eb 45%, #3b82f6);
-  }
-  .btn-primary:hover {
-    background-position: 100% 50%;
+    @apply btn bg-[#0B417A] text-white shadow-xs hover:bg-[#082F59]
+      dark:bg-[#2F74D0] dark:hover:bg-[#2563EB] active:translate-y-px;
   }
   .btn-gold {
-    @apply btn text-ink-950 shadow-glow-gold hover:-translate-y-0.5 active:translate-y-0;
-    background-image: linear-gradient(120deg, #f5b301, #ff8a3d);
+    @apply btn bg-[#C2590F] text-white shadow-xs hover:bg-[#9A3412]
+      dark:bg-[#D97706] dark:hover:bg-[#B45309] active:translate-y-px;
   }
   .btn-ghost {
-    @apply btn text-text border border-slate-200 dark:border-white/15 bg-white/70 dark:bg-white/[0.04] backdrop-blur-md
-      hover:border-brand-500/50 dark:hover:border-brand-400/60 hover:bg-slate-100 dark:hover:bg-white/[0.08] hover:-translate-y-0.5 active:translate-y-0 shadow-sm dark:shadow-none;
+    @apply btn text-text border border-ink-600 bg-ink-800 shadow-xs
+      hover:border-ink-500 hover:bg-ink-700/70 active:translate-y-px;
   }
   .btn-sm {
     @apply px-4 py-2 text-sm;
   }
   .btn-md {
-    @apply px-6 py-3 text-sm;
+    @apply px-6 py-2.5 text-sm;
   }
   .btn-lg {
     @apply px-7 py-3.5 text-base;
   }
 
   .surface {
-    @apply rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-ink-800/80 shadow-[0_1px_3px_0_rgba(0,0,0,0.05),0_1px_2px_0_rgba(0,0,0,0.03)] dark:shadow-card backdrop-blur-xl text-text;
+    @apply rounded-xl border border-ink-600 bg-ink-800 shadow-card text-text;
   }
   .surface-hover {
-    @apply transition-all duration-300 ease-premium hover:border-slate-300 hover:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.08),0_8px_12px_-6px_rgba(0,0,0,0.04)] dark:hover:border-brand-400/40 dark:hover:shadow-lift hover:-translate-y-1.5;
+    @apply transition-all duration-300 ease-premium hover:border-brand-600/35 dark:hover:border-brand-400/45 hover:shadow-lift hover:-translate-y-1;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.05]
-      px-3 py-1 text-xs font-medium tracking-wide text-slate-700 dark:text-text-secondary shadow-sm dark:shadow-none;
+    @apply inline-flex items-center gap-1.5 rounded-md border border-ink-600 bg-ink-700/70
+      px-2.5 py-1 text-xs font-medium tracking-wide text-text-secondary;
   }
 
   .eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-brand-500/25 dark:border-brand-400/30 bg-brand-500/10
-      px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-700 dark:text-brand-300;
+    @apply inline-flex items-center gap-2 rounded-md border border-ink-600 bg-ink-800
+      px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600 dark:text-brand-300 shadow-xs;
   }
 
   .field {
-    @apply w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-ink-900/70 px-4 py-3 text-sm text-text
-      placeholder:text-muted transition-colors duration-300 shadow-sm dark:shadow-none
-      focus:border-brand-500 dark:focus:border-brand-400/70 focus:bg-white dark:focus:bg-ink-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20;
+    @apply w-full rounded-lg border border-ink-600 bg-ink-800 px-4 py-3 text-sm text-text
+      placeholder:text-muted transition-colors duration-200 shadow-xs
+      focus:border-brand-600 dark:focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-600/15;
   }
 
   .link-quiet {
-    @apply text-text-secondary transition-colors duration-300 hover:text-brand-600 dark:hover:text-brand-300;
+    @apply text-text-secondary transition-colors duration-200 hover:text-brand-600 dark:hover:text-brand-300;
   }
 }
 
@@ -298,40 +295,26 @@
   }
 
   .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(100deg, #1d4ed8 0%, #2563eb 35%, #4f46e5 70%, #d97706 100%);
-  }
-  html.dark .text-gradient {
-    background-image: linear-gradient(100deg, #60a5fa 0%, #93c5fd 35%, #a5b4fc 70%, #f5b301 100%);
+    @apply text-[#0B417A] dark:text-[#60A5FA];
   }
   .text-gradient-gold {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(100deg, #d97706, #ea580c);
-  }
-  html.dark .text-gradient-gold {
-    background-image: linear-gradient(100deg, #ffc53d, #ff8a3d);
+    @apply text-[#C2590F] dark:text-[#F59E0B];
   }
 
   .grain::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.05;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    display: none;
   }
 
   .grid-lines {
     background-image:
-      linear-gradient(to right, rgba(99, 102, 241, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(99, 102, 241, 0.05) 1px, transparent 1px);
+      linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
     background-size: 64px 64px;
   }
   html.dark .grid-lines {
     background-image:
-      linear-gradient(to right, rgba(148, 163, 255, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 255, 0.055) 1px, transparent 1px);
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
     background-size: 64px 64px;
   }
 
@@ -345,7 +328,7 @@
   }
 
   .ring-hairline {
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.06) inset;
   }
 
   .pause-on-hover:hover > * {

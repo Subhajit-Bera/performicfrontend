@@ -23,7 +23,7 @@ const STREAM_ICONS = {
 function Logo({ compact = false }) {
     return (
         <Link href="/" aria-label="PerFormic home" className="group flex items-center">
-            <span className="rounded-xl bg-[#F7F8FC] px-2.5 py-1.5 shadow-plate ring-1 ring-white/20 transition-transform duration-500 ease-premium group-hover:scale-[1.03]">
+            <span className="transition-transform duration-300 ease-premium group-hover:scale-[1.02] dark:rounded-lg dark:bg-white/95 dark:px-2.5 dark:py-1">
                 <Image
                     src="/Logo.png"
                     alt="PerFormic Consultancy Services"
@@ -44,9 +44,9 @@ function ProfileProgressCircle({ percentage }) {
     const offset = circumference - (percentage / 100) * circumference;
     return (
         <svg className="h-10 w-10 -rotate-90" viewBox="0 0 40 40" aria-hidden="true">
-            <circle className="text-white/10" strokeWidth="3.5" stroke="currentColor" fill="transparent" r={radius} cx="20" cy="20" />
+            <circle className="text-ink-600" strokeWidth="3.5" stroke="currentColor" fill="transparent" r={radius} cx="20" cy="20" />
             <motion.circle
-                className="text-gold"
+                className="text-brand-600 dark:text-brand-400"
                 strokeWidth="3.5"
                 strokeDasharray={circumference}
                 strokeLinecap="round"
@@ -72,23 +72,23 @@ function UniversitiesMenu({ streams, onNavigate }) {
             transition={{ duration: 0.24, ease: EASE }}
             className="absolute left-1/2 top-full z-50 mt-3 w-[30rem] -translate-x-1/2"
         >
-            <div className="surface overflow-hidden !rounded-2xl p-2 shadow-lift">
+            <div className="surface overflow-hidden !rounded-xl p-2 shadow-lift">
                 <div className="grid grid-cols-2 gap-1">
-                    <Link href="/top-universities" onClick={onNavigate} className="group col-span-2 flex items-center justify-between rounded-xl bg-brand-gradient px-4 py-3 text-white transition-transform duration-300 hover:scale-[1.01]">
+                    <Link href="/top-universities" onClick={onNavigate} className="group col-span-2 flex items-center justify-between rounded-lg bg-[#0B417A] dark:bg-[#2F74D0] px-4 py-3 text-white transition-colors duration-200 hover:bg-[#082F59] dark:hover:bg-[#2563EB]">
                         <span className="flex items-center gap-2.5">
-                            <Sparkles size={17} className="text-gold-soft" />
+                            <Sparkles size={17} className="text-amber-300" />
                             <span>
                                 <span className="block text-sm font-bold">Top universities 2026</span>
-                                <span className="block text-[11px] text-white/75">Ranked by outcomes, not brochures</span>
+                                <span className="block text-[11px] text-white/80">Ranked by outcomes, not brochures</span>
                             </span>
                         </span>
                         <ArrowUpRight size={17} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </Link>
-                    <Link href="/universities" onClick={onNavigate} className="col-span-2 flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold text-text transition-colors hover:bg-slate-100 dark:hover:bg-white/[0.06]">
+                    <Link href="/universities" onClick={onNavigate} className="col-span-2 flex items-center justify-between rounded-lg px-4 py-2.5 text-sm font-semibold text-text transition-colors hover:bg-ink-700/70">
                         Browse the full catalogue
                         <ArrowUpRight size={15} className="text-muted" />
                     </Link>
-                    <div className="col-span-2 my-1 h-px bg-slate-200 dark:bg-white/[0.07]" />
+                    <div className="col-span-2 my-1 h-px bg-ink-600" />
                     {streams.map((stream) => {
                         const Icon = STREAM_ICONS[stream.slug] || GraduationCap;
                         return (
@@ -96,9 +96,9 @@ function UniversitiesMenu({ streams, onNavigate }) {
                                 key={stream.id}
                                 href={`/universities?stream=${stream.slug}`}
                                 onClick={onNavigate}
-                                className="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition-colors hover:bg-slate-100 dark:hover:bg-white/[0.06]"
+                                className="group flex items-center gap-3 rounded-lg px-3.5 py-2.5 transition-colors hover:bg-ink-700/70"
                             >
-                                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] text-brand-600 dark:text-brand-300 transition-colors group-hover:border-brand-500/50 group-hover:text-amber-600 dark:group-hover:text-gold">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-md border border-ink-600 bg-ink-700/70 text-brand-600 dark:text-brand-300 transition-colors group-hover:border-brand-600/40 group-hover:bg-brand-600 group-hover:text-white dark:group-hover:bg-brand-500">
                                     <Icon size={15} />
                                 </span>
                                 <span className="text-sm font-medium text-text-secondary transition-colors group-hover:text-text">{stream.name}</span>
@@ -114,7 +114,7 @@ function UniversitiesMenu({ streams, onNavigate }) {
 function Underline({ active }) {
     return (
         <span
-            className={`pointer-events-none absolute inset-x-3 -bottom-0.5 h-px bg-gradient-to-r from-brand-400 via-violet to-gold transition-opacity duration-300 ${
+            className={`pointer-events-none absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-[#0B417A] dark:bg-[#4F8CE6] transition-opacity duration-300 ${
                 active ? 'opacity-100' : 'opacity-0'
             }`}
         />
@@ -221,20 +221,23 @@ export default function Header() {
     return (
         <>
             <header
-                className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-premium ${
+                className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ease-premium ${
                     scrolled
-                        ? 'border-b border-slate-200/80 dark:border-white/[0.08] bg-white/90 dark:bg-ink-950/85 shadow-md dark:shadow-[0_18px_50px_-30px_rgba(0,0,0,0.95)] backdrop-blur-xl'
-                        : 'border-b border-transparent bg-transparent'
+                        ? 'border-b border-ink-600 bg-ink-800/95 shadow-card backdrop-blur-md'
+                        : 'border-b border-transparent bg-ink-900/75 dark:bg-ink-950/75 backdrop-blur-sm'
                 }`}
             >
-                <div className={`container mx-auto flex items-center justify-between gap-4 px-5 transition-all duration-500 sm:px-6 ${scrolled ? 'py-2.5' : 'py-4'}`}>
+                <div className={`container mx-auto flex items-center justify-between gap-4 px-5 transition-all duration-300 sm:px-6 ${scrolled ? 'py-2.5' : 'py-3.5'}`}>
                     <Logo compact={scrolled} />
 
                     <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">{desktopLinks}</nav>
 
                     <div className="flex items-center gap-2.5">
                         <ThemeToggle className="hidden sm:inline-flex" />
-                        <Link href="/book-appointment" className="btn-gold btn-sm hidden md:inline-flex">
+                        <Link
+                            href="/book-appointment"
+                            className="btn btn-sm hidden md:inline-flex border border-amber-700/25 bg-amber-50/90 text-[#9A3412] hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20"
+                        >
                             <CalendarCheck size={15} /> Book a session
                         </Link>
                         {isAuthenticated ? (
@@ -256,7 +259,7 @@ export default function Header() {
                         <button
                             onClick={() => setIsMenuOpen(true)}
                             aria-label="Open menu"
-                            className="rounded-lg border border-white/10 bg-white/[0.05] p-2 text-text transition-colors hover:border-brand-400/50 lg:hidden"
+                            className="rounded-lg border border-ink-600 bg-ink-800 p-2 text-text transition-colors hover:border-brand-600/50 lg:hidden"
                         >
                             <Menu size={19} />
                         </button>
@@ -273,22 +276,22 @@ export default function Header() {
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.3 }}
                             onClick={closeMobileMenu}
-                            className="fixed inset-0 z-[60] bg-ink-950/70 backdrop-blur-sm lg:hidden"
+                            className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm lg:hidden"
                         />
                         <motion.aside
                             initial={{ x: '100%' }}
                             animate={{ x: 0 }}
                             exit={{ x: '100%' }}
-                            transition={{ duration: 0.45, ease: EASE }}
-                            className="fixed inset-y-0 right-0 z-[70] flex w-[86%] max-w-sm flex-col border-l border-slate-200 dark:border-white/10 bg-white/95 dark:bg-ink-900/95 backdrop-blur-2xl lg:hidden shadow-2xl"
+                            transition={{ duration: 0.35, ease: EASE }}
+                            className="fixed inset-y-0 right-0 z-[70] flex w-[86%] max-w-sm flex-col border-l border-ink-600 bg-ink-800 lg:hidden shadow-2xl"
                             role="dialog"
                             aria-label="Menu"
                         >
-                            <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/[0.07] px-5 py-4">
+                            <div className="flex items-center justify-between border-b border-ink-600 px-5 py-4">
                                 <Logo compact />
                                 <div className="flex items-center gap-2">
                                     <ThemeToggle />
-                                    <button onClick={closeMobileMenu} aria-label="Close menu" className="rounded-lg border border-slate-200 dark:border-white/10 p-2 text-text-secondary transition-colors hover:text-text">
+                                    <button onClick={closeMobileMenu} aria-label="Close menu" className="rounded-lg border border-ink-600 p-2 text-text-secondary transition-colors hover:text-text">
                                         <X size={18} />
                                     </button>
                                 </div>
@@ -310,7 +313,7 @@ export default function Header() {
                                         { href: '/contact', label: 'Contact' },
                                     ].map((item) => (
                                         <motion.div key={item.href} variants={{ hidden: { opacity: 0, x: 24 }, show: { opacity: 1, x: 0 } }}>
-                                            <Link href={item.href} onClick={closeMobileMenu} className="flex items-center justify-between rounded-xl px-3 py-3 text-base font-medium text-text-secondary transition-colors hover:bg-white/[0.05] hover:text-text">
+                                            <Link href={item.href} onClick={closeMobileMenu} className="flex items-center justify-between rounded-lg px-3 py-3 text-base font-medium text-text-secondary transition-colors hover:bg-ink-700 hover:text-text">
                                                 {item.label}
                                                 <ArrowUpRight size={15} className="text-muted" />
                                             </Link>
@@ -321,7 +324,7 @@ export default function Header() {
                                         <button
                                             onClick={() => setIsMobileUniMenuOpen((v) => !v)}
                                             aria-expanded={isMobileUniMenuOpen}
-                                            className="flex w-full items-center justify-between rounded-xl px-3 py-3 text-base font-medium text-text-secondary transition-colors hover:bg-white/[0.05] hover:text-text"
+                                            className="flex w-full items-center justify-between rounded-lg px-3 py-3 text-base font-medium text-text-secondary transition-colors hover:bg-ink-700 hover:text-text"
                                         >
                                             Universities
                                             <ChevronDown size={17} className={`transition-transform duration-300 ${isMobileUniMenuOpen ? 'rotate-180' : ''}`} />
@@ -332,14 +335,14 @@ export default function Header() {
                                                     initial={{ height: 0, opacity: 0 }}
                                                     animate={{ height: 'auto', opacity: 1 }}
                                                     exit={{ height: 0, opacity: 0 }}
-                                                    transition={{ duration: 0.35, ease: EASE }}
+                                                    transition={{ duration: 0.3, ease: EASE }}
                                                     className="overflow-hidden"
                                                 >
-                                                    <div className="ml-3 flex flex-col gap-0.5 border-l border-white/10 pl-4 py-1">
-                                                        <Link href="/top-universities" onClick={closeMobileMenu} className="rounded-lg px-2 py-2 text-sm font-semibold text-gold transition-colors hover:bg-white/[0.05]">Top universities</Link>
-                                                        <Link href="/universities" onClick={closeMobileMenu} className="rounded-lg px-2 py-2 text-sm text-text-secondary transition-colors hover:bg-white/[0.05] hover:text-text">All universities</Link>
+                                                    <div className="ml-3 flex flex-col gap-0.5 border-l border-ink-600 pl-4 py-1">
+                                                        <Link href="/top-universities" onClick={closeMobileMenu} className="rounded-lg px-2 py-2 text-sm font-semibold text-brand-600 dark:text-brand-300 transition-colors hover:bg-ink-700">Top universities</Link>
+                                                        <Link href="/universities" onClick={closeMobileMenu} className="rounded-lg px-2 py-2 text-sm text-text-secondary transition-colors hover:bg-ink-700 hover:text-text">All universities</Link>
                                                         {streams.map((s) => (
-                                                            <Link key={s.id} href={`/universities?stream=${s.slug}`} onClick={closeMobileMenu} className="rounded-lg px-2 py-2 text-sm text-text-secondary transition-colors hover:bg-white/[0.05] hover:text-text">
+                                                            <Link key={s.id} href={`/universities?stream=${s.slug}`} onClick={closeMobileMenu} className="rounded-lg px-2 py-2 text-sm text-text-secondary transition-colors hover:bg-ink-700 hover:text-text">
                                                                 {s.name}
                                                             </Link>
                                                         ))}
@@ -351,14 +354,14 @@ export default function Header() {
 
                                     {isAuthenticated && user?.role === 'admin' && (
                                         <motion.div variants={{ hidden: { opacity: 0, x: 24 }, show: { opacity: 1, x: 0 } }}>
-                                            <Link href="/admin" onClick={closeMobileMenu} className="flex items-center gap-2 rounded-xl px-3 py-3 text-base font-medium text-text-secondary hover:bg-white/[0.05] hover:text-text">
+                                            <Link href="/admin" onClick={closeMobileMenu} className="flex items-center gap-2 rounded-lg px-3 py-3 text-base font-medium text-text-secondary hover:bg-ink-700 hover:text-text">
                                                 <LayoutDashboard size={17} /> Admin dashboard
                                             </Link>
                                         </motion.div>
                                     )}
                                     {isAuthenticated && user?.role === 'agent' && (
                                         <motion.div variants={{ hidden: { opacity: 0, x: 24 }, show: { opacity: 1, x: 0 } }}>
-                                            <Link href="/agent" onClick={closeMobileMenu} className="flex items-center gap-2 rounded-xl px-3 py-3 text-base font-medium text-text-secondary hover:bg-white/[0.05] hover:text-text">
+                                            <Link href="/agent" onClick={closeMobileMenu} className="flex items-center gap-2 rounded-lg px-3 py-3 text-base font-medium text-text-secondary hover:bg-ink-700 hover:text-text">
                                                 <Briefcase size={17} /> Agent dashboard
                                             </Link>
                                         </motion.div>
@@ -366,12 +369,12 @@ export default function Header() {
                                 </motion.div>
                             </nav>
 
-                            <div className="border-t border-white/[0.07] px-5 py-4">
+                            <div className="border-t border-ink-600 px-5 py-4">
                                 <Link href="/book-appointment" onClick={closeMobileMenu} className="btn-gold btn-md w-full">
                                     <CalendarCheck size={16} /> Book a session
                                 </Link>
                                 {isAuthenticated ? (
-                                    <button onClick={() => { closeMobileMenu(); logout(); }} className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 py-2.5 text-sm text-text-secondary transition-colors hover:border-rose/40 hover:text-rose-soft">
+                                    <button onClick={() => { closeMobileMenu(); logout(); }} className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-lg border border-ink-600 py-2.5 text-sm text-text-secondary transition-colors hover:border-rose/40 hover:text-rose">
                                         <LogOut size={15} /> Sign out
                                     </button>
                                 ) : (

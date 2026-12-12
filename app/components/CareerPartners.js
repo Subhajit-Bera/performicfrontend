@@ -18,7 +18,7 @@ function PartnerTile({ partner }) {
             href={`/colleges/${partner.link_city_slug}/${partner.link_stream_slug}`}
             className="group surface surface-hover flex w-[19rem] shrink-0 items-center gap-4 p-5"
         >
-            <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F7F8FC] p-2 ring-1 ring-white/15">
+            <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-ink-600 bg-white p-2">
                 <Image
                     src={partner.logo_url}
                     alt={partner.name}
@@ -30,7 +30,7 @@ function PartnerTile({ partner }) {
             </span>
             <span className="min-w-0">
                 <span className="flex items-center gap-1.5 font-display text-base font-bold text-text">
-                    <MapPin size={14} className="shrink-0 text-amber-600 dark:text-gold" /> {partner.location}
+                    <MapPin size={14} className="shrink-0 text-[#C2590F] dark:text-amber-400" /> {partner.location}
                 </span>
                 <span className="mt-1 block truncate text-xs text-text-secondary">{partner.featured_text}</span>
                 <span className="mt-2 flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-300">
@@ -52,7 +52,6 @@ export default function CareerPartners() {
 
     return (
         <section id="partners" className="relative overflow-hidden py-20 md:py-24">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink-900/40" />
             <div className="container relative mx-auto px-5 sm:px-6">
                 <SectionHeading
                     eyebrow="Where our students land"
@@ -81,13 +80,13 @@ export default function CareerPartners() {
                         <Reveal key={city.slug} delay={i * 0.1}>
                             <Link
                                 href={`/universities?city=${city.slug}`}
-                                className="group flex items-center justify-between rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-white dark:bg-white/[0.03] px-5 py-4 shadow-xs dark:shadow-none transition-all duration-300 hover:border-gold/60 hover:bg-gold/5 dark:hover:border-gold/40 dark:hover:bg-gold/[0.06] hover:shadow-md"
+                                className="group surface surface-hover flex items-center justify-between px-5 py-4"
                             >
                                 <span>
                                     <span className="block font-display text-base font-bold text-text">{city.name}</span>
                                     <span className="block text-xs text-text-secondary">{city.note}</span>
                                 </span>
-                                <ArrowUpRight size={17} className="text-muted transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gold" />
+                                <ArrowUpRight size={17} className="text-muted transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-600 dark:group-hover:text-brand-300" />
                             </Link>
                         </Reveal>
                     ))}

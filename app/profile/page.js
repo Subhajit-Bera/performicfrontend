@@ -210,9 +210,9 @@ function ProfilePageContent() {
                                         </div>
                                         <div className="flex items-center gap-3">
                                             <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
-                                                app.status === 'Converted' ? 'bg-purple-500/20 text-purple-400' :
-                                                app.status === 'Called' ? 'bg-sky-500/20 text-sky-400' :
-                                                'bg-emerald-500/20 text-emerald-400'
+                                                app.status === 'Converted' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 dark:border-transparent dark:bg-indigo-500/20 dark:text-indigo-300' :
+                                                app.status === 'Called' ? 'bg-sky-50 text-sky-700 border border-sky-200 dark:border-transparent dark:bg-sky-500/20 dark:text-sky-400' :
+                                                'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:border-transparent dark:bg-emerald-500/20 dark:text-emerald-400'
                                             }`}>
                                                 {app.status}
                                             </span>

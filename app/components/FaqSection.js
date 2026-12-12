@@ -62,7 +62,7 @@ const faqData = [
 function FaqItem({ question, answer, open, onToggle }) {
     const panelId = useId();
     return (
-        <div className={`overflow-hidden rounded-2xl border transition-colors duration-500 ${open ? 'border-brand-500/50 bg-brand-50/50 dark:bg-white/[0.04]' : 'border-slate-200 dark:border-white/[0.07] bg-white dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/15 shadow-xs dark:shadow-none'}`}>
+        <div className={`overflow-hidden rounded-xl border transition-colors duration-200 ${open ? 'border-brand-600/40 bg-ink-800 shadow-card' : 'border-ink-600 bg-ink-800 hover:border-ink-500'}`}>
             <button
                 type="button"
                 onClick={onToggle}
@@ -70,10 +70,10 @@ function FaqItem({ question, answer, open, onToggle }) {
                 aria-controls={panelId}
                 className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
             >
-                <span className={`font-display text-sm font-semibold transition-colors duration-300 md:text-base ${open ? 'text-text' : 'text-text-secondary'}`}>
+                <span className={`font-display text-sm font-semibold transition-colors duration-200 md:text-base ${open ? 'text-text' : 'text-text-secondary'}`}>
                     {question}
                 </span>
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-500 ${open ? 'rotate-45 border-gold/50 bg-gold/15 text-gold' : 'border-slate-200 dark:border-white/10 text-text-secondary'}`}>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${open ? 'rotate-45 border-brand-600/40 bg-brand-600/[0.08] text-brand-600 dark:text-brand-300' : 'border-ink-600 text-text-secondary'}`}>
                     <Plus size={16} />
                 </span>
             </button>
@@ -104,7 +104,6 @@ export default function FaqSection() {
 
     return (
         <section id="faq" aria-label="Frequently asked questions" className="relative overflow-hidden py-20 md:py-28">
-            <div aria-hidden="true" className="pointer-events-none absolute left-[-12%] top-1/3 h-[26rem] w-[26rem] rounded-full bg-brand-600/10 blur-[130px]" />
             <div className="container relative mx-auto px-5 sm:px-6">
                 <div className="grid gap-10 lg:grid-cols-12">
                     <div className="lg:col-span-4">
@@ -119,13 +118,13 @@ export default function FaqSection() {
                             </p>
 
                             <div className="surface mt-8 p-5">
-                                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald/15 text-emerald">
+                                <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-200 dark:border-emerald-500/20 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                                     <MessagesSquare size={19} />
                                 </span>
                                 <p className="mt-4 font-display text-sm font-bold text-text">Still unsure?</p>
                                 <p className="mt-1 text-xs text-text-secondary">Talk to a senior counsellor, weekdays 10am – 7pm IST.</p>
                                 <a href="tel:+918207283226" className="btn-ghost btn-sm mt-4 w-full">
-                                    <PhoneCall size={14} className="text-gold" /> +91 82072 83226
+                                    <PhoneCall size={14} className="text-brand-600 dark:text-brand-300" /> +91 82072 83226
                                 </a>
                             </div>
 
@@ -136,10 +135,10 @@ export default function FaqSection() {
                                         type="button"
                                         onClick={() => { setActiveCategory(cat.category); setOpenIndex(0); }}
                                         aria-current={activeCategory === cat.category}
-                                        className={`rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition-all duration-300 ${
+                                        className={`rounded-lg px-4 py-2.5 text-left text-sm font-semibold transition-all duration-200 ${
                                             activeCategory === cat.category
-                                                ? 'bg-brand-gradient text-white shadow-glow'
-                                                : 'border border-white/[0.07] bg-white/[0.02] text-text-secondary hover:border-brand-400/40 hover:text-text'
+                                                ? 'bg-[#0B417A] dark:bg-brand-500 text-white shadow-xs'
+                                                : 'border border-ink-600 bg-ink-800 text-text-secondary hover:border-ink-500 hover:text-text'
                                         }`}
                                     >
                                         {cat.category}
@@ -161,9 +160,9 @@ export default function FaqSection() {
                                 />
                             ))}
                         </Reveal>
-                        <Reveal delay={0.2} className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-4">
+                        <Reveal delay={0.2} className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink-600 bg-ink-800 px-5 py-4 shadow-card">
                             <p className="text-sm text-text-secondary">Prefer to read the fine print first?</p>
-                            <Link href="/terms" className="text-sm font-semibold text-brand-300 transition-colors hover:text-gold">
+                            <Link href="/terms" className="text-sm font-semibold text-brand-600 dark:text-brand-300 transition-colors hover:underline">
                                 Terms & refund policy →
                             </Link>
                         </Reveal>

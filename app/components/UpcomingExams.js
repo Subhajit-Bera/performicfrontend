@@ -6,18 +6,11 @@ import { Beaker, Briefcase, HeartPulse, Microscope, ArrowUpRight, CalendarDays, 
 import api from '../utils/api';
 import { SectionHeading, Reveal } from './ui';
 
-const TONES = [
-    { ring: 'border-cyan/30', tile: 'bg-cyan/15 text-cyan', glow: 'group-hover:shadow-[0_24px_70px_-30px_rgba(34,211,238,0.55)]' },
-    { ring: 'border-gold/30', tile: 'bg-gold/15 text-gold', glow: 'group-hover:shadow-[0_24px_70px_-30px_rgba(245,179,1,0.5)]' },
-    { ring: 'border-rose/30', tile: 'bg-rose/15 text-rose-soft', glow: 'group-hover:shadow-[0_24px_70px_-30px_rgba(244,63,94,0.5)]' },
-    { ring: 'border-emerald/30', tile: 'bg-emerald/15 text-emerald', glow: 'group-hover:shadow-[0_24px_70px_-30px_rgba(52,211,153,0.5)]' },
-];
-
 const CALENDAR = [
-    { month: 'Jan – Apr', exam: 'JEE Main · both sessions', tone: 'bg-cyan' },
-    { month: 'May', exam: 'NEET UG · national slot', tone: 'bg-rose' },
-    { month: 'Jun – Jul', exam: 'State CET & counselling rounds', tone: 'bg-emerald' },
-    { month: 'Nov', exam: 'CAT · MBA intake', tone: 'bg-gold' },
+    { month: 'Jan – Apr', exam: 'JEE Main · both sessions', tone: 'bg-[#0B417A] dark:bg-brand-400' },
+    { month: 'May', exam: 'NEET UG · national slot', tone: 'bg-[#C2590F] dark:bg-amber-400' },
+    { month: 'Jun – Jul', exam: 'State CET & counselling rounds', tone: 'bg-[#059669] dark:bg-emerald-400' },
+    { month: 'Nov', exam: 'CAT · MBA intake', tone: 'bg-[#334155] dark:bg-slate-400' },
 ];
 
 const EXAM_COPY = {
@@ -39,7 +32,6 @@ const iconKey = (name) => {
 
 function ExamCard({ exam, index }) {
     const Icon = EXAM_ICONS[iconKey(exam.name)];
-    const tone = TONES[index % TONES.length];
     return (
         <motion.div
             initial={{ opacity: 0, y: 26 }}
@@ -49,11 +41,11 @@ function ExamCard({ exam, index }) {
         >
             <Link
                 href={`/exams/${exam.slug}`}
-                className={`group surface surface-hover flex h-full flex-col border ${tone.ring} p-6 ${tone.glow}`}
+                className="group surface surface-hover flex h-full flex-col p-6"
             >
                 <div className="flex items-start justify-between">
-                    <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${tone.tile}`}>
-                        <Icon size={22} />
+                    <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
+                        <Icon size={21} />
                     </span>
                     <span className="chip">{exam.exam_level || 'National level'}</span>
                 </div>
@@ -62,10 +54,10 @@ function ExamCard({ exam, index }) {
                     {EXAM_COPY[exam.slug] || exam.info?.exam_full_name || `Complete syllabus, pattern and cutoff analysis for ${exam.name}.`}
                 </p>
                 <div className="mt-auto flex items-center justify-between pt-6">
-                    <span className="flex items-center gap-1.5 text-xs font-semibold text-gold">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-[#C2590F] dark:text-amber-400">
                         <CalendarDays size={14} /> {exam.exam_date || 'Dates announced soon'}
                     </span>
-                    <span className="flex items-center gap-1 text-xs font-bold text-brand-300 transition-transform duration-300 group-hover:translate-x-1">
+                    <span className="flex items-center gap-1 text-xs font-bold text-brand-600 dark:text-brand-300 transition-transform duration-300 group-hover:translate-x-1">
                         Syllabus & pattern <ArrowUpRight size={14} />
                     </span>
                 </div>
@@ -89,9 +81,6 @@ export default function UpcomingExams() {
 
     return (
         <section id="exams" className="relative overflow-hidden py-20 md:py-28">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink-900/40" />
-            <div aria-hidden="true" className="pointer-events-none absolute right-[-12%] top-0 h-[30rem] w-[30rem] rounded-full bg-violet/10 blur-[140px]" />
-
             <div className="container relative mx-auto px-5 sm:px-6">
                 <SectionHeading
                     eyebrow="Entrance exams"
@@ -104,7 +93,7 @@ export default function UpcomingExams() {
                     <Reveal className="lg:col-span-4">
                         <div className="surface sticky top-28 p-6">
                             <div className="flex items-center gap-2.5">
-                                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold/15 text-gold">
+                                <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-amber-700/15 bg-amber-600/10 text-[#C2590F] dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
                                     <AlarmClock size={19} />
                                 </span>
                                 <div>
@@ -116,9 +105,9 @@ export default function UpcomingExams() {
                                 {CALENDAR.map((row, i) => (
                                     <li key={row.month} className="relative flex gap-4 pb-6 last:pb-0">
                                         {i < CALENDAR.length - 1 && (
-                                            <span className="absolute left-[5px] top-4 h-full w-px bg-gradient-to-b from-slate-300 dark:from-white/20 to-transparent" />
+                                            <span className="absolute left-[4.5px] top-4 h-full w-px bg-ink-600" />
                                         )}
-                                        <span className={`relative mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${row.tone} shadow-[0_0_0_4px_rgba(0,0,0,0.04)] dark:shadow-[0_0_0_4px_rgba(255,255,255,0.05)]`} />
+                                        <span className={`relative mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${row.tone} ring-4 ring-ink-800`} />
                                         <div>
                                             <p className="font-display text-sm font-bold text-text">{row.month}</p>
                                             <p className="text-xs text-text-secondary">{row.exam}</p>
@@ -136,9 +125,9 @@ export default function UpcomingExams() {
                         {loading
                             ? [0, 1, 2, 3].map((i) => (
                                 <div key={i} className="surface h-56 animate-pulse p-6">
-                                    <div className="h-12 w-12 rounded-xl bg-white/[0.06]" />
-                                    <div className="mt-5 h-5 w-2/3 rounded bg-white/[0.07]" />
-                                    <div className="mt-3 h-3 w-full rounded bg-white/[0.05]" />
+                                    <div className="h-11 w-11 rounded-lg bg-ink-700" />
+                                    <div className="mt-5 h-5 w-2/3 rounded bg-ink-700" />
+                                    <div className="mt-3 h-3 w-full rounded bg-ink-700/70" />
                                 </div>
                             ))
                             : exams.map((exam, i) => <ExamCard key={exam.id} exam={exam} index={i} />)}

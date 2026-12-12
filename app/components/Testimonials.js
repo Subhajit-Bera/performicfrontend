@@ -10,28 +10,27 @@ const STORIES = [
         name: 'Ananya Raghavan',
         detail: 'B.Pharm · Bharath University, Chennai',
         initials: 'AR',
-        tone: 'from-brand-500 to-violet',
+        bg: 'bg-[#0B417A]',
     },
     {
         quote: 'The deadline tracking alone was worth it. NEET counselling rounds moved fast and my counsellor called me before every seat-acceptance window. Zero missed dates across three rounds.',
         name: 'Soham Kundu',
         detail: 'MBBS · Dhanalakshmi Srinivasan, Chennai',
         initials: 'SK',
-        tone: 'from-cyan to-brand-500',
+        bg: 'bg-[#334155]',
     },
     {
         quote: 'As a parent I wanted the full fee picture, not a brochure. They put hostel, exam and tuition costs in one sheet and compared it against two other campuses. That honesty is why we signed.',
         name: 'Meera Pillai',
         detail: 'Parent · MBA intake, Bangalore',
         initials: 'MP',
-        tone: 'from-gold to-rose',
+        bg: 'bg-[#9A3412]',
     },
 ];
 
 export default function Testimonials() {
     return (
-        <section id="stories" className="relative overflow-hidden py-20 md:py-28">
-            <div aria-hidden="true" className="pointer-events-none absolute right-[-10%] top-1/4 h-[26rem] w-[26rem] rounded-full bg-violet/10 blur-[130px]" />
+        <section id="stories" className="relative overflow-hidden border-y border-ink-600/80 bg-ink-700/40 dark:bg-ink-900/40 py-20 md:py-28">
             <div className="container relative mx-auto px-5 sm:px-6">
                 <SectionHeading
                     eyebrow="Student outcomes"
@@ -50,15 +49,15 @@ export default function Testimonials() {
                             transition={{ duration: 0.7, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
                             className="group surface surface-hover relative flex h-full flex-col p-7"
                         >
-                            <Quote size={30} className="absolute right-6 top-6 text-slate-200 dark:text-white/[0.07] transition-colors duration-500 group-hover:text-brand-400/25" />
-                            <div className="flex items-center gap-1 text-gold">
+                            <Quote size={28} className="absolute right-6 top-6 text-ink-600 transition-colors duration-300 group-hover:text-brand-600/30" />
+                            <div className="flex items-center gap-1 text-amber-500">
                                 {[0, 1, 2, 3, 4].map((n) => <Star key={n} size={14} className="fill-current" />)}
                             </div>
                             <blockquote className="mt-5 flex-1 text-sm leading-relaxed text-text-secondary">
                                 “{s.quote}”
                             </blockquote>
-                            <figcaption className="mt-7 flex items-center gap-3 border-t border-slate-200 dark:border-white/[0.07] pt-5">
-                                <span className={`flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br ${s.tone} font-display text-sm font-bold text-white`}>
+                            <figcaption className="mt-7 flex items-center gap-3 border-t border-ink-600 pt-5">
+                                <span className={`flex h-11 w-11 items-center justify-center rounded-full ${s.bg} font-display text-sm font-bold text-white`}>
                                     {s.initials}
                                 </span>
                                 <span>

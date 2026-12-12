@@ -10,15 +10,15 @@ import { SectionHeading, Reveal } from './ui';
 function SkeletonCard() {
     return (
         <div className="surface h-[22rem] w-[20rem] shrink-0 overflow-hidden sm:w-[22rem]">
-            <div className="h-44 animate-pulse bg-white/[0.05]" />
+            <div className="h-44 animate-pulse bg-ink-700" />
             <div className="space-y-3 p-5">
-                <div className="h-4 w-3/4 animate-pulse rounded bg-white/[0.07]" />
-                <div className="h-3 w-1/2 animate-pulse rounded bg-white/[0.05]" />
+                <div className="h-4 w-3/4 animate-pulse rounded bg-ink-700" />
+                <div className="h-3 w-1/2 animate-pulse rounded bg-ink-700/70" />
                 <div className="flex gap-2 pt-2">
-                    <div className="h-5 w-16 animate-pulse rounded bg-white/[0.05]" />
-                    <div className="h-5 w-16 animate-pulse rounded bg-white/[0.05]" />
+                    <div className="h-5 w-16 animate-pulse rounded bg-ink-700/70" />
+                    <div className="h-5 w-16 animate-pulse rounded bg-ink-700/70" />
                 </div>
-                <div className="h-9 w-full animate-pulse rounded-xl bg-white/[0.05]" />
+                <div className="h-9 w-full animate-pulse rounded-lg bg-ink-700/70" />
             </div>
         </div>
     );
@@ -71,11 +71,6 @@ export default function FeaturedUniversities() {
 
     return (
         <section id="universities" className="relative overflow-hidden py-20 md:py-28">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-                <div className="absolute left-[-10%] top-1/4 h-[26rem] w-[26rem] rounded-full bg-brand-600/10 blur-[130px]" />
-                <div className="absolute bottom-0 right-[-8%] h-[22rem] w-[22rem] rounded-full bg-gold/[0.06] blur-[120px]" />
-            </div>
-
             <div className="container relative mx-auto px-5 sm:px-6">
                 <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
                     <SectionHeading
@@ -87,10 +82,10 @@ export default function FeaturedUniversities() {
                         className="max-w-2xl"
                     />
                     <Reveal delay={0.15} className="flex items-center gap-2">
-                        <button onClick={() => scrollRail(-1)} aria-label="Scroll universities left" className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] p-3 text-text-secondary transition-all duration-300 hover:border-brand-500 dark:hover:border-brand-400/50 hover:text-text shadow-xs dark:shadow-none">
+                        <button onClick={() => scrollRail(-1)} aria-label="Scroll universities left" className="rounded-lg border border-ink-600 bg-ink-800 p-3 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs">
                             <ArrowLeft size={17} />
                         </button>
-                        <button onClick={() => scrollRail(1)} aria-label="Scroll universities right" className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] p-3 text-text-secondary transition-all duration-300 hover:border-brand-500 dark:hover:border-brand-400/50 hover:text-text shadow-xs dark:shadow-none">
+                        <button onClick={() => scrollRail(1)} aria-label="Scroll universities right" className="rounded-lg border border-ink-600 bg-ink-800 p-3 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs">
                             <ArrowRight size={17} />
                         </button>
                     </Reveal>
@@ -101,10 +96,10 @@ export default function FeaturedUniversities() {
                         <button
                             key={f.value}
                             onClick={() => setFilter(f.value)}
-                            className={`rounded-full px-4 py-2 text-xs font-semibold transition-all duration-300 ${
+                            className={`rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 ${
                                 filter === f.value
-                                    ? 'bg-brand-gradient text-white shadow-glow'
-                                    : 'border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.03] text-slate-600 dark:text-text-secondary hover:border-slate-300 dark:hover:border-brand-400/40 hover:text-slate-900 dark:hover:text-text shadow-xs dark:shadow-none'
+                                    ? 'bg-[#0B417A] dark:bg-brand-500 text-white shadow-xs'
+                                    : 'border border-ink-600 bg-ink-800 text-text-secondary hover:border-ink-500 hover:text-text shadow-xs'
                             }`}
                         >
                             {f.label}
@@ -144,7 +139,7 @@ export default function FeaturedUniversities() {
 
                             <div className="surface flex w-[85vw] shrink-0 snap-start flex-col justify-between p-6 sm:w-[22rem]">
                                 <div>
-                                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan/15 text-cyan">
+                                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-brand-600/15 bg-brand-600/[0.08] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
                                         <Compass size={19} />
                                     </span>
                                     <h3 className="mt-4 font-display text-lg font-bold text-text">Browse by stream</h3>
@@ -155,7 +150,7 @@ export default function FeaturedUniversities() {
                                         <Link
                                             key={s.id}
                                             href={`/universities?stream=${s.slug}`}
-                                            className="group flex items-center justify-between rounded-xl border border-slate-200 dark:border-white/[0.07] bg-slate-50/80 dark:bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-text-secondary transition-all duration-300 hover:border-brand-500 hover:text-text"
+                                            className="group flex items-center justify-between rounded-lg border border-ink-600 bg-ink-700/60 px-4 py-2.5 text-sm font-medium text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text"
                                         >
                                             {s.name}
                                             <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -164,10 +159,9 @@ export default function FeaturedUniversities() {
                                 </div>
                             </div>
 
-                            <div className="relative flex w-[85vw] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl bg-brand-gradient p-6 sm:w-[22rem]">
-                                <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
+                            <div className="relative flex w-[85vw] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-xl bg-[#0B3563] dark:bg-[#132238] border border-brand-700/30 p-6 sm:w-[22rem]">
                                 <div className="relative">
-                                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white">
+                                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white">
                                         <CalendarCheck size={19} />
                                     </span>
                                     <h3 className="mt-4 font-display text-lg font-bold text-white">Not sure where you fit?</h3>
@@ -175,7 +169,7 @@ export default function FeaturedUniversities() {
                                         A 20-minute call with a counsellor narrows 120 campuses down to the three worth your application fee.
                                     </p>
                                 </div>
-                                <Link href="/book-appointment" className="btn-gold btn-md relative mt-6 w-full">
+                                <Link href="/book-appointment" className="btn btn-md relative mt-6 w-full bg-white text-[#0B3563] hover:bg-slate-100">
                                     Book free counselling
                                 </Link>
                             </div>
@@ -183,9 +177,9 @@ export default function FeaturedUniversities() {
                     )}
                 </div>
 
-                <div className="mt-2 h-0.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.06]">
+                <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-ink-600">
                     <div
-                        className="h-full rounded-full bg-gradient-to-r from-brand-400 to-gold transition-[width] duration-200"
+                        className="h-full rounded-full bg-[#0B417A] dark:bg-brand-400 transition-[width] duration-200"
                         style={{ width: `${Math.max(progress * 100, 8)}%` }}
                     />
                 </div>

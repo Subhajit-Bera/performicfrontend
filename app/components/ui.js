@@ -67,9 +67,7 @@ export function Marquee({ children, className = '', duration = 38 }) {
 export function Ambient({ className = '' }) {
     return (
         <div aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
-            <div className="absolute -top-40 left-1/4 h-[34rem] w-[34rem] rounded-full bg-brand-600/25 blur-[130px] animate-aurora" />
-            <div className="absolute top-1/3 -right-32 h-[28rem] w-[28rem] rounded-full bg-violet/20 blur-[120px] animate-aurora-slow" />
-            <div className="absolute -bottom-40 left-0 h-[26rem] w-[26rem] rounded-full bg-cyan/10 blur-[120px] animate-aurora" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(11,65,122,0.045),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(47,116,208,0.08),transparent_65%)]" />
         </div>
     );
 }

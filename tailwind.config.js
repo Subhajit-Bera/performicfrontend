@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+const colors = require('tailwindcss/colors');
+
 module.exports = {
   darkMode: 'class',
   content: [
@@ -31,18 +33,18 @@ module.exports = {
           500: 'rgb(var(--color-ink-500) / <alpha-value>)',
         },
         brand: {
-          300: '#A5B4FC',
-          400: '#818CF8',
-          500: '#6366F1',
-          600: '#4F46E5',
-          700: '#4338CA',
+          300: '#93B4D8',
+          400: '#4F8CE6',
+          500: '#16569C',
+          600: '#0B417A',
+          700: '#082F59',
         },
-        violet: { DEFAULT: '#A855F7', soft: '#C084FC' },
-        gold: { DEFAULT: '#F5B301', soft: '#FFC53D', deep: '#B45309' },
-        cyan: { DEFAULT: '#22D3EE', deep: '#0891B2' },
-        rose: { DEFAULT: '#F43F5E', soft: '#FB7185' },
-        emerald: { DEFAULT: '#34D399', deep: '#059669' },
-        cream: '#F6F4EF',
+        violet: { ...colors.violet, DEFAULT: '#3730A3', soft: '#4F46E5' },
+        gold: { DEFAULT: '#C2590F', soft: '#D97706', deep: '#9A3412' },
+        cyan: { ...colors.cyan, DEFAULT: '#0E7490', deep: '#155E75' },
+        rose: { ...colors.rose, DEFAULT: '#BE123C', soft: '#E11D48' },
+        emerald: { ...colors.emerald, DEFAULT: '#059669', deep: '#047857' },
+        cream: '#F8F8F6',
       },
       fontFamily: {
         sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
@@ -55,17 +57,17 @@ module.exports = {
         'display-md': ['clamp(1.6rem, 2.6vw, 2.25rem)', { lineHeight: '1.15', letterSpacing: '-0.02em' }],
       },
       boxShadow: {
-        xs: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-        glow: '0 0 0 1px rgba(99,102,241,0.35), 0 18px 60px -18px rgba(99,102,241,0.55)',
-        'glow-gold': '0 0 0 1px rgba(245,179,1,0.35), 0 18px 60px -18px rgba(245,179,1,0.45)',
-        card: '0 1px 0 0 rgba(255,255,255,0.04) inset, 0 24px 60px -30px rgba(0,0,0,0.9)',
-        lift: '0 30px 80px -32px rgba(0,0,0,0.95), 0 0 0 1px rgba(129,140,248,0.28)',
-        plate: '0 10px 30px -12px rgba(0,0,0,0.7)',
+        xs: '0 1px 2px 0 rgba(16, 24, 40, 0.05)',
+        glow: '0 1px 3px 0 rgba(11, 65, 122, 0.22), 0 1px 2px -1px rgba(11, 65, 122, 0.14)',
+        'glow-gold': '0 1px 3px 0 rgba(180, 83, 9, 0.22), 0 1px 2px -1px rgba(180, 83, 9, 0.14)',
+        card: '0 1px 3px 0 rgba(16, 24, 40, 0.05), 0 1px 2px -1px rgba(16, 24, 40, 0.03)',
+        lift: '0 16px 36px -12px rgba(16, 24, 40, 0.14), 0 4px 12px -4px rgba(16, 24, 40, 0.06)',
+        plate: '0 4px 14px -4px rgba(16, 24, 40, 0.10)',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(120deg, #1D4ED8 0%, #2563EB 45%, #3B82F6 100%)',
-        'gold-gradient': 'linear-gradient(120deg, #F5B301 0%, #FF8A3D 100%)',
-        'aurora-gradient': 'linear-gradient(135deg, #22D3EE 0%, #6366F1 50%, #A855F7 100%)',
+        'brand-gradient': 'linear-gradient(180deg, #0E4D92 0%, #0B417A 100%)',
+        'gold-gradient': 'linear-gradient(180deg, #C96012 0%, #B45309 100%)',
+        'aurora-gradient': 'linear-gradient(135deg, #0B417A 0%, #16569C 100%)',
         'fade-down': 'linear-gradient(180deg, rgba(var(--color-bg) / 0) 0%, rgb(var(--color-bg)) 100%)',
       },
       keyframes: {

@@ -43,7 +43,7 @@ export default function AdminSidebar({ navItems = [], title = "Admin Panel" }) {
                 </button>
                 <div className="flex items-center gap-2.5">
                     <Link href="/" className="inline-flex items-center">
-                        <span className="rounded-lg bg-[#F7F8FC] px-2 py-1 shadow-sm ring-1 ring-white/10">
+                        <span className="dark:rounded-lg dark:bg-white/95 dark:px-2 dark:py-1">
                             <Image
                                 src="/Logo.png"
                                 alt="PerFormic"
@@ -54,7 +54,7 @@ export default function AdminSidebar({ navItems = [], title = "Admin Panel" }) {
                             />
                         </span>
                     </Link>
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-text-secondary font-medium tracking-wide">
+                    <span className="text-[11px] px-2 py-0.5 rounded-md bg-ink-700 border border-ink-600 text-text-secondary font-medium tracking-wide">
                         {title}
                     </span>
                 </div>
@@ -92,7 +92,7 @@ export default function AdminSidebar({ navItems = [], title = "Admin Panel" }) {
                     <div className="flex items-center justify-between pb-5 mb-5 border-b border-secondary">
                         <div>
                             <Link href="/" onClick={() => setMobileOpen(false)} className="inline-flex items-center group">
-                                <span className="rounded-xl bg-[#F7F8FC] px-2.5 py-1.5 shadow-sm ring-1 ring-white/10 transition-transform duration-200 group-hover:scale-[1.02]">
+                                <span className="transition-transform duration-200 group-hover:scale-[1.02] dark:rounded-lg dark:bg-white/95 dark:px-2.5 dark:py-1.5">
                                     <Image
                                         src="/Logo.png"
                                         alt="PerFormic Consultancy Services"
