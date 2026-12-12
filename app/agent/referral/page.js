@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import api from '@/app/utils/api';
 import { toast } from 'sonner';
@@ -27,6 +27,7 @@ export default function ReferStudentPage() {
     const [submittingExternal, setSubmittingExternal] = useState(false);
     const [streams, setStreams] = useState([]);
     const [universities, setUniversities] = useState([]);
+    const searchControllerRef = useRef(null);
 
     useEffect(() => {
         Promise.all([api.get('/streams'), api.get('/universities')])
@@ -35,23 +36,35 @@ export default function ReferStudentPage() {
                 setUniversities(Array.isArray(uRes.data) ? uRes.data : (uRes.data?.data || []));
             })
             .catch(() => {});
+        return () => searchControllerRef.current?.abort();
     }, []);
 
     const handleSearch = async (e) => {
         e.preventDefault();
+        searchControllerRef.current?.abort();
+        const controller = new AbortController();
+        searchControllerRef.current = controller;
+
         setSearching(true);
-        setHasSearched(true);
-        setSearchResults([]);
         try {
-            const { data } = await api.get('/agent/search-user', { params: { name, contact } });
-            setSearchResults(data);
-            if (data.length === 0) {
+            const { data } = await api.get('/agent/search-user', {
+                params: { name, contact },
+                signal: controller.signal,
+            });
+            setSearchResults(Array.isArray(data) ? data : []);
+            setHasSearched(true);
+            if (!data || data.length === 0) {
                 toast.info('No registered user found matching your search. You can add them using Refer New Student.');
             }
         } catch (error) {
+            if (error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError' || error?.name === 'AbortError') {
+                return;
+            }
             toast.error(error.response?.data?.message || 'Failed to search for user.');
         } finally {
-            setSearching(false);
+            if (searchControllerRef.current === controller) {
+                setSearching(false);
+            }
         }
     };
 
@@ -307,12 +320,12 @@ export default function ReferStudentPage() {
                             disabled={searching}
                             className="bg-[#0B417A] hover:bg-[#082F59] dark:bg-brand-500 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 shrink-0 disabled:opacity-60"
                         >
-                            <Search size={18} /> Search
+                            {searching ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />} Search
                         </button>
                     </form>
 
-                    <div className="space-y-3">
-                        {searching ? (
+                    <div className={`space-y-3 transition-opacity duration-150 ${searching && hasSearched ? 'opacity-60' : 'opacity-100'}`}>
+                        {searching && !hasSearched ? (
                             <StreamListSkeleton count={3} />
                         ) : searchResults.length > 0 ? (
                             searchResults.map((user) => (

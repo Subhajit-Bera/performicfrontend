@@ -1,9 +1,13 @@
 "use client";
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import api from '../../utils/api';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
 import { TableSkeleton } from '@/app/components/Skeleton';
+import useSearchableList from '@/app/hooks/useSearchableList';
+import AdminSearchBar from '../components/AdminSearchBar';
+import AdminPagination from '../components/AdminPagination';
+import AdminErrorBanner from '../components/AdminErrorBanner';
 
 const ROLES = [
     { value: 'user', label: 'User' },
@@ -12,33 +16,33 @@ const ROLES = [
 ];
 
 export default function ManageUsersPage() {
-    const [users, setUsers] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const { user: currentUser } = useAuth();
-
-    const fetchUsers = useCallback(() => {
-        setLoading(true);
-        setError(null);
-        api.get('/admin/users', { params: { limit: 100 } })
-            .then(res => setUsers(Array.isArray(res.data?.data) ? res.data.data : (Array.isArray(res.data) ? res.data : [])))
-            .catch(err => setError(err.response?.data?.message || 'Could not load users.'))
-            .finally(() => setLoading(false));
-    }, []);
-
-    useEffect(() => {
-        fetchUsers();
-    }, [fetchUsers]);
+    const {
+        items: users,
+        meta,
+        setPage,
+        searchInput,
+        setSearchInput,
+        debouncedSearch,
+        initialLoading,
+        isFetching,
+        error,
+        refresh,
+        retry,
+    } = useSearchableList('/admin/users', {
+        limit: 25,
+        errorMessage: 'Could not load users.',
+    });
 
     const handleRoleChange = (userId, newRole) => {
         toast.promise(api.put(`/admin/users/${userId}/role`, { role: newRole }), {
             loading: 'Updating role...',
             success: () => {
-                fetchUsers();
+                refresh();
                 return 'User role updated. Their active sessions were signed out.';
             },
             error: (err) => {
-                fetchUsers();
+                refresh();
                 return err.response?.data?.message || 'Failed to update role.';
             },
         });
@@ -46,18 +50,25 @@ export default function ManageUsersPage() {
 
     return (
         <div>
-            <h1 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Manage Users</h1>
-
-            {error && (
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
-                    <span role="alert">{error}</span>
-                    <button type="button" onClick={fetchUsers} className="rounded-md bg-red-500/20 px-3 py-1.5 font-semibold text-red-200 hover:bg-red-500/30">
-                        Retry
-                    </button>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+                <div>
+                    <h1 className="text-2xl sm:text-3xl font-bold">Manage Users</h1>
+                    <p className="text-sm text-text-secondary mt-1">
+                        {meta.total} {meta.total === 1 ? 'account' : 'accounts'}
+                    </p>
                 </div>
-            )}
+                <AdminSearchBar
+                    value={searchInput}
+                    onChange={setSearchInput}
+                    placeholder="Search name, email or phone..."
+                    searching={isFetching}
+                    ariaLabel="Search users"
+                />
+            </div>
 
-            <div className="bg-primary border border-secondary rounded-xl overflow-x-auto shadow-sm">
+            <AdminErrorBanner error={error} onRetry={retry} />
+
+            <div className={`bg-primary border border-secondary rounded-xl overflow-x-auto shadow-sm transition-opacity duration-150 ${isFetching ? 'opacity-65' : 'opacity-100'}`}>
                 <table className="w-full text-left text-sm min-w-[640px]">
                     <thead className="bg-secondary/50">
                         <tr>
@@ -69,11 +80,15 @@ export default function ManageUsersPage() {
                         </tr>
                     </thead>
                     <tbody>
-                        {loading ? (
+                        {initialLoading ? (
                             <TableSkeleton rows={6} cols={5} colWidths={['22%', '28%', '15%', '17%', '18%']} />
                         ) : users.length === 0 ? (
-                            <tr><td colSpan="5" className="text-center p-4 text-text-secondary">No users found.</td></tr>
-                        ) : users.map(user => (
+                            <tr>
+                                <td colSpan="5" className="text-center p-6 text-text-secondary">
+                                    {debouncedSearch ? 'No users match your search.' : 'No users found.'}
+                                </td>
+                            </tr>
+                        ) : users.map((user) => (
                             <tr key={user.id} className="border-b border-secondary">
                                 <td className="p-4">{user.full_name}</td>
                                 <td className="p-4">{user.email}</td>
@@ -85,7 +100,7 @@ export default function ManageUsersPage() {
                                         onChange={(e) => handleRoleChange(user.id, e.target.value)}
                                         className="bg-secondary/50 border border-secondary rounded-md p-1 focus:outline-none focus:border-accent disabled:opacity-50"
                                     >
-                                        {ROLES.map(role => (
+                                        {ROLES.map((role) => (
                                             <option key={role.value} value={role.value}>{role.label}</option>
                                         ))}
                                     </select>
@@ -97,6 +112,8 @@ export default function ManageUsersPage() {
                     </tbody>
                 </table>
             </div>
+
+            <AdminPagination meta={meta} onPageChange={setPage} />
         </div>
     );
 }

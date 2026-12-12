@@ -474,14 +474,14 @@
 
 
 "use client";
-import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import UniversityCard from '../components/UniversityCard';
 import { GridCardsSkeleton } from '../components/Skeleton';
 import api from '../utils/api';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, Search, X } from 'lucide-react';
 
 const PAGE_SIZE = 9;
 
@@ -493,20 +493,28 @@ const toSlug = (value = '') =>
 
 // A new component to handle the logic, wrapped in Suspense
 const UniversityFilterComponent = () => {
-    const [universities, setUniversities] = useState([]);
-    const [streams, setStreams] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
-    const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [streamFilter, setStreamFilter] = useState('all');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
-
     const searchParams = useSearchParams();
     const streamQuery = searchParams.get('stream');
     const filterQuery = searchParams.get('filter');
     const searchQuery = searchParams.get('search');
     const cityQuery = searchParams.get('city');
+
+    const urlStream = streamQuery ? toSlug(streamQuery) : 'all';
+    const urlSearch = searchQuery || cityQuery || '';
+
+    const [universities, setUniversities] = useState([]);
+    const [streams, setStreams] = useState([]);
+    const [initialLoading, setInitialLoading] = useState(true);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const [searchTerm, setSearchTerm] = useState(urlSearch);
+    const [debouncedSearch, setDebouncedSearch] = useState(urlSearch);
+    const [streamFilter, setStreamFilter] = useState(urlStream);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
+
+    const hasLoadedOnceRef = useRef(false);
+    const prevUrlRef = useRef({ stream: urlStream, search: urlSearch, filter: filterQuery });
+    const searchInputRef = useRef(null);
 
     useEffect(() => {
         api.get('/streams')
@@ -515,25 +523,38 @@ const UniversityFilterComponent = () => {
     }, []);
 
     useEffect(() => {
-        const nextStream = streamQuery ? toSlug(streamQuery) : 'all';
-        const nextSearch = searchQuery || cityQuery || '';
-        setStreamFilter(nextStream);
-        setSearchTerm(nextSearch);
-        setDebouncedSearch(nextSearch);
-        setCurrentPage(1);
-    }, [streamQuery, searchQuery, cityQuery, filterQuery]);
+        const prev = prevUrlRef.current;
+        if (prev.stream === urlStream && prev.search === urlSearch && prev.filter === filterQuery) {
+            return;
+        }
+        prevUrlRef.current = { stream: urlStream, search: urlSearch, filter: filterQuery };
+        Promise.resolve().then(() => {
+            setStreamFilter(urlStream);
+            setSearchTerm(urlSearch);
+            setDebouncedSearch(urlSearch);
+            setCurrentPage(1);
+        });
+    }, [urlStream, urlSearch, filterQuery]);
 
     useEffect(() => {
+        const trimmed = searchTerm.trim();
+        if (trimmed === debouncedSearch.trim()) return undefined;
+        const delay = trimmed === '' ? 0 : 260;
         const timer = setTimeout(() => {
             setDebouncedSearch(searchTerm);
-        }, 250);
+        }, delay);
         return () => clearTimeout(timer);
-    }, [searchTerm]);
+    }, [searchTerm, debouncedSearch]);
 
     useEffect(() => {
-        let alive = true;
-        const fetchUniversities = async () => {
-            setLoading(true);
+        const controller = new AbortController();
+        let active = true;
+
+        Promise.resolve().then(async () => {
+            if (!active) return;
+            if (hasLoadedOnceRef.current) {
+                setIsRefreshing(true);
+            }
             try {
                 const params = {
                     page: currentPage,
@@ -544,8 +565,8 @@ const UniversityFilterComponent = () => {
                 if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
                 if (filterQuery === 'top') params.filter = 'top';
 
-                const { data } = await api.get('/universities', { params });
-                if (!alive) return;
+                const { data } = await api.get('/universities', { params, signal: controller.signal });
+                if (!active) return;
 
                 if (data && Array.isArray(data.data) && data.meta) {
                     setUniversities(data.data);
@@ -577,16 +598,26 @@ const UniversityFilterComponent = () => {
                     setUniversities(filtered.slice(start, start + PAGE_SIZE));
                     setPagination({ total, totalPages });
                 }
+                hasLoadedOnceRef.current = true;
             } catch (error) {
-                if (alive) {
+                if (error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError' || error?.name === 'AbortError') {
+                    return;
+                }
+                if (active) {
                     console.error('Failed to fetch universities', error);
                 }
             } finally {
-                if (alive) setLoading(false);
+                if (active && !controller.signal.aborted) {
+                    setInitialLoading(false);
+                    setIsRefreshing(false);
+                }
             }
+        });
+
+        return () => {
+            active = false;
+            controller.abort();
         };
-        fetchUniversities();
-        return () => { alive = false; };
     }, [currentPage, streamFilter, debouncedSearch, filterQuery]);
 
     const streamTabs = useMemo(() => {
@@ -652,15 +683,35 @@ const UniversityFilterComponent = () => {
                 <div className="surface sticky top-20 sm:top-24 z-40 mt-10 p-4 backdrop-blur-xl md:p-5">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                         <div className="relative flex-grow">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={17} aria-hidden="true" />
+                            {isRefreshing ? (
+                                <Loader2 className="absolute left-4 top-1/2 -translate-y-1/2 animate-spin text-accent" size={17} aria-hidden="true" />
+                            ) : (
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={17} aria-hidden="true" />
+                            )}
                             <input
+                                ref={searchInputRef}
                                 type="text"
                                 placeholder="Search by name, city or stream…"
                                 aria-label="Search universities"
                                 value={searchTerm}
                                 onChange={handleSearchChange}
-                                className="field pl-11"
+                                className="field pl-11 pr-10"
                             />
+                            {searchTerm && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSearchTerm('');
+                                        setDebouncedSearch('');
+                                        setCurrentPage(1);
+                                        searchInputRef.current?.focus();
+                                    }}
+                                    aria-label="Clear search"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-text-secondary hover:bg-secondary/60 hover:text-text"
+                                >
+                                    <X size={15} />
+                                </button>
+                            )}
                         </div>
                         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by stream">
                             {streamTabs.map((stream) => (
@@ -682,7 +733,7 @@ const UniversityFilterComponent = () => {
                     </div>
                 </div>
 
-                {loading ? (
+                {initialLoading ? (
                     <div className="mt-10">
                         <div className="mb-4 h-4 w-36 rounded bg-ink-700 animate-pulse" />
                         <GridCardsSkeleton count={PAGE_SIZE} />
@@ -698,7 +749,7 @@ const UniversityFilterComponent = () => {
                             </p>
                         </div>
 
-                        <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        <div className={`mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 transition-opacity duration-150 ${isRefreshing ? 'opacity-60' : 'opacity-100'}`}>
                             {universities.length > 0 ? (
                                 universities.map((uni) => <UniversityCard key={uni.id} university={uni} />)
                             ) : (

@@ -1,42 +1,51 @@
 "use client";
-import React, { useCallback, useEffect, useState } from 'react';
-import api from '../../utils/api';
+import React from 'react';
 import Link from 'next/link';
 import { Eye } from 'lucide-react';
 import { TableSkeleton } from '@/app/components/Skeleton';
+import useSearchableList from '@/app/hooks/useSearchableList';
+import AdminSearchBar from '../components/AdminSearchBar';
+import AdminPagination from '../components/AdminPagination';
+import AdminErrorBanner from '../components/AdminErrorBanner';
 
 export default function ManageAgentsPage() {
-    const [agents, setAgents] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    const fetchAgents = useCallback(() => {
-        setLoading(true);
-        setError(null);
-        api.get('/admin/agents', { params: { limit: 100 } })
-            .then(res => setAgents(res.data.data ?? res.data))
-            .catch(err => setError(err.response?.data?.message || 'Could not load agents.'))
-            .finally(() => setLoading(false));
-    }, []);
-
-    useEffect(() => {
-        fetchAgents();
-    }, [fetchAgents]);
+    const {
+        items: agents,
+        meta,
+        setPage,
+        searchInput,
+        setSearchInput,
+        debouncedSearch,
+        initialLoading,
+        isFetching,
+        error,
+        retry,
+    } = useSearchableList('/admin/agents', {
+        limit: 25,
+        errorMessage: 'Could not load agents.',
+    });
 
     return (
         <div>
-            <h1 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Manage Agents</h1>
-
-            {error && (
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
-                    <span role="alert">{error}</span>
-                    <button type="button" onClick={fetchAgents} className="rounded-md bg-red-500/20 px-3 py-1.5 font-semibold text-red-200 hover:bg-red-500/30">
-                        Retry
-                    </button>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+                <div>
+                    <h1 className="text-2xl sm:text-3xl font-bold">Manage Agents</h1>
+                    <p className="text-sm text-text-secondary mt-1">
+                        {meta.total} {meta.total === 1 ? 'agent' : 'agents'}
+                    </p>
                 </div>
-            )}
+                <AdminSearchBar
+                    value={searchInput}
+                    onChange={setSearchInput}
+                    placeholder="Search agent name, email or phone..."
+                    searching={isFetching}
+                    ariaLabel="Search agents"
+                />
+            </div>
 
-            <div className="bg-primary border border-secondary rounded-xl overflow-x-auto shadow-sm">
+            <AdminErrorBanner error={error} onRetry={retry} />
+
+            <div className={`bg-primary border border-secondary rounded-xl overflow-x-auto shadow-sm transition-opacity duration-150 ${isFetching ? 'opacity-65' : 'opacity-100'}`}>
                 <table className="w-full text-left text-sm min-w-[600px]">
                     <thead className="bg-secondary/50">
                         <tr>
@@ -48,11 +57,15 @@ export default function ManageAgentsPage() {
                         </tr>
                     </thead>
                     <tbody>
-                        {loading ? (
+                        {initialLoading ? (
                             <TableSkeleton rows={5} cols={5} colWidths={['22%', '30%', '18%', '18%', '12%']} />
                         ) : agents.length === 0 ? (
-                            <tr><td colSpan="5" className="text-center p-4 text-text-secondary">No agents found.</td></tr>
-                        ) : agents.map(agent => (
+                            <tr>
+                                <td colSpan="5" className="text-center p-6 text-text-secondary">
+                                    {debouncedSearch ? 'No agents match your search.' : 'No agents found.'}
+                                </td>
+                            </tr>
+                        ) : agents.map((agent) => (
                             <tr key={agent.id} className="border-b border-secondary">
                                 <td className="p-4">{agent.full_name}</td>
                                 <td className="p-4">{agent.email}</td>
@@ -68,6 +81,8 @@ export default function ManageAgentsPage() {
                     </tbody>
                 </table>
             </div>
+
+            <AdminPagination meta={meta} onPageChange={setPage} />
         </div>
     );
 }

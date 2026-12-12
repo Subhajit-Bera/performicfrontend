@@ -373,9 +373,12 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../utils/api';
 import { toast } from 'sonner';
-import { Plus, Edit, Trash2, X, Check, Loader2, BookCopy } from 'lucide-react';
+import { Plus, Edit, Trash2, Loader2, BookCopy } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { StreamListSkeleton } from '@/app/components/Skeleton';
+import useSearchableList from '@/app/hooks/useSearchableList';
+import AdminSearchBar from '../components/AdminSearchBar';
+import AdminErrorBanner from '../components/AdminErrorBanner';
 
 // Modal for Adding/Editing a Stream Name
 const StreamFormModal = ({ stream, onSave, onClose }) => {
@@ -521,24 +524,25 @@ const ManageCoursesModal = ({ stream, onClose, onDone }) => {
 
 
 export default function ManageStreamsPage() {
-    const [streams, setStreams] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const {
+        items: streams,
+        searchInput,
+        setSearchInput,
+        debouncedSearch,
+        initialLoading,
+        isFetching,
+        error,
+        refresh,
+        retry,
+    } = useSearchableList('/admin/streams', {
+        limit: null,
+        errorMessage: 'Could not load streams.',
+    });
+
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [currentStream, setCurrentStream] = useState(null);
     const [isCoursesModalOpen, setIsCoursesModalOpen] = useState(false);
 
-    const fetchStreams = () => {
-        setLoading(true);
-        setError(null);
-        api.get('/admin/streams')
-            .then(res => setStreams(Array.isArray(res.data?.data) ? res.data.data : (Array.isArray(res.data) ? res.data : [])))
-            .catch(err => setError(err.response?.data?.message || 'Could not load streams.'))
-            .finally(() => setLoading(false));
-    };
-
-    useEffect(() => { fetchStreams(); }, []);
-    
     const handleOpenFormModal = (stream = null) => {
         setCurrentStream(stream);
         setIsFormModalOpen(true);
@@ -554,7 +558,7 @@ export default function ManageStreamsPage() {
             toast.promise(api.delete(`/admin/streams/${id}`), {
                 loading: 'Deleting stream...',
                 success: () => {
-                    fetchStreams();
+                    refresh();
                     return "Stream deleted successfully.";
                 },
                 error: "Failed to delete stream."
@@ -564,27 +568,36 @@ export default function ManageStreamsPage() {
 
     return (
         <div>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 sm:mb-8">
-                <h1 className="text-2xl sm:text-3xl font-bold">Manage Streams & Courses</h1>
-                <button onClick={() => handleOpenFormModal()} className="bg-accent hover:bg-accent-hover text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2 text-sm sm:text-base">
-                    <Plus size={18} /> Add New Stream
-                </button>
-            </div>
-
-            {error && (
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
-                    <span role="alert">{error}</span>
-                    <button type="button" onClick={fetchStreams} className="rounded-md bg-red-500/20 px-3 py-1.5 font-semibold text-red-200 hover:bg-red-500/30">
-                        Retry
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6 sm:mb-8">
+                <div>
+                    <h1 className="text-2xl sm:text-3xl font-bold">Manage Streams & Courses</h1>
+                    <p className="text-sm text-text-secondary mt-1">
+                        {streams.length} {streams.length === 1 ? 'stream' : 'streams'}
+                    </p>
+                </div>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
+                    <AdminSearchBar
+                        value={searchInput}
+                        onChange={setSearchInput}
+                        placeholder="Search stream name..."
+                        searching={isFetching}
+                        ariaLabel="Search streams"
+                    />
+                    <button onClick={() => handleOpenFormModal()} className="bg-accent hover:bg-accent-hover text-white font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm shrink-0">
+                        <Plus size={18} /> Add New Stream
                     </button>
                 </div>
-            )}
-            
-            <div className="bg-primary border border-secondary rounded-xl p-4 sm:p-6 shadow-sm">
+            </div>
+
+            <AdminErrorBanner error={error} onRetry={retry} />
+
+            <div className={`bg-primary border border-secondary rounded-xl p-4 sm:p-6 shadow-sm transition-opacity duration-150 ${isFetching ? 'opacity-65' : 'opacity-100'}`}>
                 <div className="space-y-3">
-                    {loading ? ( <StreamListSkeleton count={5} /> ) :
+                    {initialLoading ? ( <StreamListSkeleton count={5} /> ) :
                      streams.length === 0 ? (
-                        <p className="text-center text-sm text-text-secondary py-6">No streams found.</p>
+                        <p className="text-center text-sm text-text-secondary py-6">
+                            {debouncedSearch ? 'No streams match your search.' : 'No streams found.'}
+                        </p>
                      ) :
                      streams.map(stream => (
                         <div key={stream.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-secondary/50 p-3.5 sm:p-4 rounded-lg gap-3">
@@ -592,8 +605,8 @@ export default function ManageStreamsPage() {
                             <div className="flex items-center gap-3 sm:gap-4 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
                                 <button onClick={() => handleOpenCoursesModal(stream)} className="text-accent hover:underline text-xs font-bold flex items-center gap-1.5"><BookCopy size={14} /> MANAGE COURSES</button>
                                 <div className="flex items-center gap-2">
-                                    <button onClick={() => handleOpenFormModal(stream)} className="text-text-secondary hover:text-accent p-1.5 rounded hover:bg-secondary transition-colors"><Edit size={16} /></button>
-                                    <button onClick={() => handleDelete(stream.id)} className="text-text-secondary hover:text-red-500 p-1.5 rounded hover:bg-secondary transition-colors"><Trash2 size={16} /></button>
+                                    <button onClick={() => handleOpenFormModal(stream)} aria-label={`Edit ${stream.name}`} className="text-text-secondary hover:text-accent p-1.5 rounded hover:bg-secondary transition-colors"><Edit size={16} aria-hidden="true" /></button>
+                                    <button onClick={() => handleDelete(stream.id)} aria-label={`Delete ${stream.name}`} className="text-text-secondary hover:text-red-500 p-1.5 rounded hover:bg-secondary transition-colors"><Trash2 size={16} aria-hidden="true" /></button>
                                 </div>
                             </div>
                         </div>
@@ -608,7 +621,7 @@ export default function ManageStreamsPage() {
                         onClose={() => setIsFormModalOpen(false)}
                         onSave={() => {
                             setIsFormModalOpen(false);
-                            fetchStreams();
+                            refresh();
                         }}
                     />
                 )}
@@ -621,7 +634,7 @@ export default function ManageStreamsPage() {
                         onClose={() => setIsCoursesModalOpen(false)}
                         onDone={() => {
                             setIsCoursesModalOpen(false);
-                            fetchStreams();
+                            refresh();
                         }}
                     />
                 )}

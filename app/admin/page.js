@@ -174,25 +174,28 @@ function AnalyticsBarChart({ data, modeConfig }) {
 
     return (
         <div>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-4 text-xs">
-                    {series.map((s) => (
-                        <span key={s.field} className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
-                            <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: s.color }} />
-                            {s.label}
-                        </span>
-                    ))}
-                </div>
-                {hoveredRow && (
-                    <div className="text-xs font-medium text-text bg-secondary/50 border border-secondary rounded-lg px-3 py-1.5 flex flex-wrap gap-3">
-                        <span className="font-bold">{hoveredRow.label}:</span>
+            <div className="mb-3 flex flex-wrap items-center gap-4 text-xs">
+                {series.map((s) => (
+                    <span key={s.field} className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
+                        <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: s.color }} />
+                        {s.label}
+                    </span>
+                ))}
+            </div>
+
+            <div className="mb-3 h-9 rounded-lg border border-secondary bg-secondary/40 px-3 flex items-center gap-3 overflow-x-auto whitespace-nowrap text-xs">
+                {hoveredRow ? (
+                    <>
+                        <span className="font-bold text-text">{hoveredRow.label}:</span>
                         {series.map((s) => (
-                            <span key={s.field} className="inline-flex items-center gap-1 text-text-secondary">
+                            <span key={s.field} className="inline-flex items-center gap-1 text-text-secondary shrink-0">
                                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} />
                                 {s.label}: <strong className="text-text">{hoveredRow[s.field] ?? 0}</strong>
                             </span>
                         ))}
-                    </div>
+                    </>
+                ) : (
+                    <span className="text-text-secondary">Hover or tap any column below to inspect counts for that period.</span>
                 )}
             </div>
 
@@ -202,11 +205,12 @@ function AnalyticsBarChart({ data, modeConfig }) {
                     className="w-full min-w-[540px] h-auto select-none"
                     role="img"
                     aria-label="Admin activity and conversion chart"
+                    onMouseLeave={() => setHoveredIndex(null)}
                 >
                     {yTicks.map((tick) => {
                         const y = padTop + plotH - (tick / yMax) * plotH;
                         return (
-                            <g key={tick}>
+                            <g key={tick} style={{ pointerEvents: 'none' }}>
                                 <line
                                     x1={padLeft}
                                     x2={width - padRight}
@@ -237,19 +241,27 @@ function AnalyticsBarChart({ data, modeConfig }) {
                         return (
                             <g
                                 key={`${row.label}-${idx}`}
-                                onMouseEnter={() => setHoveredIndex(idx)}
-                                onMouseLeave={() => setHoveredIndex(null)}
-                                onClick={() => setHoveredIndex(idx === hoveredIndex ? null : idx)}
+                                onMouseEnter={() => setHoveredIndex((prev) => (prev === idx ? prev : idx))}
+                                onClick={() => setHoveredIndex((prev) => (prev === idx ? null : idx))}
                                 className="cursor-pointer"
                             >
                                 <rect
                                     x={groupX}
-                                    y={padTop}
+                                    y={0}
                                     width={groupW}
+                                    height={height}
+                                    fill="transparent"
+                                    pointerEvents="all"
+                                />
+                                <rect
+                                    x={groupX + 1}
+                                    y={padTop}
+                                    width={Math.max(groupW - 2, 1)}
                                     height={plotH}
                                     rx={4}
                                     fill="currentColor"
-                                    className={isHovered ? 'text-secondary/35' : 'text-transparent'}
+                                    style={{ pointerEvents: 'none' }}
+                                    className={isHovered ? 'text-secondary/35 transition-colors duration-100' : 'text-transparent'}
                                 />
                                 {series.map((s, sIdx) => {
                                     const val = Number(row[s.field] || 0);
@@ -266,6 +278,7 @@ function AnalyticsBarChart({ data, modeConfig }) {
                                             rx={2}
                                             fill={s.color}
                                             opacity={val > 0 ? 0.92 : 0.2}
+                                            style={{ pointerEvents: 'none' }}
                                         />
                                     );
                                 })}
@@ -274,6 +287,7 @@ function AnalyticsBarChart({ data, modeConfig }) {
                                         x={groupX + groupW / 2}
                                         y={height - 8}
                                         textAnchor="middle"
+                                        style={{ pointerEvents: 'none' }}
                                         className="fill-current text-[10px] font-medium text-text-secondary"
                                     >
                                         {row.label}

@@ -1,36 +1,40 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import api from '../../utils/api';
 import Link from 'next/link';
 import { Plus, Edit, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { TableSkeleton } from '@/app/components/Skeleton';
+import useSearchableList from '@/app/hooks/useSearchableList';
+import AdminSearchBar from '../components/AdminSearchBar';
+import AdminPagination from '../components/AdminPagination';
+import AdminErrorBanner from '../components/AdminErrorBanner';
 
 export default function ManageExamsPage() {
-    const [exams, setExams] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    const fetchExams = () => {
-        setLoading(true);
-        setError(null);
-        api.get('/admin/exams', { params: { limit: 100 } })
-            .then(res => setExams(Array.isArray(res.data?.data) ? res.data.data : (Array.isArray(res.data) ? res.data : [])))
-            .catch(err => setError(err.response?.data?.message || "Failed to fetch exams."))
-            .finally(() => setLoading(false));
-    };
-
-    useEffect(() => {
-        fetchExams();
-    }, []);
+    const {
+        items: exams,
+        meta,
+        setPage,
+        searchInput,
+        setSearchInput,
+        debouncedSearch,
+        initialLoading,
+        isFetching,
+        error,
+        refresh,
+        retry,
+    } = useSearchableList('/admin/exams', {
+        limit: 25,
+        errorMessage: 'Failed to fetch exams.',
+    });
 
     const handleDelete = (id) => {
-        if (window.confirm("Are you sure you want to delete this exam? This action cannot be undone.")) {
+        if (window.confirm('Are you sure you want to delete this exam? This action cannot be undone.')) {
             const deletePromise = api.delete(`/admin/exams/${id}`);
             toast.promise(deletePromise, {
                 loading: 'Deleting exam...',
                 success: () => {
-                    fetchExams(); // Refresh the list
+                    refresh();
                     return 'Exam deleted successfully.';
                 },
                 error: 'Failed to delete exam.',
@@ -40,21 +44,30 @@ export default function ManageExamsPage() {
 
     return (
         <div>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 sm:mb-8">
-                <h1 className="text-2xl sm:text-3xl font-bold">Manage Exams</h1>
-                <Link href="/admin/exams/add" className="bg-accent hover:bg-accent-hover text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2 text-sm sm:text-base">
-                    <Plus size={18} /> Add Exam
-                </Link>
-            </div>
-            
-            {error && (
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
-                    <span role="alert">{error}</span>
-                    <button type="button" onClick={fetchExams} className="rounded-md bg-red-500/20 px-3 py-1.5 font-semibold text-red-200 hover:bg-red-500/30">Retry</button>
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6 sm:mb-8">
+                <div>
+                    <h1 className="text-2xl sm:text-3xl font-bold">Manage Exams</h1>
+                    <p className="text-sm text-text-secondary mt-1">
+                        {meta.total} {meta.total === 1 ? 'exam' : 'exams'}
+                    </p>
                 </div>
-            )}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
+                    <AdminSearchBar
+                        value={searchInput}
+                        onChange={setSearchInput}
+                        placeholder="Search exam name or level..."
+                        searching={isFetching}
+                        ariaLabel="Search exams"
+                    />
+                    <Link href="/admin/exams/add" className="bg-accent hover:bg-accent-hover text-white font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm shrink-0">
+                        <Plus size={18} /> Add Exam
+                    </Link>
+                </div>
+            </div>
 
-            <div className="bg-primary border border-secondary rounded-xl overflow-hidden shadow-sm">
+            <AdminErrorBanner error={error} onRetry={retry} />
+
+            <div className={`bg-primary border border-secondary rounded-xl overflow-hidden shadow-sm transition-opacity duration-150 ${isFetching ? 'opacity-65' : 'opacity-100'}`}>
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm min-w-[640px]">
                         <thead className="bg-secondary/50">
@@ -66,14 +79,16 @@ export default function ManageExamsPage() {
                             </tr>
                         </thead>
                         <tbody>
-                            {loading ? (
+                            {initialLoading ? (
                                 <TableSkeleton rows={5} cols={4} colWidths={['40%', '25%', '20%', '15%']} />
                             ) : exams.length === 0 ? (
                                 <tr>
-                                    <td colSpan="4" className="text-center p-8 text-text-secondary">No exams found.</td>
+                                    <td colSpan="4" className="text-center p-8 text-text-secondary">
+                                        {debouncedSearch ? 'No exams match your search.' : 'No exams found.'}
+                                    </td>
                                 </tr>
                             ) : (
-                                exams.map(exam => (
+                                exams.map((exam) => (
                                     <tr key={exam.id} className="border-b border-secondary hover:bg-secondary/20 transition-colors">
                                         <td className="p-4 font-medium text-text">{exam.name}</td>
                                         <td className="p-4 text-text-secondary">{exam.exam_date || 'TBD'}</td>
@@ -95,6 +110,8 @@ export default function ManageExamsPage() {
                     </table>
                 </div>
             </div>
+
+            <AdminPagination meta={meta} onPageChange={setPage} />
         </div>
     );
 }

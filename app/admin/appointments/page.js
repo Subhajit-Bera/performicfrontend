@@ -1,38 +1,42 @@
 "use client";
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import api from '../../utils/api';
 import { toast } from 'sonner';
 import { TableSkeleton } from '@/app/components/Skeleton';
+import useSearchableList from '@/app/hooks/useSearchableList';
+import AdminSearchBar from '../components/AdminSearchBar';
+import AdminPagination from '../components/AdminPagination';
+import AdminErrorBanner from '../components/AdminErrorBanner';
 
 const APPOINTMENT_STATUSES = ['Booked', 'Called', 'Converted', 'Completed', 'Cancelled', 'No Show'];
 
 export default function ManageAppointmentsPage() {
-    const [appointments, setAppointments] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    const fetchAppointments = useCallback(() => {
-        setLoading(true);
-        setError(null);
-        api.get('/admin/appointments', { params: { limit: 100 } })
-            .then(res => setAppointments(Array.isArray(res.data?.data) ? res.data.data : (Array.isArray(res.data) ? res.data : [])))
-            .catch(err => setError(err.response?.data?.message || 'Could not load appointments.'))
-            .finally(() => setLoading(false));
-    }, []);
-
-    useEffect(() => {
-        fetchAppointments();
-    }, [fetchAppointments]);
+    const {
+        items: appointments,
+        meta,
+        setPage,
+        searchInput,
+        setSearchInput,
+        debouncedSearch,
+        initialLoading,
+        isFetching,
+        error,
+        refresh,
+        retry,
+    } = useSearchableList('/admin/appointments', {
+        limit: 25,
+        errorMessage: 'Could not load appointments.',
+    });
 
     const handleStatusChange = (id, status) => {
         toast.promise(api.put(`/admin/appointments/${id}/status`, { status }), {
             loading: 'Updating status...',
             success: () => {
-                fetchAppointments();
+                refresh();
                 return 'Status updated successfully.';
             },
             error: (err) => {
-                fetchAppointments();
+                refresh();
                 return err.response?.data?.message || 'Failed to update status.';
             },
         });
@@ -40,18 +44,25 @@ export default function ManageAppointmentsPage() {
 
     return (
         <div>
-            <h1 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Manage Appointments</h1>
-
-            {error && (
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
-                    <span role="alert">{error}</span>
-                    <button type="button" onClick={fetchAppointments} className="rounded-md bg-red-500/20 px-3 py-1.5 font-semibold text-red-200 hover:bg-red-500/30">
-                        Retry
-                    </button>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+                <div>
+                    <h1 className="text-2xl sm:text-3xl font-bold">Manage Appointments</h1>
+                    <p className="text-sm text-text-secondary mt-1">
+                        {meta.total} {meta.total === 1 ? 'session' : 'sessions'}
+                    </p>
                 </div>
-            )}
+                <AdminSearchBar
+                    value={searchInput}
+                    onChange={setSearchInput}
+                    placeholder="Search student, email, phone or stream..."
+                    searching={isFetching}
+                    ariaLabel="Search appointments"
+                />
+            </div>
 
-            <div className="bg-primary border border-secondary rounded-xl overflow-x-auto shadow-sm">
+            <AdminErrorBanner error={error} onRetry={retry} />
+
+            <div className={`bg-primary border border-secondary rounded-xl overflow-x-auto shadow-sm transition-opacity duration-150 ${isFetching ? 'opacity-65' : 'opacity-100'}`}>
                 <table className="w-full text-left text-sm min-w-[700px]">
                     <thead className="bg-secondary/50">
                         <tr>
@@ -63,11 +74,15 @@ export default function ManageAppointmentsPage() {
                         </tr>
                     </thead>
                     <tbody>
-                        {loading ? (
+                        {initialLoading ? (
                             <TableSkeleton rows={5} cols={5} colWidths={['22%', '22%', '16%', '22%', '18%']} />
                         ) : appointments.length === 0 ? (
-                            <tr><td colSpan="5" className="text-center p-4 text-text-secondary">No appointments found.</td></tr>
-                        ) : appointments.map(app => (
+                            <tr>
+                                <td colSpan="5" className="text-center p-6 text-text-secondary">
+                                    {debouncedSearch ? 'No appointments match your search.' : 'No appointments found.'}
+                                </td>
+                            </tr>
+                        ) : appointments.map((app) => (
                             <tr key={app.id} className="border-b border-secondary">
                                 <td className="p-4">{app.full_name}<br /><span className="text-text-secondary">{app.email}</span></td>
                                 <td className="p-4">{new Date(app.appointment_date).toLocaleString()}</td>
@@ -80,7 +95,7 @@ export default function ManageAppointmentsPage() {
                                         onChange={(e) => handleStatusChange(app.id, e.target.value)}
                                         className="bg-secondary/50 border border-secondary rounded-md p-1 focus:outline-none focus:border-accent"
                                     >
-                                        {APPOINTMENT_STATUSES.map(status => (
+                                        {APPOINTMENT_STATUSES.map((status) => (
                                             <option key={status} value={status}>{status}</option>
                                         ))}
                                     </select>
@@ -90,6 +105,8 @@ export default function ManageAppointmentsPage() {
                     </tbody>
                 </table>
             </div>
+
+            <AdminPagination meta={meta} onPageChange={setPage} />
         </div>
     );
 }
