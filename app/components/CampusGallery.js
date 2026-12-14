@@ -3,8 +3,10 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import { Camera, ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function CampusGallery({ galleryImages = [], heroImage = null, universityName = 'Campus' }) {
+    const { t } = useLanguage();
     const [activeIndex, setActiveIndex] = useState(null);
     const [failedUrls, setFailedUrls] = useState(() => new Set());
 
@@ -78,10 +80,13 @@ export default function CampusGallery({ galleryImages = [], heroImage = null, un
                         <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
                             <Camera size={18} />
                         </span>
-                        Campus Gallery
+                        {t('gallery.title')}
                     </h2>
                     <p className="mt-1 text-xs text-text-secondary">
-                        {photos.length} {photos.length === 1 ? 'photo' : 'photos'} — click any image to inspect full view
+                        {t('gallery.photoCount', {
+                            count: photos.length,
+                            unit: photos.length === 1 ? t('gallery.photoSingular') : t('gallery.photoPlural'),
+                        })}
                     </p>
                 </div>
             </div>

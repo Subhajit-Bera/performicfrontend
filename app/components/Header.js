@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import {
     User, LogOut, Menu, X, LayoutDashboard, ChevronDown, Briefcase,
     GraduationCap, Stethoscope, FlaskConical, CalendarCheck, ArrowUpRight, Sparkles,
@@ -11,6 +12,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../utils/api';
 import ThemeToggle from './ThemeToggle';
+import LanguageToggle from './LanguageToggle';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -63,7 +65,7 @@ function ProfileProgressCircle({ percentage }) {
     );
 }
 
-function UniversitiesMenu({ streams, onNavigate }) {
+function UniversitiesMenu({ streams, onNavigate, t, translateLabel }) {
     return (
         <motion.div
             initial={{ opacity: 0, y: 10, scale: 0.98 }}
@@ -78,14 +80,14 @@ function UniversitiesMenu({ streams, onNavigate }) {
                         <span className="flex items-center gap-2.5">
                             <Sparkles size={17} className="text-amber-300" />
                             <span>
-                                <span className="block text-sm font-bold">Top universities 2026</span>
-                                <span className="block text-[11px] text-white/80">Ranked by outcomes, not brochures</span>
+                                <span className="block text-sm font-bold">{t('nav.topUniversities2026')}</span>
+                                <span className="block text-[11px] text-white/80">{t('nav.topUniversitiesTagline')}</span>
                             </span>
                         </span>
                         <ArrowUpRight size={17} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </Link>
                     <Link href="/universities" onClick={onNavigate} className="col-span-2 flex items-center justify-between rounded-lg px-4 py-2.5 text-sm font-semibold text-text transition-colors hover:bg-ink-700/70">
-                        Browse the full catalogue
+                        {t('nav.browseFullCatalogue')}
                         <ArrowUpRight size={15} className="text-muted" />
                     </Link>
                     <div className="col-span-2 my-1 h-px bg-ink-600" />
@@ -101,7 +103,9 @@ function UniversitiesMenu({ streams, onNavigate }) {
                                 <span className="flex h-8 w-8 items-center justify-center rounded-md border border-ink-600 bg-ink-700/70 text-brand-600 dark:text-brand-300 transition-colors group-hover:border-brand-600/40 group-hover:bg-brand-600 group-hover:text-white dark:group-hover:bg-brand-500">
                                     <Icon size={15} />
                                 </span>
-                                <span className="text-sm font-medium text-text-secondary transition-colors group-hover:text-text">{stream.name}</span>
+                                <span className="text-sm font-medium text-text-secondary transition-colors group-hover:text-text">
+                                    {translateLabel('stream', stream.name)}
+                                </span>
                             </Link>
                         );
                     })}
@@ -123,6 +127,7 @@ function Underline({ active }) {
 
 export default function Header() {
     const { isAuthenticated, user, logout, profileCompletion } = useAuth();
+    const { t, translateLabel } = useLanguage();
     const pathname = usePathname();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isMobileUniMenuOpen, setIsMobileUniMenuOpen] = useState(false);
@@ -186,7 +191,7 @@ export default function Header() {
 
     const desktopLinks = (
         <>
-            <Link href="/" className={navClass('/')}>Home<Underline active={isActive('/')} /></Link>
+            <Link href="/" className={navClass('/')}>{t('nav.home')}<Underline active={isActive('/')} /></Link>
             <div className="relative" onMouseEnter={openMenu} onMouseLeave={scheduleClose}>
                 <button
                     type="button"
@@ -194,25 +199,25 @@ export default function Header() {
                     aria-expanded={uniMenuOpen}
                     className={`${navClass('/universities')} flex items-center gap-1`}
                 >
-                    Universities
+                    {t('nav.universities')}
                     <ChevronDown size={15} className={`transition-transform duration-300 ${uniMenuOpen ? 'rotate-180' : ''}`} />
                     <Underline active={isActive('/universities')} />
                 </button>
                 <AnimatePresence>
-                    {uniMenuOpen && <UniversitiesMenu streams={streams} onNavigate={() => setUniMenuOpen(false)} />}
+                    {uniMenuOpen && <UniversitiesMenu streams={streams} onNavigate={() => setUniMenuOpen(false)} t={t} translateLabel={translateLabel} />}
                 </AnimatePresence>
             </div>
-            <Link href="/#exams" className={navClass('/#exams')}>Exams<Underline active={isActive('/#exams')} /></Link>
-            <Link href="/#careers" className={navClass('/#careers')}>Careers<Underline active={isActive('/#careers')} /></Link>
-            <Link href="/contact" className={navClass('/contact')}>Contact<Underline active={isActive('/contact')} /></Link>
+            <Link href="/#exams" className={navClass('/#exams')}>{t('nav.exams')}<Underline active={isActive('/#exams')} /></Link>
+            <Link href="/#careers" className={navClass('/#careers')}>{t('nav.careers')}<Underline active={isActive('/#careers')} /></Link>
+            <Link href="/contact" className={navClass('/contact')}>{t('nav.contact')}<Underline active={isActive('/contact')} /></Link>
             {isAuthenticated && user?.role === 'admin' && (
                 <Link href="/admin" className={`${navClass('/admin')} flex items-center gap-1.5`}>
-                    <LayoutDashboard size={15} /> Admin
+                    <LayoutDashboard size={15} /> {t('nav.admin')}
                 </Link>
             )}
             {isAuthenticated && user?.role === 'agent' && (
                 <Link href="/agent" className={`${navClass('/agent')} flex items-center gap-1.5`}>
-                    <Briefcase size={15} /> Agent
+                    <Briefcase size={15} /> {t('nav.agent')}
                 </Link>
             )}
         </>
@@ -232,13 +237,14 @@ export default function Header() {
 
                     <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">{desktopLinks}</nav>
 
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2">
+                        <LanguageToggle className="hidden sm:block" />
                         <ThemeToggle className="hidden sm:inline-flex" />
                         <Link
                             href="/book-appointment"
                             className="btn btn-sm hidden md:inline-flex border border-amber-700/25 bg-amber-50/90 text-[#9A3412] hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20"
                         >
-                            <CalendarCheck size={15} /> Book a session
+                            <CalendarCheck size={15} /> {t('nav.bookSession')}
                         </Link>
                         {isAuthenticated ? (
                             <div className="flex items-center gap-2">
@@ -246,19 +252,19 @@ export default function Header() {
                                     <ProfileProgressCircle percentage={profileCompletion} />
                                     <User className="absolute text-text" size={16} />
                                 </Link>
-                                <button onClick={logout} aria-label="Sign out" className="hidden rounded-lg p-2 text-text-secondary transition-colors hover:bg-rose/10 hover:text-rose-soft md:flex">
+                                <button onClick={logout} aria-label={t('nav.signOut')} className="hidden rounded-lg p-2 text-text-secondary transition-colors hover:bg-rose/10 hover:text-rose-soft md:flex">
                                     <LogOut size={17} />
                                 </button>
                             </div>
                         ) : (
                             <div className="hidden items-center gap-1.5 md:flex">
-                                <Link href="/login" className="btn-ghost btn-sm">Login</Link>
-                                <Link href="/register" className="btn-primary btn-sm">Sign up</Link>
+                                <Link href="/login" className="btn-ghost btn-sm">{t('nav.login')}</Link>
+                                <Link href="/register" className="btn-primary btn-sm">{t('nav.signUp')}</Link>
                             </div>
                         )}
                         <button
                             onClick={() => setIsMenuOpen(true)}
-                            aria-label="Open menu"
+                            aria-label={t('nav.openMenu')}
                             className="rounded-lg border border-ink-600 bg-ink-800 p-2 text-text transition-colors hover:border-brand-600/50 lg:hidden"
                         >
                             <Menu size={19} />
@@ -290,8 +296,9 @@ export default function Header() {
                             <div className="flex items-center justify-between border-b border-ink-600 px-5 py-4">
                                 <Logo compact />
                                 <div className="flex items-center gap-2">
+                                    <LanguageToggle align="right" />
                                     <ThemeToggle />
-                                    <button onClick={closeMobileMenu} aria-label="Close menu" className="rounded-lg border border-ink-600 p-2 text-text-secondary transition-colors hover:text-text">
+                                    <button onClick={closeMobileMenu} aria-label={t('nav.closeMenu')} className="rounded-lg border border-ink-600 p-2 text-text-secondary transition-colors hover:text-text">
                                         <X size={18} />
                                     </button>
                                 </div>
@@ -305,12 +312,12 @@ export default function Header() {
                                     className="flex flex-col gap-1"
                                 >
                                     {[
-                                        { href: '/', label: 'Home' },
-                                        { href: '/#exams', label: 'Exams' },
-                                        { href: '/#careers', label: 'Career options' },
-                                        { href: '/#partners', label: 'Partner campuses' },
-                                        { href: '/#faq', label: 'FAQ' },
-                                        { href: '/contact', label: 'Contact' },
+                                        { href: '/', label: t('nav.home') },
+                                        { href: '/#exams', label: t('nav.exams') },
+                                        { href: '/#careers', label: t('nav.careerOptions') },
+                                        { href: '/#partners', label: t('nav.partnerCampuses') },
+                                        { href: '/#faq', label: t('nav.faq') },
+                                        { href: '/contact', label: t('nav.contact') },
                                     ].map((item) => (
                                         <motion.div key={item.href} variants={{ hidden: { opacity: 0, x: 24 }, show: { opacity: 1, x: 0 } }}>
                                             <Link href={item.href} onClick={closeMobileMenu} className="flex items-center justify-between rounded-lg px-3 py-3 text-base font-medium text-text-secondary transition-colors hover:bg-ink-700 hover:text-text">
@@ -326,7 +333,7 @@ export default function Header() {
                                             aria-expanded={isMobileUniMenuOpen}
                                             className="flex w-full items-center justify-between rounded-lg px-3 py-3 text-base font-medium text-text-secondary transition-colors hover:bg-ink-700 hover:text-text"
                                         >
-                                            Universities
+                                            {t('nav.universities')}
                                             <ChevronDown size={17} className={`transition-transform duration-300 ${isMobileUniMenuOpen ? 'rotate-180' : ''}`} />
                                         </button>
                                         <AnimatePresence>
@@ -339,11 +346,11 @@ export default function Header() {
                                                     className="overflow-hidden"
                                                 >
                                                     <div className="ml-3 flex flex-col gap-0.5 border-l border-ink-600 pl-4 py-1">
-                                                        <Link href="/top-universities" onClick={closeMobileMenu} className="rounded-lg px-2 py-2 text-sm font-semibold text-brand-600 dark:text-brand-300 transition-colors hover:bg-ink-700">Top universities</Link>
-                                                        <Link href="/universities" onClick={closeMobileMenu} className="rounded-lg px-2 py-2 text-sm text-text-secondary transition-colors hover:bg-ink-700 hover:text-text">All universities</Link>
+                                                        <Link href="/top-universities" onClick={closeMobileMenu} className="rounded-lg px-2 py-2 text-sm font-semibold text-brand-600 dark:text-brand-300 transition-colors hover:bg-ink-700">{t('nav.topUniversities')}</Link>
+                                                        <Link href="/universities" onClick={closeMobileMenu} className="rounded-lg px-2 py-2 text-sm text-text-secondary transition-colors hover:bg-ink-700 hover:text-text">{t('nav.allUniversities')}</Link>
                                                         {streams.map((s) => (
                                                             <Link key={s.id} href={`/universities?stream=${s.slug}`} onClick={closeMobileMenu} className="rounded-lg px-2 py-2 text-sm text-text-secondary transition-colors hover:bg-ink-700 hover:text-text">
-                                                                {s.name}
+                                                                {translateLabel('stream', s.name)}
                                                             </Link>
                                                         ))}
                                                     </div>
@@ -355,14 +362,14 @@ export default function Header() {
                                     {isAuthenticated && user?.role === 'admin' && (
                                         <motion.div variants={{ hidden: { opacity: 0, x: 24 }, show: { opacity: 1, x: 0 } }}>
                                             <Link href="/admin" onClick={closeMobileMenu} className="flex items-center gap-2 rounded-lg px-3 py-3 text-base font-medium text-text-secondary hover:bg-ink-700 hover:text-text">
-                                                <LayoutDashboard size={17} /> Admin dashboard
+                                                <LayoutDashboard size={17} /> {t('nav.adminDashboard')}
                                             </Link>
                                         </motion.div>
                                     )}
                                     {isAuthenticated && user?.role === 'agent' && (
                                         <motion.div variants={{ hidden: { opacity: 0, x: 24 }, show: { opacity: 1, x: 0 } }}>
                                             <Link href="/agent" onClick={closeMobileMenu} className="flex items-center gap-2 rounded-lg px-3 py-3 text-base font-medium text-text-secondary hover:bg-ink-700 hover:text-text">
-                                                <Briefcase size={17} /> Agent dashboard
+                                                <Briefcase size={17} /> {t('nav.agentDashboard')}
                                             </Link>
                                         </motion.div>
                                     )}
@@ -371,16 +378,16 @@ export default function Header() {
 
                             <div className="border-t border-ink-600 px-5 py-4">
                                 <Link href="/book-appointment" onClick={closeMobileMenu} className="btn-gold btn-md w-full">
-                                    <CalendarCheck size={16} /> Book a session
+                                    <CalendarCheck size={16} /> {t('nav.bookSession')}
                                 </Link>
                                 {isAuthenticated ? (
                                     <button onClick={() => { closeMobileMenu(); logout(); }} className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-lg border border-ink-600 py-2.5 text-sm text-text-secondary transition-colors hover:border-rose/40 hover:text-rose">
-                                        <LogOut size={15} /> Sign out
+                                        <LogOut size={15} /> {t('nav.signOut')}
                                     </button>
                                 ) : (
                                     <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                                        <Link href="/login" onClick={closeMobileMenu} className="btn-ghost btn-md">Login</Link>
-                                        <Link href="/register" onClick={closeMobileMenu} className="btn-primary btn-md">Sign up</Link>
+                                        <Link href="/login" onClick={closeMobileMenu} className="btn-ghost btn-md">{t('nav.login')}</Link>
+                                        <Link href="/register" onClick={closeMobileMenu} className="btn-primary btn-md">{t('nav.signUp')}</Link>
                                     </div>
                                 )}
                             </div>

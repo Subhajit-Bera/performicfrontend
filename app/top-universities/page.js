@@ -6,12 +6,14 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import UniversityCard from '../components/UniversityCard';
 import { Reveal } from '../components/ui';
+import { useLanguage } from '../context/LanguageContext';
 import api from '../utils/api';
 
-function StreamShowcase({ streamData }) {
+function StreamShowcase({ streamData, t, translateLabel }) {
     const railRef = useRef(null);
     const [progress, setProgress] = useState(0);
     const count = streamData.universities?.length || 0;
+    const translatedStream = translateLabel('stream', streamData.stream_name);
 
     const scrollRail = (dir) => {
         const rail = railRef.current;
@@ -35,10 +37,13 @@ function StreamShowcase({ streamData }) {
                     </span>
                     <div className="min-w-0">
                         <h2 className="truncate font-display text-xl font-bold text-text md:text-2xl">
-                            Top {streamData.stream_name} colleges
+                            {t('topUniversities.streamHeading', { stream: translatedStream })}
                         </h2>
                         <p className="text-xs text-text-secondary">
-                            {count} {count === 1 ? 'campus' : 'campuses'} ranked by placement and cutoff outcomes
+                            {t('topUniversities.streamCount', {
+                                count,
+                                unit: count === 1 ? t('catalog.campusSingular') : t('catalog.campusPlural'),
+                            })}
                         </p>
                     </div>
                 </div>
@@ -46,7 +51,7 @@ function StreamShowcase({ streamData }) {
                     href={`/universities?stream=${streamData.stream_slug}`}
                     className="btn-ghost btn-sm shrink-0 whitespace-nowrap"
                 >
-                    Explore more <ChevronRight size={14} />
+                    {t('topUniversities.exploreMore')} <ChevronRight size={14} />
                 </Link>
             </div>
 
@@ -63,7 +68,7 @@ function StreamShowcase({ streamData }) {
                 {count === 0 && (
                     <div className="surface flex w-[74vw] max-w-[18.5rem] shrink-0 flex-col items-center justify-center gap-3 p-8 text-center sm:w-[19.5rem] sm:max-w-none lg:w-[20.5rem]">
                         <GraduationCap size={26} className="text-muted" />
-                        <p className="text-sm text-text-secondary">Rankings for this stream are being refreshed.</p>
+                        <p className="text-sm text-text-secondary">{t('topUniversities.refreshingRankings')}</p>
                     </div>
                 )}
                 <Link
@@ -75,9 +80,9 @@ function StreamShowcase({ streamData }) {
                     </span>
                     <div className="mt-6">
                         <p className="font-display text-base font-bold text-text transition-colors group-hover:text-brand-600 dark:group-hover:text-brand-300">
-                            See every {streamData.stream_name} campus
+                            {t('topUniversities.seeEveryCampus', { stream: translatedStream })}
                         </p>
-                        <p className="mt-1 text-xs text-text-secondary">Full catalogue with fees and cutoffs.</p>
+                        <p className="mt-1 text-xs text-text-secondary">{t('topUniversities.fullCatalogueNote')}</p>
                     </div>
                 </Link>
             </div>
@@ -113,6 +118,7 @@ function StreamShowcase({ streamData }) {
 }
 
 export default function TopUniversitiesPage() {
+    const { t, translateLabel } = useLanguage();
     const [topUniversities, setTopUniversities] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -131,14 +137,13 @@ export default function TopUniversitiesPage() {
             <main id="main-content" className="relative min-h-screen overflow-hidden bg-background pt-24">
                 <div className="container relative mx-auto px-5 py-14 sm:px-6 md:py-20">
                     <Reveal>
-                        <span className="eyebrow">Ranked by outcomes</span>
+                        <span className="eyebrow">{t('topUniversities.eyebrow')}</span>
                         <h1 className="mt-4 max-w-3xl text-display-md font-bold text-text">
-                            The strongest campus{' '}
-                            <span className="font-editorial italic font-normal text-gradient">in every stream.</span>
+                            {t('topUniversities.titleStart')}{' '}
+                            <span className="font-editorial italic font-normal text-gradient">{t('topUniversities.titleHighlight')}</span>
                         </h1>
                         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-text-secondary md:text-base">
-                            One leaderboard per discipline — built from placement records, cutoff trends and
-                            fee transparency, not from brochures.
+                            {t('topUniversities.subtitle')}
                         </p>
                     </Reveal>
 
@@ -164,18 +169,18 @@ export default function TopUniversitiesPage() {
                             ))
                         ) : topUniversities.length > 0 ? (
                             topUniversities.map((streamData) => (
-                                <StreamShowcase key={streamData.stream_id} streamData={streamData} />
+                                <StreamShowcase key={streamData.stream_id} streamData={streamData} t={t} translateLabel={translateLabel} />
                             ))
                         ) : (
                             <div className="surface flex flex-col items-center gap-4 p-14 text-center">
                                 <span className="flex h-14 w-14 items-center justify-center rounded-xl border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
                                     <Trophy size={24} />
                                 </span>
-                                <p className="font-display text-lg font-bold text-text">Leaderboards are being compiled.</p>
+                                <p className="font-display text-lg font-bold text-text">{t('topUniversities.compiledTitle')}</p>
                                 <p className="max-w-md text-sm text-text-secondary">
-                                    Meanwhile, browse the full catalogue — every campus carries verified fees and cutoffs.
+                                    {t('topUniversities.compiledSubtitle')}
                                 </p>
-                                <Link href="/universities" className="btn-primary btn-md">Browse universities</Link>
+                                <Link href="/universities" className="btn-primary btn-md">{t('topUniversities.browseBtn')}</Link>
                             </div>
                         )}
                     </div>

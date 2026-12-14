@@ -8,6 +8,7 @@ import {
     GraduationCap, Target, Clock3, CheckCircle2, TrendingUp,
 } from 'lucide-react';
 import { CountUp } from './ui';
+import { useLanguage } from '../context/LanguageContext';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -15,13 +16,6 @@ const MATCHES = [
     { name: 'Bharath University', course: 'B.Pharm · Chennai', match: 94, bar: 'bg-[#0B417A] dark:bg-brand-400' },
     { name: 'Dhanalakshmi Srinivasan', course: 'MBBS · Chennai', match: 88, bar: 'bg-[#16569C] dark:bg-brand-300' },
     { name: 'Chanakya University', course: 'B.Tech · Bangalore', match: 81, bar: 'bg-[#3B74B8] dark:bg-slate-400' },
-];
-
-const STATS = [
-    { value: 2400, suffix: '+', label: 'Students counselled' },
-    { value: 98, suffix: '%', label: 'Offer conversion' },
-    { value: 120, suffix: '+', label: 'Partner campuses' },
-    { value: 14, suffix: ' yrs', label: 'Admissions experience' },
 ];
 
 const AVATARS = [
@@ -60,9 +54,17 @@ function MatchRow({ item, index }) {
 
 export default function Hero() {
     const router = useRouter();
+    const { t } = useLanguage();
     const [query, setQuery] = useState('');
     const sectionRef = useRef(null);
     const panelRef = useRef(null);
+
+    const STATS = [
+        { value: 2400, suffix: '+', label: t('hero.statCounselled') },
+        { value: 98, suffix: '%', label: t('hero.statConversion') },
+        { value: 120, suffix: '+', label: t('hero.statCampuses') },
+        { value: 14, suffix: t('hero.statYearsSuffix'), label: t('hero.statExperience') },
+    ];
 
     const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
     const copyY = useTransform(scrollYProgress, [0, 1], [0, 90]);
@@ -111,10 +113,10 @@ export default function Hero() {
                         >
                             <span className="eyebrow">
                                 <span className="h-1.5 w-1.5 rounded-full bg-emerald" />
-                                Admissions open · 2026
+                                {t('hero.badgeOpen')}
                             </span>
                             <span className="chip">
-                                <ShieldCheck size={13} className="text-brand-600 dark:text-brand-400" /> Verified university data
+                                <ShieldCheck size={13} className="text-brand-600 dark:text-brand-400" /> {t('hero.badgeVerified')}
                             </span>
                         </motion.div>
 
@@ -124,9 +126,9 @@ export default function Hero() {
                             transition={{ duration: 0.85, delay: 0.1, ease: EASE }}
                             className="mt-6 text-display-xl font-extrabold text-text"
                         >
-                            Your admission,
+                            {t('hero.headline1')}
                             <br className="hidden sm:block" />{' '}
-                            <span className="font-editorial italic font-normal text-gradient">engineered.</span>
+                            <span className="font-editorial italic font-normal text-gradient">{t('hero.headlineHighlight')}</span>
                         </motion.h1>
 
                         <motion.p
@@ -135,8 +137,7 @@ export default function Hero() {
                             transition={{ duration: 0.8, delay: 0.22, ease: EASE }}
                             className="mt-6 max-w-xl text-base leading-relaxed text-text-secondary md:text-lg"
                         >
-                            A dedicated counsellor shortlists universities against your real scores and budget,
-                            then tracks every deadline from first application to enrolment. No guesswork, no missed dates.
+                            {t('hero.subcopy')}
                         </motion.p>
 
                         <motion.form
@@ -150,12 +151,12 @@ export default function Hero() {
                             <input
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
-                                placeholder="Search universities, cities or streams…"
-                                aria-label="Search universities"
+                                placeholder={t('hero.searchPlaceholder')}
+                                aria-label={t('hero.searchAria')}
                                 className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-text placeholder:text-muted focus:outline-none"
                             />
                             <button type="submit" className="btn-primary btn-sm shrink-0">
-                                Search <ArrowRight size={15} />
+                                {t('hero.searchBtn')} <ArrowRight size={15} />
                             </button>
                         </motion.form>
 
@@ -166,12 +167,12 @@ export default function Hero() {
                             className="mt-6 flex flex-wrap items-center gap-3"
                         >
                             <Link href="/universities" className="btn-primary btn-lg group">
-                                Explore universities
+                                {t('hero.exploreBtn')}
                                 <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" />
                             </Link>
                             <Link href="/book-appointment" className="btn-ghost btn-lg">
                                 <CalendarCheck size={18} className="text-[#C2590F] dark:text-amber-400" />
-                                Book free counselling
+                                {t('hero.bookFreeBtn')}
                             </Link>
                         </motion.div>
 
@@ -197,13 +198,13 @@ export default function Hero() {
                                         {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={13} className="fill-current" />)}
                                         <span className="ml-1 text-xs font-semibold text-text">4.9</span>
                                     </div>
-                                    <p className="text-xs text-text-secondary">2,400+ students counselled</p>
+                                    <p className="text-xs text-text-secondary">{t('hero.socialProof')}</p>
                                 </div>
                             </div>
                             <div className="hidden h-8 w-px bg-ink-600 sm:block" />
                             <p className="flex items-center gap-2 text-xs text-text-secondary">
                                 <CheckCircle2 size={15} className="text-emerald" />
-                                Zero spam. One counsellor, end to end.
+                                {t('hero.zeroSpam')}
                             </p>
                         </motion.div>
                     </motion.div>
@@ -227,12 +228,12 @@ export default function Hero() {
                                             <Target size={17} />
                                         </span>
                                         <div className="min-w-0">
-                                            <p className="truncate font-display text-sm font-bold text-text">Your admission desk</p>
-                                            <p className="truncate text-[11px] text-text-secondary">Ananya R. · JEE 92.4 percentile</p>
+                                            <p className="truncate font-display text-sm font-bold text-text">{t('hero.deskTitle')}</p>
+                                            <p className="truncate text-[11px] text-text-secondary">{t('hero.deskSubtitle')}</p>
                                         </div>
                                     </div>
                                     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                                        <span className="h-1.5 w-1.5 rounded-full bg-emerald" /> Live
+                                        <span className="h-1.5 w-1.5 rounded-full bg-emerald" /> {t('hero.live')}
                                     </span>
                                 </div>
 
@@ -244,12 +245,12 @@ export default function Hero() {
                                     <div className="flex min-w-0 items-center gap-2.5">
                                         <Clock3 size={16} className="shrink-0 text-[#C2590F] dark:text-amber-400" />
                                         <div className="min-w-0">
-                                            <p className="truncate text-xs font-semibold text-text">Next counselling slot</p>
-                                            <p className="truncate text-[11px] text-text-secondary">Today · 4:30 PM IST</p>
+                                            <p className="truncate text-xs font-semibold text-text">{t('hero.nextSlot')}</p>
+                                            <p className="truncate text-[11px] text-text-secondary">{t('hero.slotTime')}</p>
                                         </div>
                                     </div>
                                     <Link href="/book-appointment" className="shrink-0 text-xs font-bold text-brand-600 dark:text-brand-300 transition-colors hover:underline">
-                                        Confirm
+                                        {t('hero.confirm')}
                                     </Link>
                                 </div>
                             </motion.div>
@@ -264,8 +265,8 @@ export default function Hero() {
                                 <div className="surface flex items-center gap-2.5 !rounded-lg px-3.5 py-2 shadow-lift">
                                     <TrendingUp size={16} className="text-emerald" />
                                     <div>
-                                        <p className="font-display text-xs font-bold text-text">98% offer rate</p>
-                                        <p className="text-[10px] text-text-secondary">2025 intake cohort</p>
+                                        <p className="font-display text-xs font-bold text-text">{t('hero.offerRateTitle')}</p>
+                                        <p className="text-[10px] text-text-secondary">{t('hero.offerRateSub')}</p>
                                     </div>
                                 </div>
                             </motion.div>
@@ -281,8 +282,8 @@ export default function Hero() {
                                         RK
                                     </span>
                                     <div>
-                                        <p className="text-xs font-semibold text-text">Rahul K. assigned</p>
-                                        <p className="text-[10px] text-text-secondary">Senior admissions counsellor</p>
+                                        <p className="text-xs font-semibold text-text">{t('hero.counsellorName')}</p>
+                                        <p className="text-[10px] text-text-secondary">{t('hero.counsellorRole')}</p>
                                     </div>
                                 </div>
                             </motion.div>

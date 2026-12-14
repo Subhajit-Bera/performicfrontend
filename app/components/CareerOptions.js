@@ -5,6 +5,7 @@ import * as LucideIcons from 'lucide-react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import api from '../utils/api';
 import { SectionHeading, Reveal } from './ui';
+import { useLanguage } from '../context/LanguageContext';
 
 const COURSE_COPY = {
     bpharm: 'Four years into formulation, quality assurance and clinical pharmacy practice.',
@@ -33,6 +34,7 @@ function CourseSkeletonCard() {
 }
 
 export default function CareerOptions() {
+    const { t } = useLanguage();
     const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [progress, setProgress] = useState(0);
@@ -64,10 +66,10 @@ export default function CareerOptions() {
         <section id="careers" className="relative overflow-hidden border-y border-ink-600/80 bg-ink-700/40 dark:bg-ink-900/40 py-20 md:py-24">
             <div className="container relative mx-auto px-5 sm:px-6">
                 <SectionHeading
-                    eyebrow="Career options"
-                    title="Pick the course that"
-                    highlight="compounds for a decade"
-                    description="Not just a degree name — duration, eligibility, fee band and the roles each programme actually feeds into."
+                    eyebrow={t('careers.eyebrow')}
+                    title={t('careers.title')}
+                    highlight={t('careers.highlight')}
+                    description={t('careers.description')}
                 />
 
                 <div
@@ -96,10 +98,10 @@ export default function CareerOptions() {
                                             {course.name}
                                         </h3>
                                         <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-text-secondary">
-                                            {course.description || COURSE_COPY[course.slug] || 'Eligibility, fees and campus options curated by our counsellors.'}
+                                            {course.description || COURSE_COPY[course.slug] || t('careers.defaultCopy')}
                                         </p>
                                         <span className="mt-auto pt-4 text-xs font-semibold uppercase tracking-[0.14em] text-muted transition-colors duration-300 group-hover:text-brand-600 dark:group-hover:text-brand-300">
-                                            View programme
+                                            {t('careers.viewProgramme')}
                                         </span>
                                     </Link>
                                 </div>
@@ -119,7 +121,7 @@ export default function CareerOptions() {
                         <button
                             type="button"
                             onClick={() => scrollRail(-1)}
-                            aria-label="Scroll career options left"
+                            aria-label={t('careers.scrollLeft')}
                             className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs"
                         >
                             <ArrowLeft size={16} />
@@ -127,7 +129,7 @@ export default function CareerOptions() {
                         <button
                             type="button"
                             onClick={() => scrollRail(1)}
-                            aria-label="Scroll career options right"
+                            aria-label={t('careers.scrollRight')}
                             className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs"
                         >
                             <ArrowRight size={16} />
@@ -137,7 +139,7 @@ export default function CareerOptions() {
 
                 <Reveal delay={0.15} className="mt-10 flex justify-center">
                     <Link href="/universities" className="btn-ghost btn-md group">
-                        Browse campuses offering these programmes
+                        {t('careers.browseCampuses')}
                         <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </Link>
                 </Reveal>

@@ -65,6 +65,7 @@ import Header from '../../../components/Header';
 import Footer from '../../../components/Footer';
 import UniversityCard from '../../../components/UniversityCard';
 import { GridCardsSkeleton } from '../../../components/Skeleton';
+import { useLanguage } from '../../../context/LanguageContext';
 import api from '../../../utils/api';
 
 const toSlug = (value = '') =>
@@ -74,18 +75,20 @@ const toSlug = (value = '') =>
         .replace(/(^-+|-+$)/g, '');
 
 export default function CollegeListPage() {
+    const { t, translateLabel } = useLanguage();
     const [universities, setUniversities] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [title, setTitle] = useState('');
     const params = useParams();
+
+    const rawCity = params?.city ? decodeURIComponent(params.city).replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '';
+    const rawStream = params?.stream ? decodeURIComponent(params.stream).replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '';
+    const title = rawCity && rawStream
+        ? t('cityStream.heading', { stream: translateLabel('stream', rawStream), city: rawCity })
+        : '';
 
     useEffect(() => {
         const { city, stream } = params;
         if (city && stream) {
-            const formattedCity = decodeURIComponent(city).replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-            const formattedStream = decodeURIComponent(stream).replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-            setTitle(`Top ${formattedStream} Colleges in ${formattedCity}`);
-
             const cityKey = decodeURIComponent(city).toLowerCase();
             const streamKey = toSlug(decodeURIComponent(stream));
 
@@ -117,7 +120,7 @@ export default function CollegeListPage() {
                             {universities.length > 0 ? (
                                 universities.map(uni => <UniversityCard key={uni.id} university={uni} />)
                             ) : (
-                                <p className="col-span-full text-center text-text-secondary py-10">No colleges found for this criteria.</p>
+                                <p className="col-span-full text-center text-text-secondary py-10">{t('cityStream.noneFound')}</p>
                             )}
                         </div>
                     )}

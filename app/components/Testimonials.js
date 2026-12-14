@@ -2,34 +2,36 @@
 import React, { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Quote, Star } from 'lucide-react';
 import { SectionHeading } from './ui';
-
-const STORIES = [
-    {
-        quote: 'I had a 91 percentile and no idea which campuses would actually take me. PerFormic showed me the cutoff working for five colleges and handled every form. I joined Bharath with a scholarship I did not know existed.',
-        name: 'Ananya Raghavan',
-        detail: 'B.Pharm · Bharath University, Chennai',
-        initials: 'AR',
-        bg: 'bg-[#0B417A]',
-    },
-    {
-        quote: 'The deadline tracking alone was worth it. NEET counselling rounds moved fast and my counsellor called me before every seat-acceptance window. Zero missed dates across three rounds.',
-        name: 'Soham Kundu',
-        detail: 'MBBS · Dhanalakshmi Srinivasan, Chennai',
-        initials: 'SK',
-        bg: 'bg-[#334155]',
-    },
-    {
-        quote: 'As a parent I wanted the full fee picture, not a brochure. They put hostel, exam and tuition costs in one sheet and compared it against two other campuses. That honesty is why we signed.',
-        name: 'Meera Pillai',
-        detail: 'Parent · MBA intake, Bangalore',
-        initials: 'MP',
-        bg: 'bg-[#9A3412]',
-    },
-];
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Testimonials() {
+    const { t } = useLanguage();
     const railRef = useRef(null);
     const [progress, setProgress] = useState(0);
+
+    const STORIES = [
+        {
+            quote: t('testimonials.q1'),
+            name: t('testimonials.n1'),
+            detail: t('testimonials.d1'),
+            initials: 'AR',
+            bg: 'bg-[#0B417A]',
+        },
+        {
+            quote: t('testimonials.q2'),
+            name: t('testimonials.n2'),
+            detail: t('testimonials.d2'),
+            initials: 'SK',
+            bg: 'bg-[#334155]',
+        },
+        {
+            quote: t('testimonials.q3'),
+            name: t('testimonials.n3'),
+            detail: t('testimonials.d3'),
+            initials: 'MP',
+            bg: 'bg-[#9A3412]',
+        },
+    ];
 
     const scrollRail = (dir) => {
         const rail = railRef.current;
@@ -48,10 +50,10 @@ export default function Testimonials() {
         <section id="stories" className="relative overflow-hidden border-y border-ink-600/80 bg-ink-700/40 dark:bg-ink-900/40 py-20 md:py-24">
             <div className="container relative mx-auto px-5 sm:px-6">
                 <SectionHeading
-                    eyebrow="Student outcomes"
-                    title="Families who stopped"
-                    highlight="guessing"
-                    description="Real intake stories from the last two admission cycles."
+                    eyebrow={t('testimonials.eyebrow')}
+                    title={t('testimonials.title')}
+                    highlight={t('testimonials.highlight')}
+                    description={t('testimonials.description')}
                 />
 
                 <div
@@ -95,7 +97,7 @@ export default function Testimonials() {
                         <button
                             type="button"
                             onClick={() => scrollRail(-1)}
-                            aria-label="Scroll student stories left"
+                            aria-label={t('testimonials.scrollLeft')}
                             className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs"
                         >
                             <ArrowLeft size={16} />
@@ -103,7 +105,7 @@ export default function Testimonials() {
                         <button
                             type="button"
                             onClick={() => scrollRail(1)}
-                            aria-label="Scroll student stories right"
+                            aria-label={t('testimonials.scrollRight')}
                             className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs"
                         >
                             <ArrowRight size={16} />

@@ -2,6 +2,8 @@ import { Inter, Sora, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageContext';
+import LanguageSelectorModal from './components/LanguageSelectorModal';
 import { Toaster } from 'sonner';
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -41,13 +43,25 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{
             __html: `(function() {
               try {
-                var storedTheme = localStorage.getItem('theme');
+                var readCookie = function(name) {
+                  var prefix = name + '=';
+                  var parts = document.cookie ? document.cookie.split('; ') : [];
+                  for (var i = 0; i < parts.length; i++) {
+                    if (parts[i].indexOf(prefix) === 0) return decodeURIComponent(parts[i].slice(prefix.length));
+                  }
+                  return null;
+                };
+                var storedTheme = localStorage.getItem('theme') || readCookie('theme');
                 if (storedTheme === 'dark') {
                   document.documentElement.classList.add('dark');
                   document.documentElement.classList.remove('light');
                 } else {
                   document.documentElement.classList.add('light');
                   document.documentElement.classList.remove('dark');
+                }
+                var storedLang = localStorage.getItem('performic_lang') || readCookie('performic_lang');
+                if (storedLang === 'en' || storedLang === 'bn' || storedLang === 'hi') {
+                  document.documentElement.lang = storedLang;
                 }
               } catch (e) {}
             })()`,
@@ -56,22 +70,25 @@ export default function RootLayout({ children }) {
       </head>
       <body className="bg-background font-sans text-text">
         <ThemeProvider>
-          <AuthProvider>
-            {children}
-            <Toaster
-              richColors
-              closeButton
-              position="top-right"
-              toastOptions={{
-                style: {
-                  background: "var(--popover)",
-                  border: "1px solid var(--border)",
-                  color: "var(--foreground)",
-                  backdropFilter: "blur(14px)",
-                },
-              }}
-            />
-          </AuthProvider>
+          <LanguageProvider>
+            <AuthProvider>
+              {children}
+              <LanguageSelectorModal />
+              <Toaster
+                richColors
+                closeButton
+                position="top-right"
+                toastOptions={{
+                  style: {
+                    background: "var(--popover)",
+                    border: "1px solid var(--border)",
+                    color: "var(--foreground)",
+                    backdropFilter: "blur(14px)",
+                  },
+                }}
+              />
+            </AuthProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

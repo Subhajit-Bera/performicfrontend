@@ -5,9 +5,11 @@ import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import UniversityCard from '../../components/UniversityCard';
 import { GridCardsSkeleton } from '../../components/Skeleton';
+import { useLanguage } from '../../context/LanguageContext';
 import api from '../../utils/api';
 
 export default function CourseDetailPage() {
+    const { t } = useLanguage();
     const [course, setCourse] = useState(null);
     const [universities, setUniversities] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -44,7 +46,7 @@ export default function CourseDetailPage() {
             </>
         );
     }
-    if (!course) return <div className="min-h-screen flex items-center justify-center">Course not found.</div>;
+    if (!course) return <div className="min-h-screen flex items-center justify-center">{t('courseDetail.notFound')}</div>;
 
     return (
         <>
@@ -56,7 +58,7 @@ export default function CourseDetailPage() {
                         <p className="text-text-secondary">{course.description}</p>
                     </div>
                     
-                    <h2 className="text-3xl font-bold mb-8">Colleges Offering {course.name}</h2>
+                    <h2 className="text-3xl font-bold mb-8">{t('courseDetail.offeringTitle', { name: course.name })}</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                         {universities.map(uni => (
                             <UniversityCard key={uni.id} university={uni} />

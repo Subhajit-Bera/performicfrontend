@@ -142,6 +142,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
+import { useLanguage } from '../../context/LanguageContext';
 import api from '../../utils/api';
 import {
     Info, CreditCard, CalendarDays, BookMarked, PencilRuler,
@@ -358,6 +359,7 @@ const ProseSection = ({ rawText, title, emptyMessage }) => {
 };
 
 export default function ExamDetailPage() {
+    const { t } = useLanguage();
     const [exam, setExam] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -375,13 +377,13 @@ export default function ExamDetailPage() {
                 setError(null);
             })
             .catch(() => {
-                if (alive) setError("Exam details not found.");
+                if (alive) setError(t('examDetail.notFound'));
             })
             .finally(() => {
                 if (alive) setLoading(false);
             });
         return () => { alive = false; };
-    }, [slug]);
+    }, [slug, t]);
 
     const renderTabContent = () => {
         if (!exam) return null;
@@ -390,7 +392,7 @@ export default function ExamDetailPage() {
                 return (
                     <InfoGrid
                         data={exam.info}
-                        title={`${exam.name} Overview`}
+                        title={t('examDetail.infoTitle', { name: exam.name })}
                         emptyMessage="Overview information for this exam is being updated."
                     />
                 );
@@ -398,7 +400,7 @@ export default function ExamDetailPage() {
                 return (
                     <InfoGrid
                         data={exam.application_form}
-                        title="Application Details"
+                        title={t('examDetail.appTitle')}
                         emptyMessage="Application form dates and fee details have not been published yet."
                     />
                 );
@@ -406,7 +408,7 @@ export default function ExamDetailPage() {
                 return (
                     <InfoGrid
                         data={exam.important_dates}
-                        title="Exam Timeline"
+                        title={t('examDetail.timelineTitle')}
                         emptyMessage="Official registration, admit card and result dates will appear here once announced."
                     />
                 );
@@ -416,7 +418,7 @@ export default function ExamDetailPage() {
                 return (
                     <InfoGrid
                         data={exam.exam_pattern}
-                        title="Exam Pattern Details"
+                        title={t('examDetail.patternTitle')}
                         emptyMessage="Marking scheme and paper structure details are being updated."
                     />
                 );
@@ -424,7 +426,7 @@ export default function ExamDetailPage() {
                 return (
                     <ProseSection
                         rawText={exam.admit_card_details}
-                        title="Admit Card Instructions"
+                        title={t('examDetail.admitCardTitle')}
                         emptyMessage="Admit card download instructions will be updated ahead of the release window."
                     />
                 );
@@ -432,7 +434,7 @@ export default function ExamDetailPage() {
                 return (
                     <ProseSection
                         rawText={exam.result_details}
-                        title="Result & Scorecard Details"
+                        title={t('examDetail.resultTitle')}
                         emptyMessage="Result checking and scorecard guidelines will be published closer to declaration."
                     />
                 );
@@ -440,7 +442,7 @@ export default function ExamDetailPage() {
                 return (
                     <ProseSection
                         rawText={exam.cutoff_details}
-                        title="Expected & Qualifying Cut Offs"
+                        title={t('examDetail.cutoffTitle')}
                         emptyMessage="Category-wise qualifying cutoffs and rank trends are being compiled."
                     />
                 );
@@ -488,13 +490,13 @@ export default function ExamDetailPage() {
                 <Header />
                 <main className="pt-24 bg-background min-h-screen overflow-x-hidden flex items-center justify-center px-4">
                     <div className="surface max-w-md w-full p-8 text-center">
-                        <h1 className="font-display text-2xl font-bold text-text">{error || 'Exam not found'}</h1>
+                        <h1 className="font-display text-2xl font-bold text-text">{error || t('examDetail.notFound')}</h1>
                         <p className="mt-2 text-sm text-text-secondary">
-                            We could not find details for this entrance exam. It may have moved or is being updated.
+                            {t('examDetail.notFoundBody')}
                         </p>
                         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                            <Link href="/#exams" className="btn-primary btn-sm">Back to entrance exams</Link>
-                            <Link href="/universities" className="btn-ghost btn-sm">Browse universities</Link>
+                            <Link href="/#exams" className="btn-primary btn-sm">{t('examDetail.backToExams')}</Link>
+                            <Link href="/universities" className="btn-ghost btn-sm">{t('examDetail.browseUniversities')}</Link>
                         </div>
                     </div>
                 </main>
@@ -502,6 +504,20 @@ export default function ExamDetailPage() {
             </>
         );
     }
+
+    const tabLabel = (tab) => {
+        switch (tab) {
+            case 'Info': return t('examDetail.tabInfo');
+            case 'Application Form': return t('examDetail.tabApplicationForm');
+            case 'Important Dates': return t('examDetail.tabImportantDates');
+            case 'Syllabus': return t('examDetail.tabSyllabus');
+            case 'Exam Pattern': return t('examDetail.tabExamPattern');
+            case 'Admit Card': return t('examDetail.tabAdmitCard');
+            case 'Result': return t('examDetail.tabResult');
+            case 'Cut Off': return t('examDetail.tabCutOff');
+            default: return tab;
+        }
+    };
 
     return (
         <>
@@ -513,13 +529,13 @@ export default function ExamDetailPage() {
                             href="/#exams"
                             className="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text transition-colors mb-4"
                         >
-                            <ArrowLeft size={16} /> Back to entrance exams
+                            <ArrowLeft size={16} /> {t('examDetail.backToExams')}
                         </Link>
                         <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-text break-words [overflow-wrap:anywhere]">
                             {exam.name}
                         </h1>
                         <p className="text-sm sm:text-base text-text-secondary mt-2 break-words">
-                            {exam.info?.exam_full_name || `All you need to know about ${exam.name} — timeline, syllabus, exam pattern and cutoffs.`}
+                            {exam.info?.exam_full_name || t('examDetail.overviewSub', { name: exam.name })}
                         </p>
                         <div className="mt-4 flex flex-wrap items-center gap-2.5">
                             {exam.exam_level && <span className="chip whitespace-nowrap">{exam.exam_level}</span>}
@@ -541,7 +557,7 @@ export default function ExamDetailPage() {
                         >
                             <span className="flex items-center gap-2.5 font-semibold text-sm text-text">
                                 {ICONS[activeTab]}
-                                <span>{activeTab}</span>
+                                <span>{tabLabel(activeTab)}</span>
                             </span>
                             <ChevronDown size={18} className={`shrink-0 text-text-secondary transition-transform duration-200 ${isMobileDropdownOpen ? 'rotate-180' : ''}`} />
                         </button>
@@ -563,7 +579,7 @@ export default function ExamDetailPage() {
                                             }`}
                                         >
                                             {ICONS[tab]}
-                                            <span className="truncate">{tab}</span>
+                                            <span className="truncate">{tabLabel(tab)}</span>
                                         </button>
                                     ))}
                                 </nav>
@@ -588,13 +604,13 @@ export default function ExamDetailPage() {
                                             }`}
                                         >
                                             {ICONS[tab]}
-                                            <span className="truncate">{tab}</span>
+                                            <span className="truncate">{tabLabel(tab)}</span>
                                         </button>
                                     ))}
                                 </nav>
                                 <div className="border-t border-ink-600 pt-3.5">
                                     <Link href="/book-appointment" className="btn-ghost btn-sm w-full">
-                                        <CalendarCheck size={15} /> Book counselling
+                                        <CalendarCheck size={15} /> {t('examDetail.bookCounselling')}
                                     </Link>
                                 </div>
                             </div>

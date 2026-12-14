@@ -4,57 +4,34 @@ import Link from 'next/link';
 import { Plus, PhoneCall, MessagesSquare } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Reveal } from './ui';
+import { useLanguage } from '../context/LanguageContext';
 
-const faqData = [
+const FAQ_KEYS = [
     {
-        category: 'General',
-        questions: [
-            {
-                q: 'What services does PerFormic Consultancy offer?',
-                a: 'Career guidance, university admission assistance, entrance-exam resources and personalised counselling — from the first discovery call through to enrolment day.',
-            },
-            {
-                q: 'How do I book an appointment with a counsellor?',
-                a: 'Open the Book Appointment page, pick a slot and confirm. You need to be signed in with a completed profile so your counsellor arrives prepared with your scores and preferences.',
-            },
-            {
-                q: 'Are the services offered by PerFormic free?',
-                a: 'Browsing universities, exams and career options is completely free, and so is the first discovery call. Ongoing counselling and application management are part of our premium packages.',
-            },
+        id: 'general',
+        catKey: 'faq.catGeneral',
+        items: [
+            { q: 'faq.q1', a: 'faq.a1' },
+            { q: 'faq.q2', a: 'faq.a2' },
+            { q: 'faq.q3', a: 'faq.a3' },
         ],
     },
     {
-        category: 'Admissions',
-        questions: [
-            {
-                q: 'How can I apply to a university through your platform?',
-                a: 'Open any university page and press Apply Now. Your profile must be 100% complete first — it is the document set the admissions office actually receives.',
-            },
-            {
-                q: 'What happens after I submit an application?',
-                a: 'The application is forwarded to the university admissions department and tracked by our team. Status changes — Applied, Called, Converted — appear against your application, and your counsellor walks you through each counselling round.',
-            },
-            {
-                q: 'Can I apply to more than one university?',
-                a: 'Yes. Most students apply to three to five campuses. We sequence the applications so acceptance deadlines never collide.',
-            },
+        id: 'admissions',
+        catKey: 'faq.catAdmissions',
+        items: [
+            { q: 'faq.q4', a: 'faq.a4' },
+            { q: 'faq.q5', a: 'faq.a5' },
+            { q: 'faq.q6', a: 'faq.a6' },
         ],
     },
     {
-        category: 'Fees & refunds',
-        questions: [
-            {
-                q: 'Do you charge universities a commission for placements?',
-                a: 'No. Our fee comes from the families we serve, which is exactly why a campus cannot buy its way onto your shortlist.',
-            },
-            {
-                q: 'What is covered in the fee you quote?',
-                a: 'The full cost of attendance: tuition per year, hostel and mess, examination fees, and one-time admission charges — presented as a single sheet per campus.',
-            },
-            {
-                q: 'What is the refund policy?',
-                a: 'Refund terms are published in full on our Terms & Refund Policy page and are confirmed in writing before any payment is taken.',
-            },
+        id: 'fees',
+        catKey: 'faq.catFees',
+        items: [
+            { q: 'faq.q7', a: 'faq.a7' },
+            { q: 'faq.q8', a: 'faq.a8' },
+            { q: 'faq.q9', a: 'faq.a9' },
         ],
     },
 ];
@@ -97,51 +74,52 @@ function FaqItem({ question, answer, open, onToggle }) {
 }
 
 export default function FaqSection() {
-    const [activeCategory, setActiveCategory] = useState(faqData[0].category);
+    const { t } = useLanguage();
+    const [activeCategory, setActiveCategory] = useState(FAQ_KEYS[0].id);
     const [openIndex, setOpenIndex] = useState(0);
 
-    const active = faqData.find((c) => c.category === activeCategory);
+    const active = FAQ_KEYS.find((c) => c.id === activeCategory);
 
     return (
-        <section id="faq" aria-label="Frequently asked questions" className="relative overflow-hidden py-20 md:py-28">
+        <section id="faq" aria-label={t('nav.faq')} className="relative overflow-hidden py-20 md:py-28">
             <div className="container relative mx-auto px-5 sm:px-6">
                 <div className="grid gap-10 lg:grid-cols-12">
                     <div className="lg:col-span-4">
                         <Reveal className="lg:sticky lg:top-28">
-                            <span className="eyebrow">Answers</span>
+                            <span className="eyebrow">{t('faq.eyebrow')}</span>
                             <h2 className="mt-4 text-display-md font-bold text-text">
-                                Everything families ask{' '}
-                                <span className="font-editorial italic font-normal text-gradient">before signing.</span>
+                                {t('faq.titleStart')}{' '}
+                                <span className="font-editorial italic font-normal text-gradient">{t('faq.titleHighlight')}</span>
                             </h2>
                             <p className="mt-4 text-sm leading-relaxed text-text-secondary">
-                                If your question is not here, a counsellor will answer it on a call — no sales script.
+                                {t('faq.subtitle')}
                             </p>
 
                             <div className="surface mt-8 p-5">
                                 <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-200 dark:border-emerald-500/20 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                                     <MessagesSquare size={19} />
                                 </span>
-                                <p className="mt-4 font-display text-sm font-bold text-text">Still unsure?</p>
-                                <p className="mt-1 text-xs text-text-secondary">Talk to a senior counsellor, weekdays 10am – 7pm IST.</p>
+                                <p className="mt-4 font-display text-sm font-bold text-text">{t('faq.stillUnsure')}</p>
+                                <p className="mt-1 text-xs text-text-secondary">{t('faq.talkToCounsellor')}</p>
                                 <a href="tel:+918207283226" className="btn-ghost btn-sm mt-4 w-full">
                                     <PhoneCall size={14} className="text-brand-600 dark:text-brand-300" /> +91 82072 83226
                                 </a>
                             </div>
 
                             <nav className="mt-6 flex flex-wrap gap-2 lg:flex-col" aria-label="FAQ categories">
-                                {faqData.map((cat) => (
+                                {FAQ_KEYS.map((cat) => (
                                     <button
-                                        key={cat.category}
+                                        key={cat.id}
                                         type="button"
-                                        onClick={() => { setActiveCategory(cat.category); setOpenIndex(0); }}
-                                        aria-current={activeCategory === cat.category}
+                                        onClick={() => { setActiveCategory(cat.id); setOpenIndex(0); }}
+                                        aria-current={activeCategory === cat.id}
                                         className={`rounded-lg px-4 py-2.5 text-left text-sm font-semibold transition-all duration-200 ${
-                                            activeCategory === cat.category
+                                            activeCategory === cat.id
                                                 ? 'bg-[#0B417A] dark:bg-brand-500 text-white shadow-xs'
                                                 : 'border border-ink-600 bg-ink-800 text-text-secondary hover:border-ink-500 hover:text-text'
                                         }`}
                                     >
-                                        {cat.category}
+                                        {t(cat.catKey)}
                                     </button>
                                 ))}
                             </nav>
@@ -150,20 +128,20 @@ export default function FaqSection() {
 
                     <div className="lg:col-span-8">
                         <Reveal delay={0.1} className="flex flex-col gap-3">
-                            {active?.questions.map((faq, index) => (
+                            {active?.items.map((faq, index) => (
                                 <FaqItem
                                     key={faq.q}
-                                    question={faq.q}
-                                    answer={faq.a}
+                                    question={t(faq.q)}
+                                    answer={t(faq.a)}
                                     open={openIndex === index}
                                     onToggle={() => setOpenIndex(openIndex === index ? -1 : index)}
                                 />
                             ))}
                         </Reveal>
                         <Reveal delay={0.2} className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink-600 bg-ink-800 px-5 py-4 shadow-card">
-                            <p className="text-sm text-text-secondary">Prefer to read the fine print first?</p>
+                            <p className="text-sm text-text-secondary">{t('faq.preferFinePrint')}</p>
                             <Link href="/terms" className="text-sm font-semibold text-brand-600 dark:text-brand-300 transition-colors hover:underline">
-                                Terms & refund policy →
+                                {t('faq.termsLink')}
                             </Link>
                         </Reveal>
                     </div>

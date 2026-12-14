@@ -5,14 +5,9 @@ import Image from 'next/image';
 import { MapPin, ArrowUpRight } from 'lucide-react';
 import api from '../utils/api';
 import { SectionHeading, Reveal, Marquee } from './ui';
+import { useLanguage } from '../context/LanguageContext';
 
-const CITIES = [
-    { name: 'Chennai', slug: 'chennai', note: 'Medical & pharmacy hub' },
-    { name: 'Bangalore', slug: 'bangalore', note: 'Engineering & management' },
-    { name: 'Kolkata', slug: 'kolkata', note: 'Home base, east India' },
-];
-
-function PartnerTile({ partner }) {
+function PartnerTile({ partner, exploreLabel }) {
     return (
         <Link
             href={`/colleges/${partner.link_city_slug}/${partner.link_stream_slug}`}
@@ -34,7 +29,7 @@ function PartnerTile({ partner }) {
                 </span>
                 <span className="mt-1 block truncate text-xs text-text-secondary">{partner.featured_text}</span>
                 <span className="mt-2 flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-300">
-                    Explore <ArrowUpRight size={12} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    {exploreLabel} <ArrowUpRight size={12} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
             </span>
         </Link>
@@ -55,8 +50,15 @@ function PartnerSkeletonTile() {
 }
 
 export default function CareerPartners() {
+    const { t } = useLanguage();
     const [partners, setPartners] = useState([]);
     const [loading, setLoading] = useState(true);
+
+    const CITIES = [
+        { name: t('partners.cityChennaiName'), slug: 'chennai', note: t('partners.cityChennaiNote') },
+        { name: t('partners.cityBangaloreName'), slug: 'bangalore', note: t('partners.cityBangaloreNote') },
+        { name: t('partners.cityKolkataName'), slug: 'kolkata', note: t('partners.cityKolkataNote') },
+    ];
 
     useEffect(() => {
         let alive = true;
@@ -71,9 +73,9 @@ export default function CareerPartners() {
         <section id="partners" className="relative overflow-hidden py-20 md:py-24">
             <div className="container relative mx-auto px-5 sm:px-6">
                 <SectionHeading
-                    eyebrow="Where our students land"
-                    title="Campus partners across"
-                    highlight="India's education cities"
+                    eyebrow={t('partners.eyebrow')}
+                    title={t('partners.title')}
+                    highlight={t('partners.highlight')}
                 />
             </div>
 
@@ -84,12 +86,12 @@ export default function CareerPartners() {
                     </div>
                 ) : partners.length > 0 ? (
                     <Marquee duration={80}>
-                        {partners.map((p) => <PartnerTile key={p.id} partner={p} />)}
+                        {partners.map((p) => <PartnerTile key={p.id} partner={p} exploreLabel={t('partners.explore')} />)}
                     </Marquee>
                 ) : (
                     <div className="container mx-auto px-6">
                         <div className="surface p-8 text-center text-sm text-text-secondary">
-                            Partner campus profiles are being refreshed for the 2026 intake.
+                            {t('partners.refreshingMessage')}
                         </div>
                     </div>
                 )}

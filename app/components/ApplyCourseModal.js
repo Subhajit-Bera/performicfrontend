@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { X, Check, BookOpen, Clock, IndianRupee, Loader2, BadgeCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import api from '../utils/api';
 
 export function extractUniversityCourses(university) {
@@ -45,6 +46,7 @@ export function extractUniversityCourses(university) {
 }
 
 export function ApplyCourseModal({ isOpen, onClose, university, courses, onConfirm, submitting }) {
+    const { t } = useLanguage();
     const [selected, setSelected] = useState([]);
 
     useEffect(() => {
@@ -103,19 +105,19 @@ export function ApplyCourseModal({ isOpen, onClose, university, courses, onConfi
             >
                 <div className="flex items-start justify-between gap-4 border-b border-ink-600 pb-4">
                     <div className="min-w-0">
-                        <span className="eyebrow mb-2">Course Selection</span>
+                        <span className="eyebrow mb-2">{t('applyModal.eyebrow')}</span>
                         <h2 id="apply-course-modal-title" className="font-display text-lg sm:text-xl font-bold text-text break-words">
-                            Apply to {university?.name}
+                            {t('applyModal.title', { university: university?.name || '' })}
                         </h2>
                         <p className="mt-1 text-xs sm:text-sm text-text-secondary">
-                            Select one or more courses you wish to apply for.
+                            {t('applyModal.subtitle')}
                         </p>
                     </div>
                     <button
                         type="button"
                         onClick={onClose}
                         disabled={submitting}
-                        aria-label="Close course selection"
+                        aria-label={t('applyModal.cancel')}
                         className="rounded-lg p-1.5 text-text-secondary hover:bg-ink-700 hover:text-text transition-colors shrink-0"
                     >
                         <X size={20} />
@@ -124,14 +126,14 @@ export function ApplyCourseModal({ isOpen, onClose, university, courses, onConfi
 
                 <form onSubmit={handleSubmit} className="mt-4">
                     <div className="mb-3 flex items-center justify-between text-xs text-text-secondary">
-                        <span>{selected.length} of {courses.length} selected</span>
+                        <span>{t('applyModal.selectedCount', { selected: selected.length, total: courses.length })}</span>
                         {courses.length > 1 && (
                             <button
                                 type="button"
                                 onClick={toggleAll}
                                 className="font-semibold text-brand-600 dark:text-brand-300 hover:underline"
                             >
-                                {selected.length === courses.length ? 'Clear all' : 'Select all'}
+                                {selected.length === courses.length ? t('applyModal.clearAll') : t('applyModal.selectAll')}
                             </button>
                         )}
                     </div>
@@ -196,7 +198,7 @@ export function ApplyCourseModal({ isOpen, onClose, university, courses, onConfi
                             disabled={submitting}
                             className="btn-ghost btn-md"
                         >
-                            Cancel
+                            {t('applyModal.cancel')}
                         </button>
                         <button
                             type="submit"
@@ -206,10 +208,10 @@ export function ApplyCourseModal({ isOpen, onClose, university, courses, onConfi
                             {submitting ? <Loader2 size={16} className="animate-spin" /> : <BadgeCheck size={16} />}
                             <span>
                                 {submitting
-                                    ? 'Submitting...'
+                                    ? t('applyModal.submitting')
                                     : selected.length > 0
-                                        ? `Apply (${selected.length})`
-                                        : 'Select course(s)'}
+                                        ? t('applyModal.applyCount', { count: selected.length })
+                                        : t('applyModal.selectPrompt')}
                             </span>
                         </button>
                     </div>
@@ -222,6 +224,7 @@ export function ApplyCourseModal({ isOpen, onClose, university, courses, onConfi
 
 export function useUniversityApply(university) {
     const { isAuthenticated, profileCompletion } = useAuth();
+    const { t } = useLanguage();
     const router = useRouter();
     const [modalOpen, setModalOpen] = useState(false);
     const [modalCourses, setModalCourses] = useState([]);
@@ -248,12 +251,12 @@ export function useUniversityApply(university) {
         setSubmitting(true);
         const applyPromise = api.post('/users/apply', payload);
         toast.promise(applyPromise, {
-            loading: `Submitting application to ${university.name}…`,
+            loading: t('applyModal.submittingToast', { university: university.name }),
             success:
                 chosenCourses.length > 0
-                    ? `Application submitted for ${chosenCourses.map((c) => c.name).join(', ')}!`
-                    : 'Application submitted successfully!',
-            error: (err) => err.response?.data?.message || 'Error submitting application.',
+                    ? t('applyModal.successCourseToast', { courses: chosenCourses.map((c) => c.name).join(', ') })
+                    : t('applyModal.successToast'),
+            error: (err) => err.response?.data?.message || t('applyModal.errorToast'),
         });
 
         try {
@@ -264,7 +267,7 @@ export function useUniversityApply(university) {
         } finally {
             setSubmitting(false);
         }
-    }, [university]);
+    }, [university, t]);
 
     const handleApplyClick = useCallback(async (e) => {
         if (e) {
@@ -274,12 +277,12 @@ export function useUniversityApply(university) {
         if (!university) return;
 
         if (!isAuthenticated) {
-            toast.error('Please log in to apply.');
+            toast.error(t('applyModal.loginRequired'));
             router.push('/login');
             return;
         }
         if (profileCompletion < 100) {
-            toast.info('Please complete your profile before applying.');
+            toast.info(t('applyModal.profileIncomplete'));
             router.push(`/profile?action=complete&redirect=/universities/${university.slug}`);
             return;
         }

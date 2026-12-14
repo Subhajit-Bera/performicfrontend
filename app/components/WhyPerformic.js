@@ -7,53 +7,56 @@ import {
     PhoneCall, ListChecks, Send, BadgeCheck,
 } from 'lucide-react';
 import { SectionHeading, Reveal, CountUp } from './ui';
-
-const VALUES = [
-    {
-        icon: FileSearch,
-        title: 'Shortlists built on evidence',
-        body: 'We score every campus against your percentile, budget and city preference, then show you the working — not a sponsored list.',
-        span: 'lg:col-span-2 lg:row-span-2',
-        stat: { value: 120, suffix: '+', label: 'campuses audited each intake' },
-    },
-    {
-        icon: Wallet,
-        title: 'Fee transparency',
-        body: 'Total cost of attendance, including hostel and exam fees, before you pay anyone.',
-    },
-    {
-        icon: CalendarClock,
-        title: 'Deadline custody',
-        body: 'Application windows, counselling rounds and document dates tracked for you.',
-    },
-    {
-        icon: Users,
-        title: 'One counsellor, end to end',
-        body: 'The person who shortlists your campuses is the person who sees you through enrolment.',
-    },
-    {
-        icon: ShieldCheck,
-        title: 'No hidden commissions',
-        body: 'Our advice is paid for by you, so a campus never buys its way onto your list.',
-    },
-];
-
-const STEPS = [
-    { icon: PhoneCall, title: 'Discovery call', body: '20 minutes on scores, budget, city and the career you actually want.' },
-    { icon: ListChecks, title: 'Evidence shortlist', body: 'Three to five campuses with fees, cutoffs and placement data side by side.' },
-    { icon: Send, title: 'Managed applications', body: 'Forms, documents and deadlines handled; you approve every submission.' },
-    { icon: BadgeCheck, title: 'Offer to enrolment', body: 'Counselling rounds, seat acceptance and hostel paperwork through to day one.' },
-];
+import { useLanguage } from '../context/LanguageContext';
 
 export default function WhyPerformic() {
+    const { t } = useLanguage();
+
+    const VALUES = [
+        {
+            icon: FileSearch,
+            title: t('why.v1Title'),
+            body: t('why.v1Body'),
+            span: 'lg:col-span-2 lg:row-span-2',
+            stat: { value: 120, suffix: '+', label: t('why.v1StatLabel') },
+        },
+        {
+            icon: Wallet,
+            title: t('why.v2Title'),
+            body: t('why.v2Body'),
+        },
+        {
+            icon: CalendarClock,
+            title: t('why.v3Title'),
+            body: t('why.v3Body'),
+        },
+        {
+            icon: Users,
+            title: t('why.v4Title'),
+            body: t('why.v4Body'),
+        },
+        {
+            icon: ShieldCheck,
+            title: t('why.v5Title'),
+            body: t('why.v5Body'),
+        },
+    ];
+
+    const STEPS = [
+        { icon: PhoneCall, title: t('why.s1Title'), body: t('why.s1Body') },
+        { icon: ListChecks, title: t('why.s2Title'), body: t('why.s2Body') },
+        { icon: Send, title: t('why.s3Title'), body: t('why.s3Body') },
+        { icon: BadgeCheck, title: t('why.s4Title'), body: t('why.s4Body') },
+    ];
+
     return (
         <section id="why" className="relative overflow-hidden border-y border-ink-600/80 bg-ink-700/40 dark:bg-ink-900/40 py-20 md:py-28">
             <div className="container relative mx-auto px-5 sm:px-6">
                 <SectionHeading
-                    eyebrow="Why PerFormic"
-                    title="A consultancy that behaves like"
-                    highlight="your own admissions office"
-                    description="Fourteen years of intake cycles, distilled into a process you can inspect at every step."
+                    eyebrow={t('why.eyebrow')}
+                    title={t('why.title')}
+                    highlight={t('why.highlight')}
+                    description={t('why.description')}
                 />
 
                 <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -79,7 +82,7 @@ export default function WhyPerformic() {
                                     </p>
                                     <p className="mt-1 text-xs uppercase tracking-[0.16em] text-text-secondary">{v.stat.label}</p>
                                     <div className="mt-6 grid grid-cols-3 gap-2">
-                                        {['Fees', 'Cutoffs', 'Placements'].map((label) => (
+                                        {[t('why.v1TagFees'), t('why.v1TagCutoffs'), t('why.v1TagPlacements')].map((label) => (
                                             <span key={label} className="rounded-md border border-ink-600 bg-ink-700/70 px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-wide text-text-secondary">
                                                 {label}
                                             </span>
@@ -94,13 +97,13 @@ export default function WhyPerformic() {
                 <div className="mt-24">
                     <Reveal className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
                         <div>
-                            <span className="eyebrow">How it works</span>
+                            <span className="eyebrow">{t('why.howEyebrow')}</span>
                             <h3 className="mt-4 text-display-md font-bold text-text">
-                                Four steps from confused to <span className="font-editorial italic font-normal text-gradient">enrolled.</span>
+                                {t('why.howTitleStart')} <span className="font-editorial italic font-normal text-gradient">{t('why.howTitleHighlight')}</span>
                             </h3>
                         </div>
                         <Link href="/book-appointment" className="btn-primary btn-md group">
-                            Start step one
+                            {t('why.startStepOne')}
                             <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
                         </Link>
                     </Reveal>

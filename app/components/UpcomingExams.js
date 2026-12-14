@@ -4,15 +4,9 @@ import Link from 'next/link';
 import { Beaker, Briefcase, HeartPulse, Microscope, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, AlarmClock } from 'lucide-react';
 import api from '../utils/api';
 import { SectionHeading, Reveal } from './ui';
+import { useLanguage } from '../context/LanguageContext';
 
 const PAGE_SIZE = 4;
-
-const CALENDAR = [
-    { month: 'Jan – Apr', exam: 'JEE Main · both sessions', tone: 'bg-[#0B417A] dark:bg-brand-400' },
-    { month: 'May', exam: 'NEET UG · national slot', tone: 'bg-[#C2590F] dark:bg-amber-400' },
-    { month: 'Jun – Jul', exam: 'State CET & counselling rounds', tone: 'bg-[#059669] dark:bg-emerald-400' },
-    { month: 'Nov', exam: 'CAT · MBA intake', tone: 'bg-[#334155] dark:bg-slate-400' },
-];
 
 const EXAM_COPY = {
     'jee-mains': 'Joint Entrance Examination — the national gateway to NITs, IIITs and GFTIs, held in two sessions a year.',
@@ -31,7 +25,7 @@ const iconKey = (name) => {
     return 'other';
 };
 
-function ExamCard({ exam }) {
+function ExamCard({ exam, t }) {
     const Icon = EXAM_ICONS[iconKey(exam.name)];
     return (
         <Link
@@ -42,20 +36,20 @@ function ExamCard({ exam }) {
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
                     <Icon size={21} />
                 </span>
-                <span className="chip whitespace-nowrap shrink-0">{exam.exam_level || 'National level'}</span>
+                <span className="chip whitespace-nowrap shrink-0">{exam.exam_level || t('exams.nationalLevelFallback')}</span>
             </div>
             <h3 className="mt-5 font-display text-xl font-bold text-text break-words transition-colors duration-200 group-hover:text-brand-600 dark:group-hover:text-brand-300">
                 {exam.name}
             </h3>
             <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-text-secondary">
-                {EXAM_COPY[exam.slug] || exam.info?.exam_full_name || `Complete syllabus, pattern and cutoff analysis for ${exam.name}.`}
+                {EXAM_COPY[exam.slug] || exam.info?.exam_full_name || t('exams.emptyFallback', { name: exam.name })}
             </p>
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-6">
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-[#C2590F] dark:text-amber-400">
-                    <CalendarDays size={14} className="shrink-0" /> {exam.exam_date || 'Dates announced soon'}
+                    <CalendarDays size={14} className="shrink-0" /> {exam.exam_date || t('exams.datesSoon')}
                 </span>
                 <span className="flex items-center gap-1 text-xs font-bold text-brand-600 dark:text-brand-300 whitespace-nowrap">
-                    Syllabus & pattern <ArrowUpRight size={14} />
+                    {t('exams.syllabusPattern')} <ArrowUpRight size={14} />
                 </span>
             </div>
         </Link>
@@ -63,9 +57,17 @@ function ExamCard({ exam }) {
 }
 
 export default function UpcomingExams() {
+    const { t } = useLanguage();
     const [exams, setExams] = useState([]);
     const [loading, setLoading] = useState(true);
     const [page, setPage] = useState(0);
+
+    const CALENDAR = [
+        { month: t('exams.cal1Month'), exam: t('exams.cal1Exam'), tone: 'bg-[#0B417A] dark:bg-brand-400' },
+        { month: t('exams.cal2Month'), exam: t('exams.cal2Exam'), tone: 'bg-[#C2590F] dark:bg-amber-400' },
+        { month: t('exams.cal3Month'), exam: t('exams.cal3Exam'), tone: 'bg-[#059669] dark:bg-emerald-400' },
+        { month: t('exams.cal4Month'), exam: t('exams.cal4Exam'), tone: 'bg-[#334155] dark:bg-slate-400' },
+    ];
 
     useEffect(() => {
         let alive = true;
@@ -89,10 +91,10 @@ export default function UpcomingExams() {
         <section id="exams" className="relative overflow-hidden py-20 md:py-28">
             <div className="container relative mx-auto px-5 sm:px-6">
                 <SectionHeading
-                    eyebrow="Entrance exams"
-                    title="The deadlines that decide"
-                    highlight="your intake year"
-                    description="Syllabus, exam pattern, admit-card windows and cutoffs — tracked per exam so nothing slips past you."
+                    eyebrow={t('exams.eyebrow')}
+                    title={t('exams.title')}
+                    highlight={t('exams.highlight')}
+                    description={t('exams.description')}
                 />
 
                 <div className="mt-14 grid gap-6 lg:grid-cols-12">
@@ -103,8 +105,8 @@ export default function UpcomingExams() {
                                     <AlarmClock size={19} />
                                 </span>
                                 <div className="min-w-0">
-                                    <h3 className="font-display text-base font-bold text-text">2026 exam calendar</h3>
-                                    <p className="text-xs text-text-secondary">Indicative windows, confirmed on registration</p>
+                                    <h3 className="font-display text-base font-bold text-text">{t('exams.calendarTitle')}</h3>
+                                    <p className="text-xs text-text-secondary">{t('exams.calendarSub')}</p>
                                 </div>
                             </div>
                             <ol className="mt-6 space-y-0">
@@ -122,7 +124,7 @@ export default function UpcomingExams() {
                                 ))}
                             </ol>
                             <Link href="/book-appointment" className="btn-ghost btn-md mt-6 w-full">
-                                Get a personalised timeline
+                                {t('exams.timelineBtn')}
                             </Link>
                         </div>
                     </Reveal>
@@ -145,10 +147,10 @@ export default function UpcomingExams() {
                                     </div>
                                 ))
                             ) : visibleExams.length > 0 ? (
-                                visibleExams.map((exam) => <ExamCard key={exam.id} exam={exam} />)
+                                visibleExams.map((exam) => <ExamCard key={exam.id} exam={exam} t={t} />)
                             ) : (
                                 <div className="surface col-span-full p-10 text-center text-sm text-text-secondary">
-                                    Exam guides are being updated. Book a session and we will walk you through the current cycle.
+                                    {t('exams.updatingMessage')}
                                 </div>
                             )}
                         </div>
@@ -166,7 +168,7 @@ export default function UpcomingExams() {
                                         type="button"
                                         onClick={() => setPage((p) => Math.max(0, p - 1))}
                                         disabled={safePage <= 0}
-                                        aria-label="Previous entrance exams page"
+                                        aria-label={t('exams.prevPage')}
                                         className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text disabled:pointer-events-none disabled:opacity-40 shadow-xs"
                                     >
                                         <ArrowLeft size={16} />
@@ -175,7 +177,7 @@ export default function UpcomingExams() {
                                         type="button"
                                         onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                                         disabled={safePage >= totalPages - 1}
-                                        aria-label="Next entrance exams page"
+                                        aria-label={t('exams.nextPage')}
                                         className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text disabled:pointer-events-none disabled:opacity-40 shadow-xs"
                                     >
                                         <ArrowRight size={16} />

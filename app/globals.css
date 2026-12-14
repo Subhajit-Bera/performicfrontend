@@ -161,6 +161,17 @@
     overflow-x: hidden;
   }
 
+  html[lang="bn"],
+  html[lang="hi"] {
+    font-family: var(--font-inter), 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Kohinoor Bangla', 'Kohinoor Devanagari', 'Nirmala UI', 'Vrinda', 'Mangal', system-ui, sans-serif;
+  }
+
+  html[lang="bn"] .eyebrow,
+  html[lang="hi"] .eyebrow {
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+
   ::selection {
     background: rgba(11, 65, 122, 0.22);
     color: inherit;

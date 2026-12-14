@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Compass, CalendarCheck, GraduationCap } from 'lu
 import api from '../utils/api';
 import UniversityCard from './UniversityCard';
 import { SectionHeading, Reveal } from './ui';
+import { useLanguage } from '../context/LanguageContext';
 
 function SkeletonCard() {
     return (
@@ -27,6 +28,7 @@ function SkeletonCard() {
 }
 
 export default function FeaturedUniversities() {
+    const { t, translateLabel } = useLanguage();
     const [universities, setUniversities] = useState([]);
     const [streams, setStreams] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -69,17 +71,20 @@ export default function FeaturedUniversities() {
         setProgress(max > 0 ? rail.scrollLeft / max : 0);
     };
 
-    const filters = [{ label: 'All campuses', value: 'all' }, ...streams.map((s) => ({ label: s.name, value: s.name }))];
+    const filters = [
+        { label: t('featured.allCampuses'), value: 'all' },
+        ...streams.map((s) => ({ label: translateLabel('stream', s.name), value: s.name })),
+    ];
 
     return (
         <section id="universities" className="relative overflow-hidden py-16 md:py-24">
             <div className="container relative mx-auto px-5 sm:px-6">
                 <SectionHeading
                     align="left"
-                    eyebrow="Partner campuses"
-                    title="Universities we"
-                    highlight="actually place students in"
-                    description="Every campus on this list is verified by our counsellors — fees, intake dates and placement records checked against the registrar, not the brochure."
+                    eyebrow={t('featured.eyebrow')}
+                    title={t('featured.title')}
+                    highlight={t('featured.highlight')}
+                    description={t('featured.description')}
                     className="max-w-2xl"
                 />
 
@@ -120,8 +125,8 @@ export default function FeaturedUniversities() {
                             {visible.length === 0 && (
                                 <div className="surface flex w-[74vw] max-w-[18.5rem] shrink-0 flex-col items-center justify-center gap-3 p-8 text-center sm:w-[19.5rem] sm:max-w-none lg:w-[20.5rem]">
                                     <GraduationCap size={28} className="text-muted" />
-                                    <p className="text-sm text-text-secondary">No campuses in this stream yet.</p>
-                                    <button onClick={() => setFilter('all')} className="btn-ghost btn-sm">Show all campuses</button>
+                                    <p className="text-sm text-text-secondary">{t('featured.emptyStream')}</p>
+                                    <button onClick={() => setFilter('all')} className="btn-ghost btn-sm">{t('featured.showAllCampuses')}</button>
                                 </div>
                             )}
 
@@ -130,8 +135,8 @@ export default function FeaturedUniversities() {
                                     <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-brand-600/15 bg-brand-600/[0.08] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
                                         <Compass size={18} />
                                     </span>
-                                    <h3 className="mt-3 font-display text-base font-bold text-text">Browse by stream</h3>
-                                    <p className="mt-1 text-xs text-text-secondary">Jump straight to the discipline you are aiming for.</p>
+                                    <h3 className="mt-3 font-display text-base font-bold text-text">{t('featured.browseByStream')}</h3>
+                                    <p className="mt-1 text-xs text-text-secondary">{t('featured.browseByStreamSub')}</p>
                                 </div>
                                 <div className="mt-4 grid grid-cols-1 gap-1.5">
                                     {streams.slice(0, 4).map((s) => (
@@ -140,7 +145,7 @@ export default function FeaturedUniversities() {
                                             href={`/universities?stream=${s.slug}`}
                                             className="group flex items-center justify-between rounded-lg border border-ink-600 bg-ink-700/60 px-3 py-2 text-xs font-medium text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text"
                                         >
-                                            <span className="truncate">{s.name}</span>
+                                            <span className="truncate">{translateLabel('stream', s.name)}</span>
                                             <ArrowRight size={13} className="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" />
                                         </Link>
                                     ))}
@@ -152,13 +157,13 @@ export default function FeaturedUniversities() {
                                     <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white">
                                         <CalendarCheck size={18} />
                                     </span>
-                                    <h3 className="mt-3 font-display text-base font-bold text-white">Not sure where you fit?</h3>
+                                    <h3 className="mt-3 font-display text-base font-bold text-white">{t('featured.notSureTitle')}</h3>
                                     <p className="mt-1.5 text-xs leading-relaxed text-white/80">
-                                        A 20-minute call with a counsellor narrows 120 campuses down to the three worth your application fee.
+                                        {t('featured.notSureBody')}
                                     </p>
                                 </div>
                                 <Link href="/book-appointment" className="btn btn-md relative mt-5 w-full bg-white text-[#0B3563] hover:bg-slate-100">
-                                    Book free counselling
+                                    {t('featured.bookFree')}
                                 </Link>
                             </div>
                         </>
@@ -176,7 +181,7 @@ export default function FeaturedUniversities() {
                         <button
                             type="button"
                             onClick={() => scrollRail(-1)}
-                            aria-label="Scroll universities left"
+                            aria-label={t('featured.scrollLeft')}
                             className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs"
                         >
                             <ArrowLeft size={16} />
@@ -184,7 +189,7 @@ export default function FeaturedUniversities() {
                         <button
                             type="button"
                             onClick={() => scrollRail(1)}
-                            aria-label="Scroll universities right"
+                            aria-label={t('featured.scrollRight')}
                             className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs"
                         >
                             <ArrowRight size={16} />
@@ -194,7 +199,7 @@ export default function FeaturedUniversities() {
 
                 <Reveal delay={0.1} className="mt-8 flex justify-center">
                     <Link href="/universities" className="btn-ghost btn-md group">
-                        View the full catalogue
+                        {t('featured.viewFullCatalogue')}
                         <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
                     </Link>
                 </Reveal>

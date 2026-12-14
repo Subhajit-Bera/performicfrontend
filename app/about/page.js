@@ -5,6 +5,7 @@ import Footer from '../components/Footer';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Target, Flag, UserCircle } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const StatCard = ({ icon, title, children }) => (
     <motion.div
@@ -18,6 +19,7 @@ const StatCard = ({ icon, title, children }) => (
 );
 
 export default function AboutUsPage() {
+    const { t } = useLanguage();
     return (
         <>
             <Header />
@@ -29,21 +31,21 @@ export default function AboutUsPage() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5 }}
                     >
-                        <h1 className="text-5xl font-extrabold mb-4">About Performic Consultancy</h1>
+                        <h1 className="text-5xl font-extrabold mb-4">{t('about.title')}</h1>
                         <p className="text-lg text-text-secondary max-w-3xl mx-auto">
-                            Simplifying education and career planning through a reliable, user-friendly platform designed for your success.
+                            {t('about.subtitle')}
                         </p>
                     </motion.div>
 
                     <div className="grid md:grid-cols-3 gap-8 mb-20">
-                        <StatCard icon={<Target size={40} />} title="Our Vision">
-                            To become India&apos;s most trusted educational and career guidance platform, empowering students to achieve their full potential.
+                        <StatCard icon={<Target size={40} />} title={t('about.visionTitle')}>
+                            {t('about.visionBody')}
                         </StatCard>
-                        <StatCard icon={<Flag size={40} />} title="Our Mission">
-                            To make the path to higher education clear and accessible by providing comprehensive resources and personalized support.
+                        <StatCard icon={<Flag size={40} />} title={t('about.missionTitle')}>
+                            {t('about.missionBody')}
                         </StatCard>
-                        <StatCard icon={<UserCircle size={40} />} title="Our Founder">
-                            Founded by Mahaveer Jain, Performic was born from a passion to guide students through complex career decisions with clarity and confidence.
+                        <StatCard icon={<UserCircle size={40} />} title={t('about.founderTitle')}>
+                            {t('about.founderBody')}
                         </StatCard>
                     </div>
 
@@ -55,9 +57,9 @@ export default function AboutUsPage() {
                             viewport={{ once: true, amount: 0.5 }}
                             transition={{ duration: 0.6 }}
                         >
-                            <h2 className="text-4xl font-bold mb-4">Our Approach</h2>
+                            <h2 className="text-4xl font-bold mb-4">{t('about.approachTitle')}</h2>
                             <p className="text-text-secondary leading-relaxed">
-                                At Performic, we believe that every student deserves a clear path to their dream career. Our approach is built on three pillars: comprehensive data, personalized guidance, and unwavering support. We meticulously gather information on universities, exams, and courses to ensure you have the most accurate and up-to-date resources at your fingertips. Our expert counselors then work with you to understand your unique aspirations and challenges, helping you craft a personalized roadmap to success. From application to admission, we&apos;re with you every step of the way.
+                                {t('about.approachBody')}
                             </p>
                         </motion.div>
                         <motion.div

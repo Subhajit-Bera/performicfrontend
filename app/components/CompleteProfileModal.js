@@ -146,6 +146,7 @@
 "use client";
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, Loader2 } from 'lucide-react';
 import api from '../utils/api';
@@ -153,6 +154,7 @@ import { toast } from 'sonner';
 
 export default function CompleteProfileModal({ isOpen, onClose }) {
     const { user, updateUser } = useAuth();
+    const { t } = useLanguage();
     const [formData, setFormData] = useState({
         phoneNumber: '',
         whatsAppNumber: '',
@@ -207,10 +209,10 @@ export default function CompleteProfileModal({ isOpen, onClose }) {
             const { isWhatsAppSame, ...payload } = formData;
             const { data } = await api.put('/users/profile', payload);
             updateUser(data);
-            toast.success("Profile updated successfully!");
+            toast.success(t('profile.updateSuccess'));
             onClose();
         } catch (error) {
-            toast.error("Failed to update profile. Please try again.");
+            toast.error(t('profile.updateError'));
         } finally {
             setLoading(false);
         }
@@ -238,40 +240,40 @@ export default function CompleteProfileModal({ isOpen, onClose }) {
                         className="bg-primary rounded-2xl p-8 max-w-2xl w-full relative shadow-2xl border border-secondary"
                     >
                         <button onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-text"><X /></button>
-                        <h2 className="text-2xl font-bold text-text mb-2">Complete Your Profile</h2>
-                        <p className="text-text-secondary mb-6">Provide a few more details to unlock all features.</p>
+                        <h2 className="text-2xl font-bold text-text mb-2">{t('profile.modalTitle')}</h2>
+                        <p className="text-text-secondary mb-6">{t('profile.modalSubtitle')}</p>
                         <form onSubmit={handleSubmit} className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <input type="tel" name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} placeholder="Phone Number" className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent" />
-                                <input type="tel" name="whatsAppNumber" value={formData.whatsAppNumber} onChange={handleChange} placeholder="WhatsApp Number" disabled={formData.isWhatsAppSame} className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent disabled:bg-secondary/20" />
+                                <input type="tel" name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} placeholder={t('profile.phone')} className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent" />
+                                <input type="tel" name="whatsAppNumber" value={formData.whatsAppNumber} onChange={handleChange} placeholder={t('profile.whatsapp')} disabled={formData.isWhatsAppSame} className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent disabled:bg-secondary/20" />
                             </div>
                              <div className="flex items-center gap-2">
                                 <input type="checkbox" id="isWhatsAppSame" name="isWhatsAppSame" checked={formData.isWhatsAppSame} onChange={handleChange} className="h-4 w-4 rounded border-secondary text-accent focus:ring-accent" />
-                                <label htmlFor="isWhatsAppSame" className="text-sm text-text">WhatsApp number is same as phone number</label>
+                                <label htmlFor="isWhatsAppSame" className="text-sm text-text">{t('profile.sameAsPhone')}</label>
                             </div>
-                            <input type="text" name="stateHometown" value={formData.stateHometown} onChange={handleChange} placeholder="State / Hometown" className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent" />
+                            <input type="text" name="stateHometown" value={formData.stateHometown} onChange={handleChange} placeholder={t('profile.stateHometown')} className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent" />
                             
                             <select name="choiceOfStream" value={formData.choiceOfStream} onChange={handleChange} className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent">
-                                <option value="">Select Choice of Stream</option>
+                                <option value="">{t('profile.selectStream')}</option>
                                 {dropDownOptions.stream.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                             </select>
-                            {formData.choiceOfStream === 'Other' && <input type="text" name="choiceOfStreamOther" value={formData.choiceOfStreamOther} onChange={handleChange} placeholder="Please specify stream" className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent mt-2" />}
+                            {formData.choiceOfStream === 'Other' && <input type="text" name="choiceOfStreamOther" value={formData.choiceOfStreamOther} onChange={handleChange} placeholder={t('profile.specifyStream')} className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent mt-2" />}
 
                             <select name="entryLevel" value={formData.entryLevel} onChange={handleChange} className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent">
-                                <option value="">Select Entry Level</option>
+                                <option value="">{t('profile.selectEntry')}</option>
                                 {dropDownOptions.entry.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                             </select>
-                            {formData.entryLevel === 'Other' && <input type="text" name="entryLevelOther" value={formData.entryLevelOther} onChange={handleChange} placeholder="Please specify entry level" className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent mt-2" />}
+                            {formData.entryLevel === 'Other' && <input type="text" name="entryLevelOther" value={formData.entryLevelOther} onChange={handleChange} placeholder={t('profile.specifyEntry')} className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent mt-2" />}
 
                              <select name="howHeard" value={formData.howHeard} onChange={handleChange} className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent">
-                                <option value="">Where did you hear about us?</option>
+                                <option value="">{t('profile.selectHeard')}</option>
                                 {dropDownOptions.heard.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                             </select>
-                            {formData.howHeard === 'Other' && <input type="text" name="howHeardOther" value={formData.howHeardOther} onChange={handleChange} placeholder="Please specify" className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent mt-2" />}
+                            {formData.howHeard === 'Other' && <input type="text" name="howHeardOther" value={formData.howHeardOther} onChange={handleChange} placeholder={t('profile.specifyOther')} className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 focus:outline-none focus:border-accent mt-2" />}
 
                             <div className="text-right pt-4">
                                 <button type="submit" disabled={loading} className="bg-accent text-white font-bold py-3 px-8 rounded-lg hover:bg-accent-hover transition-all duration-300 flex items-center justify-center disabled:bg-accent/50">
-                                    {loading ? <Loader2 className="animate-spin" /> : 'Save & Continue'}
+                                    {loading ? <Loader2 className="animate-spin" /> : t('profile.saveContinue')}
                                 </button>
                             </div>
                         </form>

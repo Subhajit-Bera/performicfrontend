@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Star, MapPin, ArrowUpRight, BadgeCheck, Loader2 } from 'lucide-react';
 import { ApplyCourseModal, useUniversityApply } from './ApplyCourseModal';
+import { useLanguage } from '../context/LanguageContext';
 
 const MONOGRAM_TONES = [
     'bg-[#0B417A]',
@@ -13,6 +14,7 @@ const MONOGRAM_TONES = [
 ];
 
 export default function UniversityCard({ university }) {
+    const { t, translateLabel } = useLanguage();
     const [imageFailed, setImageFailed] = useState(false);
     const { handleApplyClick, preparing, modalProps } = useUniversityApply(university);
 
@@ -48,7 +50,7 @@ export default function UniversityCard({ university }) {
 
                     {university.admission_open && (
                         <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-[#9F1239]/95 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
-                            Admission {university.admission_year} open
+                            {t('card.admissionOpen', { year: university.admission_year })}
                         </span>
                     )}
                     <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md border border-black/10 bg-white/95 px-2 py-0.5 text-xs font-bold text-[#111827] shadow-sm">
@@ -62,20 +64,20 @@ export default function UniversityCard({ university }) {
                     </h3>
                     <p className="mt-1 flex items-center gap-1.5 text-xs text-text-secondary">
                         <MapPin size={13} className="shrink-0 text-brand-600 dark:text-brand-400" />
-                        <span className="truncate">{location || 'Location on request'}</span>
+                        <span className="truncate">{location || t('card.locationFallback')}</span>
                     </p>
 
                     <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {(university.streams || []).slice(0, 3).map((stream) => (
                             <span key={stream} className="rounded border border-ink-600 bg-ink-700/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-text-secondary">
-                                {stream}
+                                {translateLabel('stream', stream)}
                             </span>
                         ))}
                     </div>
 
                     <div className="mt-auto flex items-center gap-2 pt-3.5">
                         <span className="btn-ghost btn-sm flex-1 !py-1.5 !px-2.5 text-xs whitespace-nowrap justify-center">
-                            Details <ArrowUpRight size={13} className="shrink-0" />
+                            {t('card.details')} <ArrowUpRight size={13} className="shrink-0" />
                         </span>
                         <button
                             onClick={handleApplyClick}
@@ -83,7 +85,7 @@ export default function UniversityCard({ university }) {
                             className="btn-primary btn-sm flex-1 !py-1.5 !px-2.5 text-xs whitespace-nowrap justify-center disabled:opacity-60"
                         >
                             {preparing ? <Loader2 size={14} className="shrink-0 animate-spin" /> : <BadgeCheck size={14} className="shrink-0" />}
-                            <span>Apply now</span>
+                            <span>{t('card.applyNow')}</span>
                         </button>
                     </div>
                 </div>

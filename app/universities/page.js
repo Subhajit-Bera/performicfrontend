@@ -480,10 +480,29 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import UniversityCard from '../components/UniversityCard';
 import { GridCardsSkeleton } from '../components/Skeleton';
+import { useLanguage } from '../context/LanguageContext';
 import api from '../utils/api';
-import { ChevronLeft, ChevronRight, Loader2, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Loader2, MapPin, Search, X } from 'lucide-react';
 
 const PAGE_SIZE = 9;
+
+const STATE_OPTIONS = [
+    'West Bengal',
+    'Karnataka',
+    'Telangana',
+    'Tamil Nadu',
+    'Punjab',
+    'Uttar Pradesh',
+    'Bihar',
+    'Delhi',
+    'Odisha',
+    'Maharashtra',
+    'Others',
+];
+
+const TRACKED_STATE_SET = new Set(
+    STATE_OPTIONS.filter((s) => s !== 'Others').map((s) => s.toLowerCase())
+);
 
 const toSlug = (value = '') =>
     String(value)
@@ -493,14 +512,21 @@ const toSlug = (value = '') =>
 
 // A new component to handle the logic, wrapped in Suspense
 const UniversityFilterComponent = () => {
+    const { t, translateLabel } = useLanguage();
     const searchParams = useSearchParams();
     const streamQuery = searchParams.get('stream');
     const filterQuery = searchParams.get('filter');
     const searchQuery = searchParams.get('search');
     const cityQuery = searchParams.get('city');
+    const stateQuery = searchParams.get('state');
 
     const urlStream = streamQuery ? toSlug(streamQuery) : 'all';
     const urlSearch = searchQuery || cityQuery || '';
+    const urlState = useMemo(() => {
+        if (!stateQuery) return 'all';
+        const match = STATE_OPTIONS.find((s) => toSlug(s) === toSlug(stateQuery));
+        return match || stateQuery;
+    }, [stateQuery]);
 
     const [universities, setUniversities] = useState([]);
     const [streams, setStreams] = useState([]);
@@ -509,11 +535,12 @@ const UniversityFilterComponent = () => {
     const [searchTerm, setSearchTerm] = useState(urlSearch);
     const [debouncedSearch, setDebouncedSearch] = useState(urlSearch);
     const [streamFilter, setStreamFilter] = useState(urlStream);
+    const [stateFilter, setStateFilter] = useState(urlState);
     const [currentPage, setCurrentPage] = useState(1);
     const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
 
     const hasLoadedOnceRef = useRef(false);
-    const prevUrlRef = useRef({ stream: urlStream, search: urlSearch, filter: filterQuery });
+    const prevUrlRef = useRef({ stream: urlStream, search: urlSearch, filter: filterQuery, state: urlState });
     const searchInputRef = useRef(null);
 
     useEffect(() => {
@@ -524,17 +551,23 @@ const UniversityFilterComponent = () => {
 
     useEffect(() => {
         const prev = prevUrlRef.current;
-        if (prev.stream === urlStream && prev.search === urlSearch && prev.filter === filterQuery) {
+        if (
+            prev.stream === urlStream &&
+            prev.search === urlSearch &&
+            prev.filter === filterQuery &&
+            prev.state === urlState
+        ) {
             return;
         }
-        prevUrlRef.current = { stream: urlStream, search: urlSearch, filter: filterQuery };
+        prevUrlRef.current = { stream: urlStream, search: urlSearch, filter: filterQuery, state: urlState };
         Promise.resolve().then(() => {
             setStreamFilter(urlStream);
+            setStateFilter(urlState);
             setSearchTerm(urlSearch);
             setDebouncedSearch(urlSearch);
             setCurrentPage(1);
         });
-    }, [urlStream, urlSearch, filterQuery]);
+    }, [urlStream, urlSearch, filterQuery, urlState]);
 
     useEffect(() => {
         const trimmed = searchTerm.trim();
@@ -562,6 +595,7 @@ const UniversityFilterComponent = () => {
                     paginated: 'true',
                 };
                 if (streamFilter !== 'all') params.stream = streamFilter;
+                if (stateFilter !== 'all') params.state = stateFilter;
                 if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
                 if (filterQuery === 'top') params.filter = 'top';
 
@@ -579,17 +613,23 @@ const UniversityFilterComponent = () => {
                     const rawList = Array.isArray(data) ? data : [];
                     const filtered = rawList.filter((uni) => {
                         const term = debouncedSearch.trim().toLowerCase();
+                        const locLower = (uni.location || '').toLowerCase();
                         const matchesSearch =
                             !term ||
                             uni.name?.toLowerCase().includes(term) ||
-                            uni.location?.toLowerCase().includes(term) ||
+                            locLower.includes(term) ||
                             (uni.streams || []).some((s) => s.toLowerCase().includes(term));
                         const matchesStream =
                             streamFilter === 'all' ||
                             (uni.stream_slugs || []).includes(streamFilter) ||
                             (uni.streams || []).some((s) => toSlug(s) === streamFilter);
+                        const matchesState =
+                            stateFilter === 'all' ||
+                            (stateFilter === 'Others'
+                                ? !Array.from(TRACKED_STATE_SET).some((st) => locLower.includes(st))
+                                : locLower.includes(stateFilter.toLowerCase()));
                         const matchesTop = filterQuery !== 'top' || Boolean(uni.is_top_university);
-                        return matchesSearch && matchesStream && matchesTop;
+                        return matchesSearch && matchesStream && matchesState && matchesTop;
                     });
                     const total = filtered.length;
                     const totalPages = Math.max(Math.ceil(total / PAGE_SIZE), 1);
@@ -618,11 +658,11 @@ const UniversityFilterComponent = () => {
             active = false;
             controller.abort();
         };
-    }, [currentPage, streamFilter, debouncedSearch, filterQuery]);
+    }, [currentPage, streamFilter, stateFilter, debouncedSearch, filterQuery]);
 
     const streamTabs = useMemo(() => {
         if (streams.length > 0) {
-            return [{ slug: 'all', name: 'All' }, ...streams];
+            return [{ slug: 'all', name: t('catalog.allStreams'), isAll: true }, ...streams];
         }
         const map = new Map();
         universities.forEach((uni) => {
@@ -633,11 +673,16 @@ const UniversityFilterComponent = () => {
                 }
             });
         });
-        return [{ slug: 'all', name: 'All' }, ...Array.from(map.values())];
-    }, [streams, universities]);
+        return [{ slug: 'all', name: t('catalog.allStreams'), isAll: true }, ...Array.from(map.values())];
+    }, [streams, universities, t]);
 
     const handleStreamChange = (slug) => {
         setStreamFilter(slug);
+        setCurrentPage(1);
+    };
+
+    const handleStateChange = (e) => {
+        setStateFilter(e.target.value);
         setCurrentPage(1);
     };
 
@@ -670,14 +715,13 @@ const UniversityFilterComponent = () => {
     return (
         <div className="relative overflow-hidden">
             <div className="container relative mx-auto px-5 py-14 sm:px-6 md:py-20">
-                <span className="eyebrow">Campus catalogue</span>
+                <span className="eyebrow">{t('catalog.eyebrow')}</span>
                 <h1 className="mt-4 max-w-3xl text-display-md font-bold text-text">
-                    Find the campus{' '}
-                    <span className="font-editorial italic font-normal text-gradient">your scores deserve.</span>
+                    {t('catalog.titleStart')}{' '}
+                    <span className="font-editorial italic font-normal text-gradient">{t('catalog.titleHighlight')}</span>
                 </h1>
                 <p className="mt-4 max-w-2xl text-sm leading-relaxed text-text-secondary md:text-base">
-                    Every listing carries verified fees, cutoffs and placement records — filter by stream,
-                    search by name or city, and apply when your profile is ready.
+                    {t('catalog.subtitle')}
                 </p>
 
                 <div className="surface sticky top-20 sm:top-24 z-40 mt-10 p-4 backdrop-blur-xl md:p-5">
@@ -691,8 +735,8 @@ const UniversityFilterComponent = () => {
                             <input
                                 ref={searchInputRef}
                                 type="text"
-                                placeholder="Search by name, city or stream…"
-                                aria-label="Search universities"
+                                placeholder={t('catalog.searchPlaceholder')}
+                                aria-label={t('catalog.searchAria')}
                                 value={searchTerm}
                                 onChange={handleSearchChange}
                                 className="field pl-11 pr-10"
@@ -706,12 +750,29 @@ const UniversityFilterComponent = () => {
                                         setCurrentPage(1);
                                         searchInputRef.current?.focus();
                                     }}
-                                    aria-label="Clear search"
+                                    aria-label={t('catalog.clearSearchAria')}
                                     className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-text-secondary hover:bg-secondary/60 hover:text-text"
                                 >
                                     <X size={15} />
                                 </button>
                             )}
+                        </div>
+                        <div className="relative w-full lg:w-56 shrink-0">
+                            <MapPin className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" size={16} aria-hidden="true" />
+                            <select
+                                value={stateFilter}
+                                onChange={handleStateChange}
+                                aria-label={t('catalog.filterStateAria')}
+                                className="field appearance-none pl-10 pr-9 cursor-pointer"
+                            >
+                                <option value="all">{t('catalog.filterStateAll')}</option>
+                                {STATE_OPTIONS.map((stateName) => (
+                                    <option key={stateName} value={stateName}>
+                                        {translateLabel('state', stateName)}
+                                    </option>
+                                ))}
+                            </select>
+                            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" size={16} aria-hidden="true" />
                         </div>
                         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by stream">
                             {streamTabs.map((stream) => (
@@ -726,7 +787,7 @@ const UniversityFilterComponent = () => {
                                             : 'border border-ink-600 bg-ink-800 text-text-secondary hover:border-ink-500 hover:text-text shadow-xs'
                                     }`}
                                 >
-                                    {stream.name}
+                                    {stream.isAll ? stream.name : translateLabel('stream', stream.name)}
                                 </button>
                             ))}
                         </div>
@@ -743,9 +804,15 @@ const UniversityFilterComponent = () => {
                         <div className="mt-8 flex flex-wrap items-center justify-between gap-2">
                             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted" aria-live="polite">
                                 {pagination.total > 0
-                                    ? `Showing ${rangeStart}–${rangeEnd} of ${pagination.total} ${pagination.total === 1 ? 'campus' : 'campuses'}`
-                                    : '0 campuses'}
-                                {debouncedSearch ? ` matching “${debouncedSearch}”` : ''}
+                                    ? t('catalog.showingCount', {
+                                          start: rangeStart,
+                                          end: rangeEnd,
+                                          total: pagination.total,
+                                          unit: pagination.total === 1 ? t('catalog.campusSingular') : t('catalog.campusPlural'),
+                                      })
+                                    : t('catalog.zeroCampuses')}
+                                {debouncedSearch ? t('catalog.matchingTerm', { term: debouncedSearch }) : ''}
+                                {stateFilter !== 'all' ? t('catalog.inState', { state: translateLabel('state', stateFilter) }) : ''}
                             </p>
                         </div>
 
@@ -757,9 +824,9 @@ const UniversityFilterComponent = () => {
                                     <span className="flex h-14 w-14 items-center justify-center rounded-xl border border-brand-600/15 bg-brand-600/[0.07] text-brand-600 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-300">
                                         <Search size={24} />
                                     </span>
-                                    <p className="font-display text-lg font-bold text-text">No campuses match that search.</p>
+                                    <p className="font-display text-lg font-bold text-text">{t('catalog.emptyTitle')}</p>
                                     <p className="max-w-md text-sm text-text-secondary">
-                                        Try a different name, city or stream — or ask a counsellor to build the shortlist for you.
+                                        {t('catalog.emptySubtitle')}
                                     </p>
                                     <button
                                         type="button"
@@ -767,11 +834,12 @@ const UniversityFilterComponent = () => {
                                             setSearchTerm('');
                                             setDebouncedSearch('');
                                             setStreamFilter('all');
+                                            setStateFilter('all');
                                             setCurrentPage(1);
                                         }}
                                         className="btn-ghost btn-sm"
                                     >
-                                        Clear filters
+                                        {t('catalog.clearFilters')}
                                     </button>
                                 </div>
                             )}
@@ -785,7 +853,7 @@ const UniversityFilterComponent = () => {
                                     disabled={currentPage <= 1}
                                     className="btn-ghost btn-sm !px-3 disabled:opacity-40 disabled:pointer-events-none"
                                 >
-                                    <ChevronLeft size={16} /> Prev
+                                    <ChevronLeft size={16} /> {t('catalog.prev')}
                                 </button>
                                 {pageNumbers.map((pageNum, idx) => {
                                     const prev = pageNumbers[idx - 1];

@@ -616,6 +616,7 @@ import { MapPin, Building, Award, Ruler, BookOpen, Briefcase, Sparkles, CheckCir
 import { DetailPageSkeleton } from '@/app/components/Skeleton';
 import CampusGallery from '../../components/CampusGallery';
 import { ApplyCourseModal, useUniversityApply } from '../../components/ApplyCourseModal';
+import { useLanguage } from '../../context/LanguageContext';
 
 const DetailItem = ({ icon, label, value }) => (
     <div className="flex min-w-0 items-start gap-3">
@@ -662,14 +663,14 @@ const buildCourseRows = (university) => {
     }));
 };
 
-const CoursesTable = ({ rows }) => (
+const CoursesTable = ({ rows, t }) => (
     <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
             <thead>
                 <tr className="bg-ink-700/70 border-b border-ink-600">
-                    <th className="p-3 font-semibold text-sm text-text">Course Name</th>
-                    <th className="p-3 font-semibold text-sm text-text whitespace-nowrap">Duration</th>
-                    <th className="p-3 font-semibold text-sm text-text whitespace-nowrap">Fees Per Year</th>
+                    <th className="p-3 font-semibold text-sm text-text">{t('uniDetail.colCourseName')}</th>
+                    <th className="p-3 font-semibold text-sm text-text whitespace-nowrap">{t('uniDetail.colDuration')}</th>
+                    <th className="p-3 font-semibold text-sm text-text whitespace-nowrap">{t('uniDetail.colFeesPerYear')}</th>
                 </tr>
             </thead>
             <tbody>
@@ -678,13 +679,15 @@ const CoursesTable = ({ rows }) => (
                         <tr key={`${row.courseName}-${index}`} className="border-b border-ink-600/80 last:border-b-0">
                             <td className="p-3 text-sm font-medium text-text break-words">{row.courseName}</td>
                             <td className="p-3 text-sm text-text-secondary whitespace-nowrap">{row.duration}</td>
-                            <td className="p-3 text-sm text-text-secondary whitespace-nowrap">{row.feesPerYear}</td>
+                            <td className="p-3 text-sm text-text-secondary whitespace-nowrap">
+                                {row.feesPerYear === 'On Request' ? t('uniDetail.onRequest') : row.feesPerYear}
+                            </td>
                         </tr>
                     ))
                 ) : (
                     <tr>
                         <td colSpan={3} className="p-4 text-center text-sm text-text-secondary">
-                            Course and fee details will be updated soon.
+                            {t('uniDetail.noCourses')}
                         </td>
                     </tr>
                 )}
@@ -694,6 +697,7 @@ const CoursesTable = ({ rows }) => (
 );
 
 export default function UniversityDetailPage() {
+    const { t, translateLabel } = useLanguage();
     const [university, setUniversity] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -705,10 +709,10 @@ export default function UniversityDetailPage() {
         if (slug) {
             api.get(`/universities/${slug}`)
                 .then(res => setUniversity(res.data))
-                .catch(() => setError("University not found."))
+                .catch(() => setError(t('uniDetail.notFound')))
                 .finally(() => setLoading(false));
         }
-    }, [slug]);
+    }, [slug, t]);
 
     if (loading) {
         return (
@@ -736,7 +740,7 @@ export default function UniversityDetailPage() {
                         
                         {university.admission_open && (
                             <div className="absolute top-4 left-4 bg-[#9F1239] text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-md shadow-sm uppercase tracking-wider">
-                                Admission {university.admission_year} Open
+                                {t('card.admissionOpen', { year: university.admission_year })}
                             </div>
                         )}
                         
@@ -747,14 +751,14 @@ export default function UniversityDetailPage() {
                         
                         <div className="absolute top-4 right-4 hidden md:block">
                              <button onClick={handleApplyClick} disabled={preparing} className="btn-primary btn-lg shadow-sm disabled:opacity-60">
-                                {preparing ? 'Checking courses...' : 'Apply Now'}
+                                {preparing ? t('uniDetail.checkingCourses') : t('uniDetail.applyNow')}
                             </button>
                         </div>
                     </div>
                      {/* Mobile Apply Button */}
                     <div className="md:hidden mb-8 flex justify-center">
                         <button onClick={handleApplyClick} disabled={preparing} className="btn-primary btn-md w-full disabled:opacity-60">
-                            {preparing ? 'Checking courses...' : 'Apply Now'}
+                            {preparing ? t('uniDetail.checkingCourses') : t('uniDetail.applyNow')}
                         </button>
                     </div>
 
@@ -762,40 +766,40 @@ export default function UniversityDetailPage() {
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         <div className="lg:col-span-2 min-w-0 space-y-8">
                             <div className="surface p-6">
-                                <h2 className="text-2xl font-bold mb-4">About {university.name}</h2>
+                                <h2 className="text-2xl font-bold mb-4">{t('uniDetail.aboutTitle', { name: university.name })}</h2>
                                 <p className="text-text-secondary leading-relaxed">{university.description}</p>
                             </div>
 
                             <div className="surface p-6">
-                                <h2 className="text-2xl font-bold mb-6">University Details</h2>
+                                <h2 className="text-2xl font-bold mb-6">{t('uniDetail.detailsTitle')}</h2>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-8">
-                                    <DetailItem icon={<Award size={22} className="text-accent" />} label="Established Year" value={university.details?.established_year || 'N/A'} />
-                                    <DetailItem icon={<Building size={22} className="text-accent" />} label="University Type" value={university.details?.university_type || 'N/A'} />
-                                    <DetailItem icon={<CheckCircle size={22} className="text-accent" />} label="Accredited By" value={university.details?.accredited_by || 'N/A'} />
-                                    <DetailItem icon={<Ruler size={22} className="text-accent" />} label="Campus Size" value={university.details?.campus_size_acres ? `${university.details.campus_size_acres} Acres` : 'N/A'} />
+                                    <DetailItem icon={<Award size={22} className="text-accent" />} label={t('uniDetail.establishedYear')} value={university.details?.established_year || 'N/A'} />
+                                    <DetailItem icon={<Building size={22} className="text-accent" />} label={t('uniDetail.universityType')} value={university.details?.university_type || 'N/A'} />
+                                    <DetailItem icon={<CheckCircle size={22} className="text-accent" />} label={t('uniDetail.accreditedBy')} value={university.details?.accredited_by || 'N/A'} />
+                                    <DetailItem icon={<Ruler size={22} className="text-accent" />} label={t('uniDetail.campusSize')} value={university.details?.campus_size_acres ? t('uniDetail.acres', { count: university.details.campus_size_acres }) : 'N/A'} />
                                 </div>
                             </div>
                             
                             <div className="surface overflow-hidden">
                                 <div className="flex border-b border-ink-600 overflow-x-auto">
                                     <button onClick={() => setActiveTab('Courses')} className={`py-3.5 px-5 sm:px-6 text-sm sm:text-base font-semibold whitespace-nowrap transition-colors ${activeTab === 'Courses' ? 'text-accent border-b-2 border-accent' : 'text-text-secondary hover:text-text'}`}>
-                                        <BookOpen className="inline-block mr-2" size={18} /> Courses & Fees
+                                        <BookOpen className="inline-block mr-2" size={18} /> {t('uniDetail.tabCourses')}
                                     </button>
                                     <button onClick={() => setActiveTab('Placements')} className={`py-3.5 px-5 sm:px-6 text-sm sm:text-base font-semibold whitespace-nowrap transition-colors ${activeTab === 'Placements' ? 'text-accent border-b-2 border-accent' : 'text-text-secondary hover:text-text'}`}>
-                                        <Briefcase className="inline-block mr-2" size={18} /> Placements
+                                        <Briefcase className="inline-block mr-2" size={18} /> {t('uniDetail.tabPlacements')}
                                     </button>
                                 </div>
                                 <div className="p-4 sm:p-6">
                                     {activeTab === 'Courses' && (
-                                        <CoursesTable rows={buildCourseRows(university)} />
+                                        <CoursesTable rows={buildCourseRows(university)} t={t} />
                                     )}
                                     {activeTab === 'Placements' && (
                                         <div className="space-y-4">
-                                            <h3 className="text-xl font-bold">Placement Highlights</h3>
-                                            <p><strong>Highest Package:</strong> <span className="text-text-secondary">{university.placements?.highest_package || 'N/A'}</span></p>
-                                            <p><strong>Average Package:</strong> <span className="text-text-secondary">{university.placements?.average_package || 'N/A'}</span></p>
+                                            <h3 className="text-xl font-bold">{t('uniDetail.placementTitle')}</h3>
+                                            <p><strong>{t('uniDetail.highestPackage')}</strong> <span className="text-text-secondary">{university.placements?.highest_package || 'N/A'}</span></p>
+                                            <p><strong>{t('uniDetail.averagePackage')}</strong> <span className="text-text-secondary">{university.placements?.average_package || 'N/A'}</span></p>
                                             <div>
-                                                <strong>Top Recruiters:</strong>
+                                                <strong>{t('uniDetail.topRecruiters')}</strong>
                                                 <div className="flex flex-wrap gap-2 mt-2">
                                                     {(university.placements?.top_recruiters && Array.isArray(university.placements.top_recruiters) ? university.placements.top_recruiters : ['Google', 'Microsoft', 'Amazon', 'Deloitte']).map((r, i) => (
                                                         <span key={r || i} className="bg-secondary text-xs font-semibold px-2 py-1 rounded">{r}</span>
@@ -815,18 +819,18 @@ export default function UniversityDetailPage() {
                         </div>
                         <div className="lg:col-span-1 min-w-0 space-y-8">
                             <div className="surface p-6">
-                                <h3 className="text-xl font-bold mb-4">Available Streams & Courses</h3>
+                                <h3 className="text-xl font-bold mb-4">{t('uniDetail.availableTitle')}</h3>
                                 <div className="space-y-4">
                                     <div>
-                                        <h4 className="font-semibold text-text mb-2 flex items-center gap-2"><GraduationCap size={18} className="text-accent" /> Streams</h4>
+                                        <h4 className="font-semibold text-text mb-2 flex items-center gap-2"><GraduationCap size={18} className="text-accent" /> {t('uniDetail.streamsTitle')}</h4>
                                         <div className="flex flex-wrap gap-2">
                                             {university.streams && university.streams.map(stream => (
-                                                <span key={stream} className="bg-secondary text-xs font-semibold px-2 py-1 rounded">{stream}</span>
+                                                <span key={stream} className="bg-secondary text-xs font-semibold px-2 py-1 rounded">{translateLabel('stream', stream)}</span>
                                             ))}
                                         </div>
                                     </div>
                                     <div>
-                                        <h4 className="font-semibold text-text mb-2 flex items-center gap-2"><BookOpen size={18} className="text-accent" /> Top Courses</h4>
+                                        <h4 className="font-semibold text-text mb-2 flex items-center gap-2"><BookOpen size={18} className="text-accent" /> {t('uniDetail.topCoursesTitle')}</h4>
                                         <ul className="space-y-1">
                                             {buildCourseRows(university).slice(0, 5).map((c, i) => (
                                                 <li key={`${c.courseName}-${i}`} className="text-sm text-text-secondary">{c.courseName}</li>
@@ -836,7 +840,7 @@ export default function UniversityDetailPage() {
                                 </div>
                             </div>
                            <div className="surface p-6">
-                                <h3 className="text-xl font-bold mb-4"><Sparkles size={20} className="inline-block mr-2 text-accent" /> Facilities</h3>
+                                <h3 className="text-xl font-bold mb-4"><Sparkles size={20} className="inline-block mr-2 text-accent" /> {t('uniDetail.facilitiesTitle')}</h3>
                                 <ul className="space-y-2">
                                     {university.facilities && university.facilities.map(facility => (
                                         <li key={facility} className="flex items-center gap-2 text-text-secondary text-sm">
