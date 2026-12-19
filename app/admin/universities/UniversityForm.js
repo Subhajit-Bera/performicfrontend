@@ -1266,10 +1266,11 @@
 
 
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import api from '../../utils/api'
 import { toast } from 'sonner';
 import { Loader2, PlusCircle, XCircle } from 'lucide-react';
+import { SingleImageUploader, GalleryUploader } from '../components/ImageUploader';
 
 // Reusable input component for clean forms
 const FormInput = ({ label, name, value, onChange, placeholder, type = 'text', step = undefined }) => (
@@ -1319,6 +1320,17 @@ export default function UniversityForm({ onSave, initialData }) {
     const [allStreams, setAllStreams] = useState([]);
     const [availableCourses, setAvailableCourses] = useState([]);
     const [loading, setLoading] = useState(false);
+    const sessionUploadsRef = useRef(new Set());
+
+    const trackSessionUpload = (url) => {
+        if (url) sessionUploadsRef.current.add(url);
+    };
+
+    const discardSessionUpload = (url) => {
+        if (!url || !sessionUploadsRef.current.has(url)) return;
+        sessionUploadsRef.current.delete(url);
+        api.delete('/admin/uploads', { data: { url } }).catch(() => {});
+    };
 
     // Fetch all available streams once on component mount
     useEffect(() => {
@@ -1421,29 +1433,6 @@ export default function UniversityForm({ onSave, initialData }) {
         }));
     };
 
-    const addGalleryPhoto = () => {
-        setFormData(prev => ({
-            ...prev,
-            gallery_images: [...(prev.gallery_images || []), { url: '', caption: '' }]
-        }));
-    };
-
-    const updateGalleryPhoto = (index, field, value) => {
-        setFormData(prev => ({
-            ...prev,
-            gallery_images: (prev.gallery_images || []).map((item, i) =>
-                i === index ? { ...item, [field]: value } : item
-            )
-        }));
-    };
-
-    const removeGalleryPhoto = (index) => {
-        setFormData(prev => ({
-            ...prev,
-            gallery_images: (prev.gallery_images || []).filter((_, i) => i !== index)
-        }));
-    };
-
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -1493,7 +1482,10 @@ export default function UniversityForm({ onSave, initialData }) {
             placements: { ...placements, top_recruiters: toList(placements.top_recruiters) },
             facilities: toList(formData.facilities)
         };
-        try { await onSave(payload); } catch (error) {} finally { setLoading(false); }
+        try {
+            await onSave(payload);
+            sessionUploadsRef.current.clear();
+        } catch (error) {} finally { setLoading(false); }
     };
 
     const yearOptions = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() + i);
@@ -1507,7 +1499,14 @@ export default function UniversityForm({ onSave, initialData }) {
                     <FormInput label="Location" name="location" value={formData.location} onChange={handleChange} />
                     <FormInput label="Rating (0.0 to 5.0)" name="rating" value={formData.rating} onChange={handleChange} type="number" step="0.1" />
                     <div className="md:col-span-2">
-                        <FormInput label="Image URL" name="image_url" value={formData.image_url} onChange={handleChange} />
+                        <SingleImageUploader
+                            label="University Cover Image"
+                            category="university-cover"
+                            value={formData.image_url}
+                            onChange={(url) => setFormData((prev) => ({ ...prev, image_url: url }))}
+                            onTrackSessionUpload={trackSessionUpload}
+                            onDiscardSessionUpload={discardSessionUpload}
+                        />
                     </div>
                     <div className="md:col-span-2">
                          <FormTextarea label="Description" name="description" value={formData.description} onChange={handleChange} rows="4" />
@@ -1518,45 +1517,13 @@ export default function UniversityForm({ onSave, initialData }) {
             <section>
                 <div className="flex items-center justify-between border-b border-secondary pb-2 mb-4">
                     <h2 className="text-xl font-bold">Campus Gallery Photos</h2>
-                    <button type="button" onClick={addGalleryPhoto} className="text-accent flex items-center gap-1.5 text-sm font-semibold hover:text-accent-hover">
-                        <PlusCircle size={16} /> Add Photo
-                    </button>
                 </div>
-                {(formData.gallery_images || []).length === 0 ? (
-                    <p className="text-sm text-text-secondary">No extra gallery photos added yet. Click &ldquo;Add Photo&rdquo; to attach campus photos.</p>
-                ) : (
-                    <div className="space-y-3">
-                        {(formData.gallery_images || []).map((photo, index) => (
-                            <div key={index} className="bg-secondary/20 p-3 sm:p-4 rounded-lg border border-secondary/50 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                                <div className="md:col-span-6">
-                                    <label className="block text-sm font-medium text-text-secondary mb-1">Photo {index + 1} URL</label>
-                                    <input
-                                        type="url"
-                                        value={photo.url || ''}
-                                        onChange={(e) => updateGalleryPhoto(index, 'url', e.target.value)}
-                                        placeholder="https://images.unsplash.com/..."
-                                        className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-2.5 focus:outline-none focus:border-accent"
-                                    />
-                                </div>
-                                <div className="md:col-span-5">
-                                    <label className="block text-sm font-medium text-text-secondary mb-1">Caption (optional)</label>
-                                    <input
-                                        type="text"
-                                        value={photo.caption || ''}
-                                        onChange={(e) => updateGalleryPhoto(index, 'caption', e.target.value)}
-                                        placeholder="e.g. Central Library, Auditorium"
-                                        className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-2.5 focus:outline-none focus:border-accent"
-                                    />
-                                </div>
-                                <div className="md:col-span-1 flex justify-end md:justify-center pb-1">
-                                    <button type="button" onClick={() => removeGalleryPhoto(index)} aria-label={`Remove photo ${index + 1}`} className="text-red-500 hover:text-red-400 p-1.5 rounded hover:bg-secondary/50 transition-colors">
-                                        <XCircle size={20} />
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
+                <GalleryUploader
+                    photos={formData.gallery_images || []}
+                    onChange={(nextGallery) => setFormData((prev) => ({ ...prev, gallery_images: nextGallery }))}
+                    onTrackSessionUpload={trackSessionUpload}
+                    onDiscardSessionUpload={discardSessionUpload}
+                />
             </section>
             
             <section>

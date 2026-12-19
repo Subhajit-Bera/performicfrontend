@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Camera, ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
+import { isR2AssetUrl } from '../utils/media';
 
 export default function CampusGallery({ galleryImages = [], heroImage = null, universityName = 'Campus' }) {
     const { t } = useLanguage();
@@ -106,6 +107,7 @@ export default function CampusGallery({ galleryImages = [], heroImage = null, un
                             alt={photo.caption}
                             fill
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            unoptimized={isR2AssetUrl(photo.url)}
                             style={{ objectFit: 'cover' }}
                             onError={() => markFailed(photo.url)}
                             className="transition-transform duration-500 ease-premium group-hover:scale-105"
@@ -163,6 +165,7 @@ export default function CampusGallery({ galleryImages = [], heroImage = null, un
                                     alt={activePhoto.caption}
                                     fill
                                     sizes="90vw"
+                                    unoptimized={isR2AssetUrl(activePhoto.url)}
                                     style={{ objectFit: 'contain' }}
                                     priority
                                 />
@@ -204,6 +207,7 @@ export default function CampusGallery({ galleryImages = [], heroImage = null, un
                                                 alt={thumb.caption}
                                                 fill
                                                 sizes="80px"
+                                                unoptimized={isR2AssetUrl(thumb.url)}
                                                 style={{ objectFit: 'cover' }}
                                             />
                                         </button>

@@ -11,6 +11,14 @@ const nextConfig = {
         remotePatterns: [
             {
                 protocol: 'https',
+                hostname: 'assets.performic.in',
+            },
+            {
+                protocol: 'https',
+                hostname: '*.r2.dev',
+            },
+            {
+                protocol: 'https',
                 hostname: 'placehold.co',
             },
             {

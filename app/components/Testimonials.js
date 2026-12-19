@@ -1,13 +1,16 @@
 "use client";
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import { ArrowLeft, ArrowRight, Quote, Star } from 'lucide-react';
 import { SectionHeading } from './ui';
 import { useLanguage } from '../context/LanguageContext';
+import useHorizontalRail from './useHorizontalRail';
 
 export default function Testimonials() {
     const { t } = useLanguage();
-    const railRef = useRef(null);
-    const [progress, setProgress] = useState(0);
+    const { railRef, progress, canScrollPrev, canScrollNext, scrollRail, onRailScroll } = useHorizontalRail({
+        stepPx: 360,
+        itemCount: 3,
+    });
 
     const STORIES = [
         {
@@ -32,19 +35,6 @@ export default function Testimonials() {
             bg: 'bg-[#9A3412]',
         },
     ];
-
-    const scrollRail = (dir) => {
-        const rail = railRef.current;
-        if (!rail) return;
-        rail.scrollBy({ left: dir * Math.min(rail.clientWidth * 0.8, 360), behavior: 'smooth' });
-    };
-
-    const onRailScroll = () => {
-        const rail = railRef.current;
-        if (!rail) return;
-        const max = rail.scrollWidth - rail.clientWidth;
-        setProgress(max > 0 ? rail.scrollLeft / max : 0);
-    };
 
     return (
         <section id="stories" className="relative overflow-hidden border-y border-ink-600/80 bg-ink-700/40 dark:bg-ink-900/40 py-20 md:py-24">
@@ -97,16 +87,18 @@ export default function Testimonials() {
                         <button
                             type="button"
                             onClick={() => scrollRail(-1)}
+                            disabled={!canScrollPrev}
                             aria-label={t('testimonials.scrollLeft')}
-                            className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs"
+                            className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40 shadow-xs"
                         >
                             <ArrowLeft size={16} />
                         </button>
                         <button
                             type="button"
                             onClick={() => scrollRail(1)}
+                            disabled={!canScrollNext}
                             aria-label={t('testimonials.scrollRight')}
-                            className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs"
+                            className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40 shadow-xs"
                         >
                             <ArrowRight size={16} />
                         </button>

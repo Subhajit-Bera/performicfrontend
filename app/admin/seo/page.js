@@ -160,7 +160,15 @@ export default function AdminSeoPage() {
                     <p className="text-sm text-text-secondary">Loading catalogue SEO settings...</p>
                 </div>
                 <StatCardsSkeleton count={6} />
-                <TableSkeleton rows={6} cols={5} />
+                <div className="surface overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <tbody>
+                                <TableSkeleton rows={6} cols={5} />
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         );
     }

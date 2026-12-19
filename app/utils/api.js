@@ -61,6 +61,14 @@ api.interceptors.request.use((config) => {
     if (token && !config.headers.Authorization) {
         config.headers.Authorization = `Bearer ${token}`;
     }
+    // Let the browser set multipart/form-data boundary automatically for FormData uploads.
+    if (typeof FormData !== 'undefined' && config.data instanceof FormData && config.headers) {
+        if (typeof config.headers.delete === 'function') {
+            config.headers.delete('Content-Type');
+        } else {
+            delete config.headers['Content-Type'];
+        }
+    }
     return config;
 });
 

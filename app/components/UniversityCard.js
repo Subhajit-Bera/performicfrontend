@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Star, MapPin, ArrowUpRight, BadgeCheck, Loader2 } from 'lucide-react';
 import { ApplyCourseModal, useUniversityApply } from './ApplyCourseModal';
 import { useLanguage } from '../context/LanguageContext';
+import { isR2AssetUrl } from '../utils/media';
 
 const MONOGRAM_TONES = [
     'bg-[#0B417A]',
@@ -38,6 +39,7 @@ export default function UniversityCard({ university }) {
                             alt={university.name}
                             fill
                             sizes="(max-width: 768px) 75vw, 330px"
+                            unoptimized={isR2AssetUrl(university.image_url)}
                             style={{ objectFit: 'cover' }}
                             onError={() => setImageFailed(true)}
                         />

@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import api from '@/app/utils/api';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import CourseIconPicker from './CourseIconPicker';
 
 export default function CourseForm({ course, onSave, onDone }) {
     const [formData, setFormData] = useState({
@@ -67,8 +68,12 @@ export default function CourseForm({ course, onSave, onDone }) {
                 <input id="name" name="name" value={formData.name} onChange={handleChange} required className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-2.5 focus:outline-none focus:border-accent" />
             </div>
             <div>
-                <label htmlFor="icon_name" className="block text-sm font-medium text-text-secondary mb-1">Icon Name (Lucide)</label>
-                <input id="icon_name" name="icon_name" value={formData.icon_name} onChange={handleChange} className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-2.5 focus:outline-none focus:border-accent" />
+                <span className="block text-sm font-medium text-text-secondary mb-1">Course Icon</span>
+                <CourseIconPicker
+                    value={formData.icon_name}
+                    courseName={formData.name}
+                    onChange={(iconName) => setFormData((prev) => ({ ...prev, icon_name: iconName }))}
+                />
             </div>
             <div>
                 <label htmlFor="description" className="block text-sm font-medium text-text-secondary mb-1">Description</label>

@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
+import CourseIconPicker from '../components/CourseIconPicker';
 
 // Reusable input component
 const FormInput = ({ label, name, value, onChange, placeholder, type = 'text', required = false }) => (
@@ -19,7 +20,7 @@ const FormTextarea = ({ label, name, value, onChange, placeholder, rows = 3 }) =
 
 
 const DEFAULT_FORM = {
-    name: '', exam_date: '', exam_level: '',
+    name: '', icon_name: '', exam_date: '', exam_level: '',
     info: { exam_full_name: '', conducting_body: '', exam_frequency: '', courses_offered: '' },
     application_form: { application_mode: '', application_fee_general: '', application_fee_obc: '', official_website: '' },
     important_dates: { application_start: '', application_end: '', admit_card_release: '', result_declaration: '' },
@@ -101,6 +102,15 @@ export default function ExamForm({ onSave, initialData }) {
                     <FormInput label="Exam Name" name="name" value={formData.name} onChange={handleChange} required />
                     <FormInput label="Exam Date" name="exam_date" value={formData.exam_date} onChange={handleChange} />
                     <FormInput label="Exam Level" name="exam_level" value={formData.exam_level} onChange={handleChange} />
+                </div>
+                <div className="mt-4">
+                    <span className="block text-sm font-medium text-text-secondary mb-1">Exam Icon</span>
+                    <CourseIconPicker
+                        value={formData.icon_name}
+                        courseName={formData.name}
+                        entityLabel="Exam"
+                        onChange={(iconName) => setFormData((prev) => ({ ...prev, icon_name: iconName }))}
+                    />
                 </div>
             </section>
 

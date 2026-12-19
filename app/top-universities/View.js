@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, GraduationCap, Trophy } from 'lucide-react';
 import Header from '../components/Header';
@@ -7,26 +7,16 @@ import Footer from '../components/Footer';
 import UniversityCard from '../components/UniversityCard';
 import { Reveal } from '../components/ui';
 import { useLanguage } from '../context/LanguageContext';
+import useHorizontalRail from '../components/useHorizontalRail';
 import api from '../utils/api';
 
 function StreamShowcase({ streamData, t, translateLabel }) {
-    const railRef = useRef(null);
-    const [progress, setProgress] = useState(0);
     const count = streamData.universities?.length || 0;
     const translatedStream = translateLabel('stream', streamData.stream_name);
-
-    const scrollRail = (dir) => {
-        const rail = railRef.current;
-        if (!rail) return;
-        rail.scrollBy({ left: dir * Math.min(rail.clientWidth * 0.8, 360), behavior: 'smooth' });
-    };
-
-    const onRailScroll = () => {
-        const rail = railRef.current;
-        if (!rail) return;
-        const max = rail.scrollWidth - rail.clientWidth;
-        setProgress(max > 0 ? rail.scrollLeft / max : 0);
-    };
+    const { railRef, progress, canScrollPrev, canScrollNext, scrollRail, onRailScroll } = useHorizontalRail({
+        stepPx: 360,
+        itemCount: count + 1,
+    });
 
     return (
         <section className="relative">
@@ -98,16 +88,18 @@ function StreamShowcase({ streamData, t, translateLabel }) {
                     <button
                         type="button"
                         onClick={() => scrollRail(-1)}
+                        disabled={!canScrollPrev}
                         aria-label={`Scroll ${streamData.stream_name} left`}
-                        className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs"
+                        className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40 shadow-xs"
                     >
                         <ArrowLeft size={16} />
                     </button>
                     <button
                         type="button"
                         onClick={() => scrollRail(1)}
+                        disabled={!canScrollNext}
                         aria-label={`Scroll ${streamData.stream_name} right`}
-                        className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs"
+                        className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40 shadow-xs"
                     >
                         <ArrowRight size={16} />
                     </button>

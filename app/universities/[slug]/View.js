@@ -10,6 +10,7 @@ import { DetailPageSkeleton } from '@/app/components/Skeleton';
 import CampusGallery from '../../components/CampusGallery';
 import { ApplyCourseModal, useUniversityApply } from '../../components/ApplyCourseModal';
 import { useLanguage } from '../../context/LanguageContext';
+import { isR2AssetUrl } from '../../utils/media';
 
 const DetailItem = ({ icon, label, value }) => (
     <div className="flex min-w-0 items-start gap-3">
@@ -129,7 +130,7 @@ export default function UniversityDetailPage({ initial, children }) {
                 <div className="container mx-auto px-4 py-8">
                     {/* --- Header Section --- */}
                     <div className="relative w-full h-64 md:h-80 rounded-xl overflow-hidden mb-8">
-                        <Image sizes="100vw" src={university.image_url} alt={university.name} fill style={{ objectFit: 'cover' }} priority />
+                        <Image sizes="100vw" src={university.image_url} alt={university.name} fill unoptimized={isR2AssetUrl(university.image_url)} style={{ objectFit: 'cover' }} priority />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
                         
                         {university.admission_open && (

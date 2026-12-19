@@ -1,11 +1,12 @@
 "use client";
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Compass, CalendarCheck, GraduationCap } from 'lucide-react';
 import api from '../utils/api';
 import UniversityCard from './UniversityCard';
 import { SectionHeading, Reveal } from './ui';
 import { useLanguage } from '../context/LanguageContext';
+import useHorizontalRail from './useHorizontalRail';
 
 function SkeletonCard() {
     return (
@@ -33,8 +34,6 @@ export default function FeaturedUniversities({ initial, initialStreams }) {
     const [streams, setStreams] = useState(initialStreams ?? []);
     const [loading, setLoading] = useState(!initial);
     const [filter, setFilter] = useState('all');
-    const [progress, setProgress] = useState(0);
-    const railRef = useRef(null);
 
     useEffect(() => {
         if (initial) return;
@@ -55,22 +54,14 @@ export default function FeaturedUniversities({ initial, initialStreams }) {
         return universities.filter((u) => (u.streams || []).some((s) => s.toLowerCase() === filter.toLowerCase()));
     }, [universities, filter]);
 
-    const scrollRail = (dir) => {
-        const rail = railRef.current;
-        if (!rail) return;
-        rail.scrollBy({ left: dir * Math.min(rail.clientWidth * 0.8, 380), behavior: 'smooth' });
-    };
+    const { railRef, progress, canScrollPrev, canScrollNext, scrollRail, onRailScroll, resetRail } = useHorizontalRail({
+        stepPx: 380,
+        itemCount: visible.length,
+    });
 
     useEffect(() => {
-        railRef.current?.scrollTo({ left: 0 });
-    }, [filter]);
-
-    const onRailScroll = () => {
-        const rail = railRef.current;
-        if (!rail) return;
-        const max = rail.scrollWidth - rail.clientWidth;
-        setProgress(max > 0 ? rail.scrollLeft / max : 0);
-    };
+        resetRail();
+    }, [filter, resetRail]);
 
     const filters = [
         { label: t('featured.allCampuses'), value: 'all' },
@@ -182,16 +173,18 @@ export default function FeaturedUniversities({ initial, initialStreams }) {
                         <button
                             type="button"
                             onClick={() => scrollRail(-1)}
+                            disabled={!canScrollPrev}
                             aria-label={t('featured.scrollLeft')}
-                            className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs"
+                            className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40 shadow-xs"
                         >
                             <ArrowLeft size={16} />
                         </button>
                         <button
                             type="button"
                             onClick={() => scrollRail(1)}
+                            disabled={!canScrollNext}
                             aria-label={t('featured.scrollRight')}
-                            className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text shadow-xs"
+                            className="rounded-lg border border-ink-600 bg-ink-800 p-2.5 text-text-secondary transition-colors duration-200 hover:border-brand-600/40 hover:text-text disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40 shadow-xs"
                         >
                             <ArrowRight size={16} />
                         </button>

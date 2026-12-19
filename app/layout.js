@@ -43,7 +43,7 @@ export default async function RootLayout({ children }) {
   const language = (await headers()).get('x-performic-locale');
   const locale = ['bn', 'hi'].includes(language) ? language : 'en';
   return (
-    <html lang={locale} className={`${inter.variable} ${sora.variable} ${instrument.variable}`} suppressHydrationWarning>
+    <html lang={locale} data-scroll-behavior="smooth" className={`${inter.variable} ${sora.variable} ${instrument.variable}`} suppressHydrationWarning>
       <head>
         <noscript><style>{`main [style*="opacity:0"], main [style*="opacity: 0"] { opacity: 1 !important; transform: none !important; }
           #faq [aria-hidden="true"] { height: auto !important; }
