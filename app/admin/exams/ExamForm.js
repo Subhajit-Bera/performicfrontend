@@ -33,7 +33,7 @@ export default function ExamForm({ onSave, initialData }) {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        if (!initialData) return;
+        if (!initialData) return undefined;
 
         // Every JSONB column is nullable, so each section is merged over its defaults.
         const syllabusForForm = {};
@@ -41,7 +41,7 @@ export default function ExamForm({ onSave, initialData }) {
             syllabusForForm[key] = Array.isArray(value) ? value.join(', ') : value;
         }
 
-        setFormData({
+        const id = requestAnimationFrame(() => setFormData({
             ...DEFAULT_FORM,
             ...initialData,
             info: { ...DEFAULT_FORM.info, ...(initialData.info ?? {}) },
@@ -49,7 +49,8 @@ export default function ExamForm({ onSave, initialData }) {
             important_dates: { ...DEFAULT_FORM.important_dates, ...(initialData.important_dates ?? {}) },
             exam_pattern: { ...DEFAULT_FORM.exam_pattern, ...(initialData.exam_pattern ?? {}) },
             syllabus: { ...DEFAULT_FORM.syllabus, ...(initialData.syllabus ?? {}), ...syllabusForForm },
-        });
+        }));
+        return () => cancelAnimationFrame(id);
     }, [initialData]);
 
     const handleChange = (e, section = null) => {

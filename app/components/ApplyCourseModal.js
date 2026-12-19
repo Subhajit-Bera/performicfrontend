@@ -1,4 +1,5 @@
 "use client";
+import { measure } from '../search/events';
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
@@ -50,9 +51,9 @@ export function ApplyCourseModal({ isOpen, onClose, university, courses, onConfi
     const [selected, setSelected] = useState([]);
 
     useEffect(() => {
-        if (isOpen) {
-            setSelected([]);
-        }
+        if (!isOpen) return undefined;
+        const id = requestAnimationFrame(() => setSelected([]));
+        return () => cancelAnimationFrame(id);
     }, [isOpen, university?.id]);
 
     useEffect(() => {
@@ -261,6 +262,7 @@ export function useUniversityApply(university) {
 
         try {
             await applyPromise;
+            measure('application_submitted');
             setModalOpen(false);
         } catch {
             // handled by toast.promise
@@ -311,7 +313,7 @@ export function useUniversityApply(university) {
 
         setModalCourses(courses);
         setModalOpen(true);
-    }, [university, isAuthenticated, profileCompletion, router, submitApplication]);
+    }, [university, isAuthenticated, profileCompletion, router, submitApplication, t]);
 
     return {
         handleApplyClick,

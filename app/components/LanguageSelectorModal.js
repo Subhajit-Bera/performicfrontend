@@ -9,6 +9,7 @@ export default function LanguageSelectorModal() {
         language,
         setLanguage,
         showLanguageModal,
+        isManualLanguageModal,
         closeLanguageModal,
         t,
     } = useLanguage();
@@ -26,15 +27,67 @@ export default function LanguageSelectorModal() {
         const onKeyDown = (e) => {
             if (e.key === 'Escape') closeLanguageModal();
         };
-        document.body.style.overflow = 'hidden';
+        if (isManualLanguageModal) {
+            document.body.style.overflow = 'hidden';
+        }
         window.addEventListener('keydown', onKeyDown);
         return () => {
-            document.body.style.overflow = '';
+            if (isManualLanguageModal) {
+                document.body.style.overflow = '';
+            }
             window.removeEventListener('keydown', onKeyDown);
         };
-    }, [showLanguageModal, closeLanguageModal]);
+    }, [showLanguageModal, isManualLanguageModal, closeLanguageModal]);
 
     if (!showLanguageModal) return null;
+
+    if (!isManualLanguageModal) {
+        return (
+            <aside
+                aria-label={t('langModal.title')}
+                className="fixed bottom-4 left-4 right-4 z-[95] mx-auto max-w-xl sm:left-auto sm:right-5 sm:mx-0"
+            >
+                <div className="surface flex flex-col gap-3 p-4 shadow-lift sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-600/20 bg-brand-600/10 text-brand-600 dark:border-brand-400/25 dark:bg-brand-400/10 dark:text-brand-300">
+                            <Globe size={18} />
+                        </span>
+                        <div className="min-w-0">
+                            <p className="font-display text-sm font-bold text-text">{t('langModal.title')}</p>
+                            <div className="mt-2 flex flex-wrap gap-2">
+                                {SUPPORTED_LANGUAGES.map((lang) => {
+                                    const active = (language || 'en') === lang.code;
+                                    return (
+                                        <button
+                                            key={lang.code}
+                                            type="button"
+                                            onClick={() => setLanguage(lang.code)}
+                                            aria-pressed={active}
+                                            className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                                                active
+                                                    ? 'border-[#0B417A] bg-[#0B417A] text-white dark:border-brand-400 dark:bg-brand-500'
+                                                    : 'border-ink-600 bg-ink-800 text-text-secondary hover:border-ink-500 hover:text-text'
+                                            }`}
+                                        >
+                                            {lang.nativeName}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={closeLanguageModal}
+                        aria-label={t('langModal.closeAria')}
+                        className="self-end rounded-lg p-1.5 text-text-secondary transition-colors hover:bg-ink-700 hover:text-text sm:self-start shrink-0"
+                    >
+                        <X size={18} />
+                    </button>
+                </div>
+            </aside>
+        );
+    }
 
     const previewLang = SUPPORTED_LANGUAGES.find((l) => l.code === selected) || SUPPORTED_LANGUAGES[0];
 

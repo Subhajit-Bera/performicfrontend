@@ -45,7 +45,7 @@ function ExamCard({ exam, t }) {
                 {EXAM_COPY[exam.slug] || exam.info?.exam_full_name || t('exams.emptyFallback', { name: exam.name })}
             </p>
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-6">
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#C2590F] dark:text-amber-400">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#A04709] dark:text-amber-400">
                     <CalendarDays size={14} className="shrink-0" /> {exam.exam_date || t('exams.datesSoon')}
                 </span>
                 <span className="flex items-center gap-1 text-xs font-bold text-brand-600 dark:text-brand-300 whitespace-nowrap">
@@ -56,20 +56,17 @@ function ExamCard({ exam, t }) {
     );
 }
 
-export default function UpcomingExams() {
+export default function UpcomingExams({ initial }) {
     const { t } = useLanguage();
-    const [exams, setExams] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [exams, setExams] = useState(initial ?? []);
+    const [loading, setLoading] = useState(!initial);
     const [page, setPage] = useState(0);
 
-    const CALENDAR = [
-        { month: t('exams.cal1Month'), exam: t('exams.cal1Exam'), tone: 'bg-[#0B417A] dark:bg-brand-400' },
-        { month: t('exams.cal2Month'), exam: t('exams.cal2Exam'), tone: 'bg-[#C2590F] dark:bg-amber-400' },
-        { month: t('exams.cal3Month'), exam: t('exams.cal3Exam'), tone: 'bg-[#059669] dark:bg-emerald-400' },
-        { month: t('exams.cal4Month'), exam: t('exams.cal4Exam'), tone: 'bg-[#334155] dark:bg-slate-400' },
-    ];
+    const tones = ['bg-[#0B417A] dark:bg-brand-400', 'bg-[#C2590F] dark:bg-amber-400', 'bg-[#059669] dark:bg-emerald-400', 'bg-[#334155] dark:bg-slate-400'];
+    const calendar = exams.filter(exam => exam.exam_date).slice(0, 4);
 
     useEffect(() => {
+        if (initial) return;
         let alive = true;
         api.get('/exams')
             .then((res) => {
@@ -81,7 +78,7 @@ export default function UpcomingExams() {
             .catch(() => {})
             .finally(() => alive && setLoading(false));
         return () => { alive = false; };
-    }, []);
+    }, [initial]);
 
     const totalPages = Math.max(1, Math.ceil(exams.length / PAGE_SIZE));
     const safePage = Math.min(page, totalPages - 1);
@@ -110,15 +107,15 @@ export default function UpcomingExams() {
                                 </div>
                             </div>
                             <ol className="mt-6 space-y-0">
-                                {CALENDAR.map((row, i) => (
-                                    <li key={row.month} className="relative flex gap-4 pb-6 last:pb-0">
-                                        {i < CALENDAR.length - 1 && (
+                                {calendar.map((row, i) => (
+                                    <li key={row.slug} className="relative flex gap-4 pb-6 last:pb-0">
+                                        {i < calendar.length - 1 && (
                                             <span className="absolute left-[4.5px] top-4 h-full w-px bg-ink-600" />
                                         )}
-                                        <span className={`relative mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${row.tone} ring-4 ring-ink-800`} />
+                                        <span className={`relative mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${tones[i]} ring-4 ring-ink-800`} />
                                         <div className="min-w-0">
-                                            <p className="font-display text-sm font-bold text-text">{row.month}</p>
-                                            <p className="text-xs text-text-secondary">{row.exam}</p>
+                                            <p className="font-display text-sm font-bold text-text">{row.exam_date}</p>
+                                            <p className="text-xs text-text-secondary">{row.name}</p>
                                         </div>
                                     </li>
                                 ))}

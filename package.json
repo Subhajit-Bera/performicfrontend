@@ -6,7 +6,10 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:lighthouse": "npx --yes --package=@lhci/cli@0.18.0 lhci autorun --config=.lighthouserc.cjs",
+    "check:search": "node scripts/check-search.mjs",
+    "check:deployment": "node scripts/check-deployment.mjs"
   },
   "dependencies": {
     "axios": "^1.11.0",

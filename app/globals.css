@@ -346,3 +346,14 @@
     animation-play-state: paused;
   }
 }
+
+/* Keep hero headline and LCP description painted statically at frame 0 so LCP is never delayed by transform/opacity animations. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hero-headline-in {
+    from { transform: translateY(8px); }
+    to { transform: translateY(0); }
+  }
+  .hero-headline {
+    animation: hero-headline-in .35s ease-out both;
+  }
+}

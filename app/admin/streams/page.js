@@ -386,9 +386,9 @@ const StreamFormModal = ({ stream, onSave, onClose }) => {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        if (stream && stream.name) {
-            setName(stream.name);
-        }
+        if (!stream?.name) return undefined;
+        const id = requestAnimationFrame(() => setName(stream.name));
+        return () => cancelAnimationFrame(id);
     }, [stream]);
 
     const handleSubmit = async (e) => {
@@ -453,11 +453,14 @@ const ManageCoursesModal = ({ stream, onClose, onDone }) => {
            .catch(() => toast.error("Could not load the list of available courses."))
            .finally(() => setLoading(false));
         
-        if (stream && stream.course_ids) {
-            setSelectedCourseIds(Array.isArray(stream.course_ids) ? stream.course_ids : []);
-        } else {
-            setSelectedCourseIds([]);
-        }
+        const id = requestAnimationFrame(() => {
+            if (stream && stream.course_ids) {
+                setSelectedCourseIds(Array.isArray(stream.course_ids) ? stream.course_ids : []);
+            } else {
+                setSelectedCourseIds([]);
+            }
+        });
+        return () => cancelAnimationFrame(id);
     }, [stream]);
 
     const handleCheckboxChange = (courseId) => {

@@ -1,11 +1,12 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import * as LucideIcons from 'lucide-react';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Palette, GraduationCap, Database, Cpu, Radio, HeartPulse, Briefcase } from 'lucide-react';
 import api from '../utils/api';
 import { SectionHeading, Reveal } from './ui';
 import { useLanguage } from '../context/LanguageContext';
+
+const commonIcons = { Palette, GraduationCap, Database, Cpu, Radio, HeartPulse, Briefcase };
 
 const COURSE_COPY = {
     bpharm: 'Four years into formulation, quality assurance and clinical pharmacy practice.',
@@ -33,21 +34,30 @@ function CourseSkeletonCard() {
     );
 }
 
-export default function CareerOptions() {
+export default function CareerOptions({ initial }) {
     const { t } = useLanguage();
-    const [courses, setCourses] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [courses, setCourses] = useState(initial ?? []);
+    const [loading, setLoading] = useState(!initial);
+    const [extraIcons, setExtraIcons] = useState(null);
+    useEffect(() => {
+        // Preserve icons chosen in the admin form without shipping the entire icon set on every visit.
+        if (extraIcons || courses.every(c => !c.icon_name || Object.hasOwn(commonIcons, c.icon_name))) return;
+        let active = true;
+        import('lucide-react').then(icons => { if (active) setExtraIcons(icons); }).catch(() => {});
+        return () => { active = false; };
+    }, [courses, extraIcons]);
     const [progress, setProgress] = useState(0);
     const railRef = useRef(null);
 
     useEffect(() => {
+        if (initial) return;
         let alive = true;
         api.get('/courses')
             .then((res) => alive && setCourses(res.data))
             .catch(() => {})
             .finally(() => alive && setLoading(false));
         return () => { alive = false; };
-    }, []);
+    }, [initial]);
 
     const scrollRail = (dir) => {
         const rail = railRef.current;
@@ -81,7 +91,8 @@ export default function CareerOptions() {
                         [0, 1, 2, 3].map((i) => <CourseSkeletonCard key={i} />)
                     ) : (
                         courses.map((course) => {
-                            const Icon = LucideIcons[course.icon_name] || LucideIcons.GraduationCap;
+                            const Icon = Object.hasOwn(commonIcons, course.icon_name) ? commonIcons[course.icon_name]
+                                : extraIcons?.[course.icon_name] || GraduationCap;
                             return (
                                 <div
                                     key={course.id}

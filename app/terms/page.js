@@ -1,48 +1,5 @@
-"use client";
-import React from 'react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
-import { useLanguage } from '../context/LanguageContext';
+import { pageMeta } from '../search/metadata';
+import View from './View';
 
-const PolicySection = ({ title, children }) => (
-    <section className="mb-8">
-        <h2 className="text-2xl font-bold mb-3">{title}</h2>
-        <div className="space-y-3 text-text-secondary leading-relaxed">{children}</div>
-    </section>
-);
-
-export default function TermsAndConditionsPage() {
-    const { t } = useLanguage();
-    return (
-        <>
-            <Header />
-            <main className="pt-24 bg-background min-h-screen">
-                <div className="container mx-auto px-6 py-16 max-w-4xl">
-                    <h1 className="text-4xl font-extrabold mb-8">{t('legal.termsTitle')}</h1>
-                    <p className="text-text-secondary mb-8">{t('legal.lastUpdated')}</p>
-
-                    <PolicySection title={t('legal.t1Title')}>
-                        <p>{t('legal.t1Body')}</p>
-                    </PolicySection>
-
-                    <PolicySection title={t('legal.t2Title')}>
-                        <p>{t('legal.t2Body')}</p>
-                    </PolicySection>
-
-                    <PolicySection title={t('legal.t3Title')}>
-                        <p>{t('legal.t3Body')}</p>
-                    </PolicySection>
-
-                    <PolicySection title={t('legal.t4Title')}>
-                        <p>{t('legal.t4Body')}</p>
-                    </PolicySection>
-
-                    <PolicySection title={t('legal.t5Title')}>
-                        <p>{t('legal.t5Body')}</p>
-                    </PolicySection>
-                </div>
-            </main>
-            <Footer />
-        </>
-    );
-}
+export const metadata = pageMeta('/terms', 'Terms and refund policy', 'Read the terms, cancellation and refund information for PerFormic services.');
+export default View;

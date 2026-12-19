@@ -83,7 +83,8 @@ export default function EditExamPage() {
     }, [id]);
 
     useEffect(() => {
-        fetchExam();
+        const timer = Promise.resolve().then(() => fetchExam());
+        return () => { void timer; };
     }, [fetchExam]);
 
     const handleSave = async (data) => {

@@ -1,7 +1,8 @@
 "use client";
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { SUPPORTED_LANGUAGES, translations, translateTerm } from '../i18n/translations';
+import { translated as TRANSLATED_ROUTES } from '../search/site';
 
 const LANG_STORAGE_KEY = 'performic_lang';
 const VALID_CODES = new Set(SUPPORTED_LANGUAGES.map((l) => l.code));
@@ -51,21 +52,25 @@ const LanguageContext = createContext({
     setLanguage: () => {},
     mounted: false,
     showLanguageModal: false,
+    isManualLanguageModal: false,
     openLanguageModal: () => {},
     closeLanguageModal: () => {},
     t: (key) => key,
     translateLabel: (_group, val) => val,
 });
 
-export function LanguageProvider({ children }) {
-    const [language, setLanguageState] = useState('en');
+export function LanguageProvider({ children, initialLocale = 'en' }) {
+    const [language, setLanguageState] = useState(initialLocale);
     const [mounted, setMounted] = useState(false);
     const [showLanguageModal, setShowLanguageModal] = useState(false);
+    const [isManualLanguageModal, setIsManualLanguageModal] = useState(false);
     const pathname = usePathname();
+    const router = useRouter();
 
     useEffect(() => {
         Promise.resolve().then(() => {
             let stored = null;
+            const routeLocale = pathname?.match(/^\/(bn|hi)(?:\/|$)/)?.[1];
             try {
                 const ls = localStorage.getItem(LANG_STORAGE_KEY);
                 if (ls && VALID_CODES.has(ls)) stored = ls;
@@ -74,13 +79,24 @@ export function LanguageProvider({ children }) {
                 stored = readCookieLang();
             }
 
-            if (stored && VALID_CODES.has(stored)) {
-                setLanguageState(stored);
-                writeLangStorage(stored);
+            if (routeLocale) {
+                // Honor the localized URL without overwriting a visitor's saved preference from a shared link.
+                setLanguageState(routeLocale);
                 if (typeof document !== 'undefined') {
-                    document.documentElement.lang = stored;
+                    document.documentElement.lang = routeLocale;
                 }
                 setShowLanguageModal(false);
+                setIsManualLanguageModal(false);
+            } else if (stored && VALID_CODES.has(stored)) {
+                const basePath = pathname?.replace(/^\/(bn|hi)(?=\/|$)/, '') || '/';
+                const isTranslatedEnPage = TRANSLATED_ROUTES.includes(basePath);
+                const nextLang = isTranslatedEnPage ? 'en' : stored;
+                setLanguageState(nextLang);
+                if (typeof document !== 'undefined') {
+                    document.documentElement.lang = nextLang;
+                }
+                setShowLanguageModal(false);
+                setIsManualLanguageModal(false);
             } else {
                 setLanguageState('en');
                 if (typeof document !== 'undefined') {
@@ -89,6 +105,7 @@ export function LanguageProvider({ children }) {
                 const isInternalWorkspace =
                     pathname?.startsWith('/admin') || pathname?.startsWith('/agent');
                 if (!isInternalWorkspace) {
+                    setIsManualLanguageModal(false);
                     setShowLanguageModal(true);
                 }
             }
@@ -103,6 +120,7 @@ export function LanguageProvider({ children }) {
                     document.documentElement.lang = e.newValue;
                 }
                 setShowLanguageModal(false);
+                setIsManualLanguageModal(false);
             }
         };
         window.addEventListener('storage', onStorage);
@@ -113,18 +131,25 @@ export function LanguageProvider({ children }) {
         const next = VALID_CODES.has(code) ? code : 'en';
         setLanguageState(next);
         writeLangStorage(next);
+        const path = pathname?.replace(/^\/(bn|hi)(?=\/|$)/, '') || '/';
+        if (TRANSLATED_ROUTES.includes(path)) {
+            const target = next === 'en' ? path : '/' + next + (path === '/' ? '' : path);
+            if (target !== pathname) router.replace(target + window.location.search + window.location.hash, { scroll: false });
+        }
         if (typeof document !== 'undefined') {
             document.documentElement.lang = next;
         }
         setShowLanguageModal(false);
-    }, []);
+        setIsManualLanguageModal(false);
+    }, [pathname, router]);
 
     const openLanguageModal = useCallback(() => {
+        setIsManualLanguageModal(true);
         setShowLanguageModal(true);
     }, []);
 
     const closeLanguageModal = useCallback(() => {
-        // Persist the active language (English by default) when dismissed so popup doesn't reappear on every reload
+        // Persist the active language (English by default) when dismissed so prompt doesn't reappear on every reload
         setLanguage(language);
     }, [language, setLanguage]);
 
@@ -149,6 +174,7 @@ export function LanguageProvider({ children }) {
                 setLanguage,
                 mounted,
                 showLanguageModal,
+                isManualLanguageModal,
                 openLanguageModal,
                 closeLanguageModal,
                 t,

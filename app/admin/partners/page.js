@@ -24,7 +24,7 @@ export default function ManagePartnersPage() {
     };
 
     useEffect(() => {
-        fetchPartners();
+        Promise.resolve().then(() => fetchPartners());
     }, []);
 
     const handleOpenModal = (partner = null) => {

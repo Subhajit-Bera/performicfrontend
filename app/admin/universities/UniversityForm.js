@@ -1331,20 +1331,22 @@ export default function UniversityForm({ onSave, initialData }) {
             api.get(`/admin/courses-by-streams?stream_ids=${formData.stream_ids.join(',')}`)
                .then(res => setAvailableCourses(Array.isArray(res.data?.data) ? res.data.data : (Array.isArray(res.data) ? res.data : [])));
         } else {
-            setAvailableCourses([]); // Clear if no streams are selected
+            const id = requestAnimationFrame(() => setAvailableCourses([])); // Clear if no streams are selected
+            return () => cancelAnimationFrame(id);
         }
+        return undefined;
     }, [formData.stream_ids]);
 
     // Populate the form when editing an existing university
     useEffect(() => {
-        if (initialData) {
-            const placements = initialData.placements || {};
-            const topRecruiters = Array.isArray(placements.top_recruiters) ? placements.top_recruiters.join(', ') : '';
-            const facilities = Array.isArray(initialData.facilities) ? initialData.facilities.join(', ') : '';
-            // Nullable columns come back as null. FormInput coerces, but the raw
-            // checkbox/select bindings treat null as uncontrolled and warn on the
-            // first edit, and formData.details is dereferenced directly when rendering.
-            setFormData({
+        if (!initialData) return undefined;
+        const placements = initialData.placements || {};
+        const topRecruiters = Array.isArray(placements.top_recruiters) ? placements.top_recruiters.join(', ') : '';
+        const facilities = Array.isArray(initialData.facilities) ? initialData.facilities.join(', ') : '';
+        // Nullable columns come back as null. FormInput coerces, but the raw
+        // checkbox/select bindings treat null as uncontrolled and warn on the
+        // first edit, and formData.details is dereferenced directly when rendering.
+        const id = requestAnimationFrame(() => setFormData({
                 ...initialData,
                 admission_year: initialData.admission_year ?? '',
                 admission_open: Boolean(initialData.admission_open),
@@ -1368,8 +1370,8 @@ export default function UniversityForm({ onSave, initialData }) {
                     : [],
                 placements: { ...placements, top_recruiters: topRecruiters },
                 facilities: facilities
-            });
-        }
+            }));
+        return () => cancelAnimationFrame(id);
     }, [initialData]);
 
     const handleChange = (e, section = null, index = null, field = null) => {

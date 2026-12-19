@@ -23,13 +23,14 @@ export default function CourseForm({ course, onSave, onDone }) {
     }, []);
 
     useEffect(() => {
-        if (!course) return;
-        setFormData({
+        if (!course) return undefined;
+        const id = requestAnimationFrame(() => setFormData({
             name: course.name || '',
             description: course.description || '',
             icon_name: course.icon_name || 'GraduationCap',
             stream_ids: course.stream_ids || []
-        });
+        }));
+        return () => cancelAnimationFrame(id);
     }, [course]);
 
     const handleChange = (e) => {

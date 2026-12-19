@@ -10,9 +10,9 @@ export default function PartnerForm({ partner, onSave, onDone }) {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        if (partner) {
-            setFormData(partner);
-        }
+        if (!partner) return undefined;
+        const id = requestAnimationFrame(() => setFormData(partner));
+        return () => cancelAnimationFrame(id);
     }, [partner]);
 
     const handleChange = (e) => {

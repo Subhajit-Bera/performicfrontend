@@ -328,7 +328,7 @@ export default function AdminDashboardPage() {
     }, []);
 
     useEffect(() => {
-        fetchStats();
+        Promise.resolve().then(() => fetchStats());
     }, [fetchStats]);
 
     const handleGlobalPeriodChange = (period) => {

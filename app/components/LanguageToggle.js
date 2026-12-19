@@ -5,7 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { SUPPORTED_LANGUAGES } from '../i18n/translations';
 
 export default function LanguageToggle({ className = '', align = 'right' }) {
-    const { language, setLanguage, mounted, t } = useLanguage();
+    const { language, setLanguage, t } = useLanguage();
     const [open, setOpen] = useState(false);
     const containerRef = useRef(null);
 
@@ -41,7 +41,7 @@ export default function LanguageToggle({ className = '', align = 'right' }) {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-secondary/70 bg-secondary/30 px-2.5 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-secondary/60 hover:text-text focus:outline-none focus:ring-2 focus:ring-accent"
             >
                 <Globe size={15} className="text-brand-600 dark:text-brand-400 shrink-0" />
-                <span>{mounted ? current.shortLabel : 'EN'}</span>
+                <span>{current.shortLabel}</span>
                 <ChevronDown size={13} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
             </button>
 

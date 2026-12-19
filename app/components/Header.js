@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { localPath } from '../search/site';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -23,8 +24,9 @@ const STREAM_ICONS = {
 };
 
 function Logo({ compact = false }) {
+    const { language } = useLanguage();
     return (
-        <Link href="/" aria-label="PerFormic home" className="group flex items-center">
+        <Link href={localPath('/', language)} aria-label="PerFormic home" className="group flex items-center">
             <span className="transition-transform duration-300 ease-premium group-hover:scale-[1.02] dark:rounded-lg dark:bg-white/95 dark:px-2.5 dark:py-1">
                 <Image
                     src="/Logo.png"
@@ -127,8 +129,10 @@ function Underline({ active }) {
 
 export default function Header() {
     const { isAuthenticated, user, logout, profileCompletion } = useAuth();
-    const { t, translateLabel } = useLanguage();
-    const pathname = usePathname();
+    const { t, translateLabel, language } = useLanguage();
+    const path = usePathname();
+    const pathname = path.replace(/^\/(bn|hi)(?=\/|$)/, '') || '/';
+    const localized = href => href.startsWith('/#') ? localPath('/', language) + href.slice(1) : localPath(href, language);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isMobileUniMenuOpen, setIsMobileUniMenuOpen] = useState(false);
     const [uniMenuOpen, setUniMenuOpen] = useState(false);
@@ -149,8 +153,11 @@ export default function Header() {
     }, []);
 
     useEffect(() => {
-        setIsMenuOpen(false);
-        setUniMenuOpen(false);
+        const id = requestAnimationFrame(() => {
+            setIsMenuOpen(false);
+            setUniMenuOpen(false);
+        });
+        return () => cancelAnimationFrame(id);
     }, [pathname]);
 
     useEffect(() => {
@@ -159,7 +166,10 @@ export default function Header() {
     }, [isMenuOpen]);
 
     useEffect(() => {
-        if (pathname !== '/') { setActiveSection(''); return; }
+        if (pathname !== '/') {
+            const id = requestAnimationFrame(() => setActiveSection(''));
+            return () => cancelAnimationFrame(id);
+        }
         const ids = ['universities', 'exams', 'careers', 'partners', 'faq'];
         const attach = () => {
             const observer = new IntersectionObserver(
@@ -191,7 +201,7 @@ export default function Header() {
 
     const desktopLinks = (
         <>
-            <Link href="/" className={navClass('/')}>{t('nav.home')}<Underline active={isActive('/')} /></Link>
+            <Link href={localized("/")} className={navClass('/')}>{t('nav.home')}<Underline active={isActive('/')} /></Link>
             <div className="relative" onMouseEnter={openMenu} onMouseLeave={scheduleClose}>
                 <button
                     type="button"
@@ -207,9 +217,9 @@ export default function Header() {
                     {uniMenuOpen && <UniversitiesMenu streams={streams} onNavigate={() => setUniMenuOpen(false)} t={t} translateLabel={translateLabel} />}
                 </AnimatePresence>
             </div>
-            <Link href="/#exams" className={navClass('/#exams')}>{t('nav.exams')}<Underline active={isActive('/#exams')} /></Link>
-            <Link href="/#careers" className={navClass('/#careers')}>{t('nav.careers')}<Underline active={isActive('/#careers')} /></Link>
-            <Link href="/contact" className={navClass('/contact')}>{t('nav.contact')}<Underline active={isActive('/contact')} /></Link>
+            <Link href={localized("/#exams")} className={navClass('/#exams')}>{t('nav.exams')}<Underline active={isActive('/#exams')} /></Link>
+            <Link href={localized("/#careers")} className={navClass('/#careers')}>{t('nav.careers')}<Underline active={isActive('/#careers')} /></Link>
+            <Link href={localized("/contact")} className={navClass('/contact')}>{t('nav.contact')}<Underline active={isActive('/contact')} /></Link>
             {isAuthenticated && user?.role === 'admin' && (
                 <Link href="/admin" className={`${navClass('/admin')} flex items-center gap-1.5`}>
                     <LayoutDashboard size={15} /> {t('nav.admin')}
@@ -320,7 +330,7 @@ export default function Header() {
                                         { href: '/contact', label: t('nav.contact') },
                                     ].map((item) => (
                                         <motion.div key={item.href} variants={{ hidden: { opacity: 0, x: 24 }, show: { opacity: 1, x: 0 } }}>
-                                            <Link href={item.href} onClick={closeMobileMenu} className="flex items-center justify-between rounded-lg px-3 py-3 text-base font-medium text-text-secondary transition-colors hover:bg-ink-700 hover:text-text">
+                                            <Link href={localized(item.href)} onClick={closeMobileMenu} className="flex items-center justify-between rounded-lg px-3 py-3 text-base font-medium text-text-secondary transition-colors hover:bg-ink-700 hover:text-text">
                                                 {item.label}
                                                 <ArrowUpRight size={15} className="text-muted" />
                                             </Link>

@@ -14,7 +14,8 @@ export default function AdminSidebar({ navItems = [], title = "Admin Panel" }) {
 
     // Auto-close mobile drawer on route change
     useEffect(() => {
-        setMobileOpen(false);
+        const id = requestAnimationFrame(() => setMobileOpen(false));
+        return () => cancelAnimationFrame(id);
     }, [pathname]);
 
     // Prevent background scrolling when mobile drawer is open

@@ -2,15 +2,12 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
 import {
     ArrowRight, CalendarCheck, Search, ShieldCheck, Sparkles, Star,
     GraduationCap, Target, Clock3, CheckCircle2, TrendingUp,
 } from 'lucide-react';
 import { CountUp } from './ui';
 import { useLanguage } from '../context/LanguageContext';
-
-const EASE = [0.22, 1, 0.36, 1];
 
 const MATCHES = [
     { name: 'Bharath University', course: 'B.Pharm · Chennai', match: 94, bar: 'bg-[#0B417A] dark:bg-brand-400' },
@@ -25,14 +22,9 @@ const AVATARS = [
     { initials: 'DV', bg: 'bg-[#0F766E]' },
 ];
 
-function MatchRow({ item, index }) {
+function MatchRow({ item }) {
     return (
-        <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.9 + index * 0.16, duration: 0.7, ease: EASE }}
-            className="group rounded-lg border border-ink-600 bg-ink-900/60 p-3 transition-colors duration-200 hover:border-brand-600/35"
-        >
+        <div className="group rounded-lg border border-ink-600 bg-ink-900/60 p-3 transition-colors duration-200 hover:border-brand-600/35">
             <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-text">{item.name}</p>
@@ -41,14 +33,12 @@ function MatchRow({ item, index }) {
                 <span className="shrink-0 font-display text-sm font-bold text-text">{item.match}%</span>
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-600/80">
-                <motion.div
+                <div
                     className={`h-full rounded-full ${item.bar}`}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${item.match}%` }}
-                    transition={{ delay: 1.1 + index * 0.16, duration: 1.1, ease: EASE }}
+                    style={{ width: `${item.match}%` }}
                 />
             </div>
-        </motion.div>
+        </div>
     );
 }
 
@@ -66,25 +56,17 @@ export default function Hero() {
         { value: 14, suffix: t('hero.statYearsSuffix'), label: t('hero.statExperience') },
     ];
 
-    const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
-    const copyY = useTransform(scrollYProgress, [0, 1], [0, 90]);
-    const panelY = useTransform(scrollYProgress, [0, 1], [0, -60]);
-    const glowOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-
-    const tiltX = useMotionValue(0);
-    const tiltY = useMotionValue(0);
-    const rotateX = useSpring(tiltX, { stiffness: 120, damping: 18 });
-    const rotateY = useSpring(tiltY, { stiffness: 120, damping: 18 });
-
     const handleTilt = (e) => {
-        const rect = panelRef.current?.getBoundingClientRect();
-        if (!rect) return;
+        const el = panelRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
         const px = (e.clientX - rect.left) / rect.width - 0.5;
         const py = (e.clientY - rect.top) / rect.height - 0.5;
-        tiltY.set(px * 10);
-        tiltX.set(py * -8);
+        el.style.transform = `perspective(900px) rotateX(${(py * -6).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg)`;
     };
-    const resetTilt = () => { tiltX.set(0); tiltY.set(0); };
+    const resetTilt = () => {
+        if (panelRef.current) panelRef.current.style.transform = '';
+    };
 
     const submitSearch = (e) => {
         e.preventDefault();
@@ -104,13 +86,8 @@ export default function Hero() {
             <div className="container mx-auto px-5 sm:px-6">
                 <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
                     {/* Copy column */}
-                    <motion.div style={{ y: copyY }} className="min-w-0 lg:col-span-7">
-                        <motion.div
-                            initial={{ opacity: 0, y: 18 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.7, ease: EASE }}
-                            className="flex flex-wrap items-center gap-2.5"
-                        >
+                    <div className="min-w-0 lg:col-span-7">
+                        <div className="flex flex-wrap items-center gap-2.5">
                             <span className="eyebrow">
                                 <span className="h-1.5 w-1.5 rounded-full bg-emerald" />
                                 {t('hero.badgeOpen')}
@@ -118,33 +95,20 @@ export default function Hero() {
                             <span className="chip">
                                 <ShieldCheck size={13} className="text-brand-600 dark:text-brand-400" /> {t('hero.badgeVerified')}
                             </span>
-                        </motion.div>
+                        </div>
 
-                        <motion.h1
-                            initial={{ opacity: 0, y: 26 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.85, delay: 0.1, ease: EASE }}
-                            className="mt-6 text-display-xl font-extrabold text-text"
-                        >
+                        <h1 className="hero-headline mt-6 text-display-xl font-extrabold text-text">
                             {t('hero.headline1')}
                             <br className="hidden sm:block" />{' '}
                             <span className="font-editorial italic font-normal text-gradient">{t('hero.headlineHighlight')}</span>
-                        </motion.h1>
+                        </h1>
 
-                        <motion.p
-                            initial={{ opacity: 0, y: 22 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, delay: 0.22, ease: EASE }}
-                            className="mt-6 max-w-xl text-base leading-relaxed text-text-secondary md:text-lg"
-                        >
+                        <p className="hero-description mt-6 max-w-xl text-base leading-relaxed text-text-secondary md:text-lg">
                             {t('hero.subcopy')}
-                        </motion.p>
+                        </p>
 
-                        <motion.form
+                        <form
                             onSubmit={submitSearch}
-                            initial={{ opacity: 0, y: 22 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, delay: 0.32, ease: EASE }}
                             className="mt-8 flex max-w-xl items-center gap-2 rounded-xl border border-ink-600 bg-ink-800 p-1.5 shadow-card focus-within:border-brand-600 dark:focus-within:border-brand-400 focus-within:ring-2 focus-within:ring-brand-600/15"
                         >
                             <Search size={18} className="ml-3 shrink-0 text-muted" aria-hidden="true" />
@@ -158,14 +122,9 @@ export default function Hero() {
                             <button type="submit" className="btn-primary btn-sm shrink-0">
                                 {t('hero.searchBtn')} <ArrowRight size={15} />
                             </button>
-                        </motion.form>
+                        </form>
 
-                        <motion.div
-                            initial={{ opacity: 0, y: 22 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, delay: 0.42, ease: EASE }}
-                            className="mt-6 flex flex-wrap items-center gap-3"
-                        >
+                        <div className="mt-6 flex flex-wrap items-center gap-3">
                             <Link href="/universities" className="btn-primary btn-lg group">
                                 {t('hero.exploreBtn')}
                                 <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -174,14 +133,9 @@ export default function Hero() {
                                 <CalendarCheck size={18} className="text-[#C2590F] dark:text-amber-400" />
                                 {t('hero.bookFreeBtn')}
                             </Link>
-                        </motion.div>
+                        </div>
 
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ duration: 0.9, delay: 0.6 }}
-                            className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3"
-                        >
+                        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                             <div className="flex items-center">
                                 <div className="flex -space-x-2.5">
                                     {AVATARS.map((a) => (
@@ -206,21 +160,17 @@ export default function Hero() {
                                 <CheckCircle2 size={15} className="text-emerald" />
                                 {t('hero.zeroSpam')}
                             </p>
-                        </motion.div>
-                    </motion.div>
+                        </div>
+                    </div>
 
                     {/* Admission desk panel */}
-                    <motion.div style={{ y: panelY }} className="relative min-w-0 lg:col-span-5">
+                    <div className="relative min-w-0 lg:col-span-5">
                         <div className="relative mx-auto max-w-md">
-                            <motion.div
+                            <div
                                 ref={panelRef}
                                 onMouseMove={handleTilt}
                                 onMouseLeave={resetTilt}
-                                style={{ rotateX, rotateY }}
-                                initial={{ opacity: 0, y: 28 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.85, delay: 0.3, ease: EASE }}
-                                className="surface relative p-5 shadow-lift"
+                                className="surface relative p-5 shadow-lift transition-transform duration-200 ease-out"
                             >
                                 <div className="flex items-center justify-between gap-3">
                                     <div className="flex min-w-0 items-center gap-2.5">
@@ -238,7 +188,7 @@ export default function Hero() {
                                 </div>
 
                                 <div className="mt-4 space-y-2.5">
-                                    {MATCHES.map((m, i) => <MatchRow key={m.name} item={m} index={i} />)}
+                                    {MATCHES.map((m) => <MatchRow key={m.name} item={m} />)}
                                 </div>
 
                                 <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-ink-600 bg-ink-700/70 px-3.5 py-3">
@@ -253,15 +203,10 @@ export default function Hero() {
                                         {t('hero.confirm')}
                                     </Link>
                                 </div>
-                            </motion.div>
+                            </div>
 
                             {/* Grounded summary callouts */}
-                            <motion.div
-                                initial={{ opacity: 0, y: 12 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 1.0, duration: 0.6, ease: EASE }}
-                                className="pointer-events-none absolute -left-4 -top-7 hidden sm:block"
-                            >
+                            <div className="pointer-events-none absolute -left-4 -top-7 hidden sm:block">
                                 <div className="surface flex items-center gap-2.5 !rounded-lg px-3.5 py-2 shadow-lift">
                                     <TrendingUp size={16} className="text-emerald" />
                                     <div>
@@ -269,14 +214,9 @@ export default function Hero() {
                                         <p className="text-[10px] text-text-secondary">{t('hero.offerRateSub')}</p>
                                     </div>
                                 </div>
-                            </motion.div>
+                            </div>
 
-                            <motion.div
-                                initial={{ opacity: 0, y: 12 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 1.15, duration: 0.6, ease: EASE }}
-                                className="pointer-events-none absolute -bottom-7 -right-4 hidden sm:block"
-                            >
+                            <div className="pointer-events-none absolute -bottom-7 -right-4 hidden sm:block">
                                 <div className="surface flex items-center gap-2.5 !rounded-lg px-3.5 py-2 shadow-lift">
                                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B417A] dark:bg-brand-500 text-[10px] font-bold text-white">
                                         RK
@@ -286,18 +226,13 @@ export default function Hero() {
                                         <p className="text-[10px] text-text-secondary">{t('hero.counsellorRole')}</p>
                                     </div>
                                 </div>
-                            </motion.div>
+                            </div>
                         </div>
-                    </motion.div>
+                    </div>
                 </div>
 
                 {/* KPI strip */}
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.9, delay: 0.75, ease: EASE }}
-                    className="surface mt-16 grid grid-cols-2 divide-y divide-ink-600 md:mt-20 md:grid-cols-4 md:divide-y-0 md:divide-x"
-                >
+                <div className="surface mt-16 grid grid-cols-2 divide-y divide-ink-600 md:mt-20 md:grid-cols-4 md:divide-y-0 md:divide-x">
                     {STATS.map((s) => (
                         <div key={s.label} className="flex flex-col items-center gap-1 px-4 py-6 text-center">
                             <p className="font-display text-3xl font-extrabold text-text md:text-4xl">
@@ -307,7 +242,7 @@ export default function Hero() {
                             <p className="text-xs uppercase tracking-[0.14em] text-text-secondary">{s.label}</p>
                         </div>
                     ))}
-                </motion.div>
+                </div>
             </div>
         </section>
     );

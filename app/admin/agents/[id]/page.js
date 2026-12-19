@@ -27,7 +27,12 @@ export default function AgentDetailPage() {
     }, [id]);
 
     useEffect(() => {
-        if (id) fetchAgentDetails();
+        if (!id) return undefined;
+        let cancelled = false;
+        Promise.resolve().then(() => {
+            if (!cancelled) fetchAgentDetails();
+        });
+        return () => { cancelled = true; };
     }, [id, fetchAgentDetails]);
 
     const handleStatusChange = (referralId, status, source) => {

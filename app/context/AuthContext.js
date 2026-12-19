@@ -65,7 +65,7 @@ export const AuthProvider = ({ children }) => {
     }, [applyUser, signOutLocally]);
 
     useEffect(() => {
-        revalidateUser();
+        Promise.resolve().then(() => revalidateUser());
     }, [revalidateUser]);
 
     useEffect(() => {

@@ -4,7 +4,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import AdminSidebar from './components/AdminSidebar';
 import { DashboardGuardSkeleton } from '../components/Skeleton';
-import { LayoutDashboard, Building, BookOpen, GraduationCap, Users, CalendarCheck, FileText, Star, UserSquare, UserCheck } from 'lucide-react';
+import { LayoutDashboard, Building, BookOpen, GraduationCap, Users, CalendarCheck, FileText, Star, UserSquare, UserCheck, SearchCheck } from 'lucide-react';
 
 export default function AdminLayout({ children }) {
     const { user, loading } = useAuth();
@@ -13,12 +13,12 @@ export default function AdminLayout({ children }) {
     const guardVariant = pathname === '/admin' ? 'dashboard' : 'table';
 
     if (loading) {
-        return <DashboardGuardSkeleton title="Authenticating admin workspace..." sidebarCount={11} variant={guardVariant} />;
+        return <DashboardGuardSkeleton title="Authenticating admin workspace..." sidebarCount={12} variant={guardVariant} />;
     }
 
     if (!user || user.role !== 'admin') {
         if (typeof window !== 'undefined') router.push('/login');
-        return <DashboardGuardSkeleton title="Redirecting..." sidebarCount={11} variant={guardVariant} />;
+        return <DashboardGuardSkeleton title="Redirecting..." sidebarCount={12} variant={guardVariant} />;
     }
     
     const adminNavItems = [
@@ -33,6 +33,7 @@ export default function AdminLayout({ children }) {
         { href: '/admin/streams', label: 'Streams', icon: <GraduationCap size={20} /> },
         { href: '/admin/courses', label: 'Career Options', icon: <GraduationCap size={20} /> },
         { href: '/admin/partners', label: 'Career Partners', icon: <Star size={20} /> },
+        { href: '/admin/seo', label: 'SEO & Reviews', icon: <SearchCheck size={20} /> },
     ];
     
     return (

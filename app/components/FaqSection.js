@@ -2,7 +2,7 @@
 import React, { useState, useId } from 'react';
 import Link from 'next/link';
 import { Plus, PhoneCall, MessagesSquare } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Reveal } from './ui';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -54,21 +54,18 @@ function FaqItem({ question, answer, open, onToggle }) {
                     <Plus size={16} />
                 </span>
             </button>
-            <AnimatePresence initial={false}>
-                {open && (
-                    <motion.div
-                        id={panelId}
-                        role="region"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                        className="overflow-hidden"
-                    >
-                        <p className="px-5 pb-5 text-sm leading-relaxed text-text-secondary">{answer}</p>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            <div aria-hidden={!open} inert={!open}>
+                <motion.div
+                    id={panelId}
+                    role="region"
+                    initial={false}
+                    animate={open ? { height: 'auto', opacity: 1 } : { height: 0, opacity: 0 }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                >
+                    <p className="px-5 pb-5 text-sm leading-relaxed text-text-secondary">{answer}</p>
+                </motion.div>
+            </div>
         </div>
     );
 }
@@ -78,7 +75,6 @@ export default function FaqSection() {
     const [activeCategory, setActiveCategory] = useState(FAQ_KEYS[0].id);
     const [openIndex, setOpenIndex] = useState(0);
 
-    const active = FAQ_KEYS.find((c) => c.id === activeCategory);
 
     return (
         <section id="faq" aria-label={t('nav.faq')} className="relative overflow-hidden py-20 md:py-28">
@@ -128,7 +124,9 @@ export default function FaqSection() {
 
                     <div className="lg:col-span-8">
                         <Reveal delay={0.1} className="flex flex-col gap-3">
-                            {active?.items.map((faq, index) => (
+                            {FAQ_KEYS.map(category => (
+                              <div key={category.id} className={category.id === activeCategory ? "contents" : "hidden"}>
+                              {category.items.map((faq, index) => (
                                 <FaqItem
                                     key={faq.q}
                                     question={t(faq.q)}
@@ -136,6 +134,8 @@ export default function FaqSection() {
                                     open={openIndex === index}
                                     onToggle={() => setOpenIndex(openIndex === index ? -1 : index)}
                                 />
+                              ))}
+                              </div>
                             ))}
                         </Reveal>
                         <Reveal delay={0.2} className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink-600 bg-ink-800 px-5 py-4 shadow-card">

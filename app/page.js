@@ -1,4 +1,6 @@
-"use client";
+import { collection, card } from './search/catalogue';
+import { Organization, WebSite } from './search/StructuredData';
+import { translatedMeta } from './search/metadata';
 import React from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
@@ -12,17 +14,24 @@ import FaqSection from './components/FaqSection';
 import CtaBand from './components/CtaBand';
 import Footer from './components/Footer';
 
-export default function Home() {
+export const metadata = translatedMeta('/');
+
+export default async function Home() {
+  const [universities, streams, exams, courses, partners] = await Promise.all(
+    ['universities', 'streams', 'exams', 'courses', 'partners'].map(collection)
+  );
   return (
     <div className="relative">
+      <Organization />
+      <WebSite />
       <Header />
       <main id="main-content">
         <Hero />
-        <FeaturedUniversities />
+        <FeaturedUniversities initial={universities && streams ? universities.map(card) : null} initialStreams={streams} />
         <WhyPerformic />
-        <UpcomingExams />
-        <CareerOptions />
-        <CareerPartners />
+        <UpcomingExams initial={exams} />
+        <CareerOptions initial={courses} />
+        <CareerPartners initial={partners} />
         <Testimonials />
         <FaqSection />
         <CtaBand />

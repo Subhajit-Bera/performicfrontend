@@ -27,16 +27,17 @@ function SkeletonCard() {
     );
 }
 
-export default function FeaturedUniversities() {
+export default function FeaturedUniversities({ initial, initialStreams }) {
     const { t, translateLabel } = useLanguage();
-    const [universities, setUniversities] = useState([]);
-    const [streams, setStreams] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [universities, setUniversities] = useState(initial ?? []);
+    const [streams, setStreams] = useState(initialStreams ?? []);
+    const [loading, setLoading] = useState(!initial);
     const [filter, setFilter] = useState('all');
     const [progress, setProgress] = useState(0);
     const railRef = useRef(null);
 
     useEffect(() => {
+        if (initial) return;
         let alive = true;
         Promise.all([api.get('/universities'), api.get('/streams')])
             .then(([uniRes, streamRes]) => {
@@ -47,7 +48,7 @@ export default function FeaturedUniversities() {
             .catch(() => {})
             .finally(() => alive && setLoading(false));
         return () => { alive = false; };
-    }, []);
+    }, [initial]);
 
     const visible = useMemo(() => {
         if (filter === 'all') return universities;

@@ -48,7 +48,7 @@ export default function StudentDetailPage() {
     }, [id]);
 
     useEffect(() => {
-        fetchStudent();
+        Promise.resolve().then(() => fetchStudent());
     }, [fetchStudent]);
 
     const handleApplicationStatus = (applicationId, status) => {

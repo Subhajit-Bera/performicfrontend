@@ -11,6 +11,8 @@
 !.yarn/versions
 
 # testing
+/.lighthouseci/
+/.serena/cache/
 /coverage
 
 # next.js

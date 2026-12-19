@@ -1,5 +1,8 @@
 import { Inter, Sora, Instrument_Serif } from "next/font/google";
 import "./globals.css";
+import Measurement from './search/Measurement';
+import { headers } from 'next/headers';
+import { site } from './search/site';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -17,7 +20,8 @@ export const metadata = {
   },
   description:
     "PerFormic Consultancy Services pairs every student with a dedicated counsellor, shortlists universities that fit their scores and budget, and manages every application deadline.",
-  keywords: ["university admissions", "career counselling", "JEE", "NEET", "CAT", "Kolkata consultancy"],
+  metadataBase: new URL(site),
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION, other: process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : {} },
   openGraph: {
     title: "PerFormic — Admissions & Career Consultancy",
     description: "Dedicated counsellors, verified university data and end-to-end application management.",
@@ -35,10 +39,15 @@ export const viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const language = (await headers()).get('x-performic-locale');
+  const locale = ['bn', 'hi'].includes(language) ? language : 'en';
   return (
-    <html lang="en" className={`${inter.variable} ${sora.variable} ${instrument.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={`${inter.variable} ${sora.variable} ${instrument.variable}`} suppressHydrationWarning>
       <head>
+        <noscript><style>{`main [style*="opacity:0"], main [style*="opacity: 0"] { opacity: 1 !important; transform: none !important; }
+          #faq [aria-hidden="true"] { height: auto !important; }
+          #faq .lg\\:col-span-8 .hidden { display: contents; }`}</style></noscript>
         <script
           dangerouslySetInnerHTML={{
             __html: `(function() {
@@ -60,7 +69,9 @@ export default function RootLayout({ children }) {
                   document.documentElement.classList.remove('dark');
                 }
                 var storedLang = localStorage.getItem('performic_lang') || readCookie('performic_lang');
-                if (storedLang === 'en' || storedLang === 'bn' || storedLang === 'hi') {
+                var basePath = location.pathname.replace(/^\\/(bn|hi)(?=\\/|$)/, '') || '/';
+                var isTranslatedRoute = ['/', '/about', '/contact', '/admission-counselling-kolkata', '/guides'].indexOf(basePath) !== -1;
+                if (!isTranslatedRoute && document.documentElement.lang === 'en' && ['en', 'bn', 'hi'].includes(storedLang)) {
                   document.documentElement.lang = storedLang;
                 }
               } catch (e) {}
@@ -70,8 +81,9 @@ export default function RootLayout({ children }) {
       </head>
       <body className="bg-background font-sans text-text">
         <ThemeProvider>
-          <LanguageProvider>
+          <LanguageProvider initialLocale={locale}>
             <AuthProvider>
+              <Measurement />
               {children}
               <LanguageSelectorModal />
               <Toaster

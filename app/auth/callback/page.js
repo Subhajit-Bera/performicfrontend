@@ -19,7 +19,7 @@ function CallbackHandler() {
 
         const code = searchParams.get('code');
         if (!code) {
-            setError('The sign-in link is incomplete. Please try again.');
+            Promise.resolve().then(() => setError('The sign-in link is incomplete. Please try again.'));
             return;
         }
 

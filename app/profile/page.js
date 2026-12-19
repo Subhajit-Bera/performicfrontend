@@ -132,16 +132,21 @@ function ProfilePageContent() {
         if (!loading && !isAuthenticated) {
             router.push('/login');
         }
-        if (searchParams.get('action') === 'complete') {
-            setIsModalOpen(true);
-        }
-        if (isAuthenticated) {
-            setLoadingApps(true);
-            api.get('/users/applications')
-                .then(res => setApplications(res.data))
-                .catch(err => console.error('Failed to load applications:', err))
-                .finally(() => setLoadingApps(false));
-        }
+        let cancelled = false;
+        Promise.resolve().then(() => {
+            if (cancelled) return;
+            if (searchParams.get('action') === 'complete') {
+                setIsModalOpen(true);
+            }
+            if (isAuthenticated) {
+                setLoadingApps(true);
+                api.get('/users/applications')
+                    .then(res => { if (!cancelled) setApplications(res.data); })
+                    .catch(err => console.error('Failed to load applications:', err))
+                    .finally(() => { if (!cancelled) setLoadingApps(false); });
+            }
+        });
+        return () => { cancelled = true; };
     }, [isAuthenticated, loading, router, searchParams]);
 
     if (loading || !user) {

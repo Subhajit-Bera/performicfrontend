@@ -170,8 +170,8 @@ export default function CompleteProfileModal({ isOpen, onClose }) {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        if (user) {
-            setFormData({
+        if (!user) return undefined;
+        const id = requestAnimationFrame(() => setFormData({
                 phoneNumber: user.phone_number || '',
                 whatsAppNumber: user.whatsapp_number || '',
                 isWhatsAppSame: Boolean(user.phone_number) && user.phone_number === user.whatsapp_number,
@@ -182,8 +182,8 @@ export default function CompleteProfileModal({ isOpen, onClose }) {
                 entryLevelOther: user.entry_level_other || '',
                 howHeard: user.how_heard || '',
                 howHeardOther: user.how_heard_other || ''
-            });
-        }
+            }));
+        return () => cancelAnimationFrame(id);
     }, [user, isOpen]);
 
     const handleChange = (e) => {

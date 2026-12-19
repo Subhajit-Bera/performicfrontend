@@ -8,9 +8,13 @@ import { SectionHeading, Reveal, Marquee } from './ui';
 import { useLanguage } from '../context/LanguageContext';
 
 function PartnerTile({ partner, exploreLabel }) {
+    const city = partner.link_city_slug?.trim().toLowerCase();
+    const stream = partner.link_stream_slug?.trim().toLowerCase();
+    const destination = city && stream ? '/colleges/' + encodeURIComponent(city) + '/' + encodeURIComponent(stream)
+        : stream ? '/universities?stream=' + encodeURIComponent(stream) : '/universities';
     return (
         <Link
-            href={`/colleges/${partner.link_city_slug}/${partner.link_stream_slug}`}
+            href={destination}
             className="group surface surface-hover flex w-[19rem] shrink-0 items-center gap-4 p-5"
         >
             <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-ink-600 bg-white p-2">
@@ -49,10 +53,10 @@ function PartnerSkeletonTile() {
     );
 }
 
-export default function CareerPartners() {
+export default function CareerPartners({ initial }) {
     const { t } = useLanguage();
-    const [partners, setPartners] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [partners, setPartners] = useState(initial ?? []);
+    const [loading, setLoading] = useState(!initial);
 
     const CITIES = [
         { name: t('partners.cityChennaiName'), slug: 'chennai', note: t('partners.cityChennaiNote') },
@@ -61,13 +65,14 @@ export default function CareerPartners() {
     ];
 
     useEffect(() => {
+        if (initial) return;
         let alive = true;
         api.get('/partners')
             .then((res) => alive && setPartners(res.data))
-            .catch(() => {})
+            .catch(() => { })
             .finally(() => alive && setLoading(false));
         return () => { alive = false; };
-    }, []);
+    }, [initial]);
 
     return (
         <section id="partners" className="relative overflow-hidden py-20 md:py-24">

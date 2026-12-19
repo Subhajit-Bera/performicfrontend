@@ -120,9 +120,9 @@ export default function RegisterPage() {
     const [showProfileModal, setShowProfileModal] = useState(false);
     
     useEffect(() => {
-        if(isAuthenticated) {
-            setShowProfileModal(true);
-        }
+        if (!isAuthenticated) return undefined;
+        const id = requestAnimationFrame(() => setShowProfileModal(true));
+        return () => cancelAnimationFrame(id);
     }, [isAuthenticated]);
 
     const handleSubmit = async (e) => {

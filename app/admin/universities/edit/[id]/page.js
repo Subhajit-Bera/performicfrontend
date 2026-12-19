@@ -98,7 +98,7 @@ export default function EditUniversityPage() {
     }, [id]);
 
     useEffect(() => {
-        fetchUniversity();
+        Promise.resolve().then(() => fetchUniversity());
     }, [fetchUniversity]);
 
     const handleSave = async (data) => {
