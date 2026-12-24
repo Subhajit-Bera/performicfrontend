@@ -13,7 +13,7 @@ export const catalogue = cache(async (path) => {
     try {
         const response = await fetch(origin + '/' + path, {
             next: { revalidate: 120 },
-            signal: AbortSignal.timeout(6000),
+            signal: AbortSignal.timeout(10000),
         });
         if (response.status === 404 && response.headers.get('content-type')?.includes('application/json')) {
             return { missing: true };
@@ -28,13 +28,19 @@ export const catalogue = cache(async (path) => {
     }
 });
 
+// An outage must produce an error status. A 200 page with noindex would ask
+// search engines to drop a page that still exists.
+export function required(value) {
+    if (!value) throw new Error('Public catalogue temporarily unavailable');
+    return value;
+}
+
 export async function record(section, slug) {
     if (!validSlug(slug)) notFound();
     const result = await catalogue(section + '/' + slug);
     if (result.missing) notFound();
     const item = section === 'courses' ? result.data?.course : result.data;
-    if (!item?.name || item.slug !== slug) return null;
-    return result.data;
+    return required(item?.name && item.slug === slug && result.data);
 }
 
 export async function collection(path) {

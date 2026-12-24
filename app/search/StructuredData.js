@@ -8,11 +8,16 @@ export function JsonLd({ data }) {
 export function Organization() {
     const sameAs = Object.values(profiles).filter(value => value?.startsWith('https://'));
     return <JsonLd data={{
-        '@type': 'Organization', '@id': site + '/#organization',
-        name: brand, alternateName: 'PerFormic', url: site + '/', logo: site + '/Logo.png',
+        '@type': 'LocalBusiness', '@id': site + '/#organization',
+        name: brand, alternateName: 'PerFormic', url: site + '/', logo: site + '/Logo.png', image: site + '/opengraph-image',
         telephone: '+918207283226', email: 'performic45@gmail.com',
         address: { '@type': 'PostalAddress', streetAddress: '2/1, Russel St, Park Street area',
             addressLocality: 'Kolkata', addressRegion: 'West Bengal', postalCode: '700071', addressCountry: 'IN' },
+        hasMap: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(brand + ', 2/1 Russel Street, Kolkata 700071'),
+        openingHoursSpecification: { '@type': 'OpeningHoursSpecification', opens: '10:00', closes: '19:00',
+            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] },
+        areaServed: [{ '@type': 'City', name: 'Kolkata' }, { '@type': 'State', name: 'West Bengal' }],
+        founder: { '@type': 'Person', name: 'Mahaveer Jain' },
         ...(sameAs.length ? { sameAs } : {}),
     }} />;
 }
@@ -23,11 +28,6 @@ export function WebSite() {
         name: brand, alternateName: 'PerFormic', url: site + '/',
         publisher: { '@id': site + '/#organization' },
         inLanguage: ['en-IN', 'bn-IN', 'hi-IN'],
-        potentialAction: {
-            '@type': 'SearchAction',
-            target: { '@type': 'EntryPoint', urlTemplate: site + '/universities?search={search_term_string}' },
-            'query-input': 'required name=search_term_string',
-        },
     }} />;
 }
 
@@ -37,7 +37,8 @@ export function UniversitySchema({ university, path }) {
     return <JsonLd data={{
         '@type': 'CollegeOrUniversity',
         name: university.name,
-        url: site + path,
+        mainEntityOfPage: site + path,
+        ...(university.details?.website?.startsWith('https://') ? { url: university.details.website } : {}),
         ...(university.description ? { description: university.description } : {}),
         ...(university.image_url?.startsWith('https://') ? { image: university.image_url } : {}),
         ...(university.location ? { address: { '@type': 'PostalAddress', streetAddress: university.location, addressCountry: 'IN' } } : {}),
@@ -47,16 +48,17 @@ export function UniversitySchema({ university, path }) {
 
 export function CourseDirectorySchema({ course, universities = [], path }) {
     if (!course?.name) return null;
+    const listed = universities.filter(u => u?.name && u?.slug);
     return <JsonLd data={{
         '@type': 'CollectionPage',
         name: course.name,
         url: site + path,
         ...(course.description ? { description: course.description } : {}),
-        ...(universities.length ? {
+        ...(listed.length ? {
             mainEntity: {
                 '@type': 'ItemList',
-                numberOfItems: universities.length,
-                itemListElement: universities.filter(u => u?.name && u?.slug).map((u, i) => ({
+                numberOfItems: listed.length,
+                itemListElement: listed.map((u, i) => ({
                     '@type': 'ListItem',
                     position: i + 1,
                     item: {
@@ -70,48 +72,26 @@ export function CourseDirectorySchema({ course, universities = [], path }) {
     }} />;
 }
 
-const MONTHS = {
-    jan: '01', january: '01', feb: '02', february: '02', mar: '03', march: '03',
-    apr: '04', april: '04', may: '05', jun: '06', june: '06',
-    jul: '07', july: '07', aug: '08', august: '08', sep: '09', sept: '09', september: '09',
-    oct: '10', october: '10', nov: '11', november: '11', dec: '12', december: '12',
-};
-
-function parseExamDateRange(raw) {
-    if (typeof raw !== 'string') return null;
-    const text = raw.trim();
-    // Matches "May 20 - 24, 2026" or "May 20-24, 2026"
-    const sameMonth = text.match(/^([A-Za-z]+)\s+(\d{1,2})\s*[-–]\s*(\d{1,2}),?\s+(\d{4})$/);
-    if (sameMonth) {
-        const month = MONTHS[sameMonth[1].toLowerCase()];
-        if (!month) return null;
-        const start = `${sameMonth[4]}-${month}-${sameMonth[2].padStart(2, '0')}`;
-        const end = `${sameMonth[4]}-${month}-${sameMonth[3].padStart(2, '0')}`;
-        if (Number.isFinite(Date.parse(start)) && Number.isFinite(Date.parse(end))) return { startDate: start, endDate: end };
-    }
-    // Matches "April 4 - 15, 2026" already handled above; single date "May 3, 2026"
-    const single = text.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/);
-    if (single) {
-        const month = MONTHS[single[1].toLowerCase()];
-        if (!month) return null;
-        const start = `${single[3]}-${month}-${single[2].padStart(2, '0')}`;
-        if (Number.isFinite(Date.parse(start))) return { startDate: start };
-    }
-    return null;
-}
-
+// This is an overview, not a scheduled event with a confirmed venue and time.
 export function ExamSchema({ exam, path }) {
     if (!exam?.name) return null;
-    const range = parseExamDateRange(exam.exam_date);
-    if (!range) return null;
     return <JsonLd data={{
-        '@type': 'Event',
+        '@type': 'WebPage',
         name: exam.name,
         url: site + path,
-        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        location: { '@type': 'Place', name: 'India', address: { '@type': 'PostalAddress', addressCountry: 'IN' } },
-        ...range,
-        ...(exam.info?.exam_full_name ? { description: exam.info.exam_full_name } : {}),
+        isPartOf: { '@id': site + '/#website' },
+        about: { '@type': 'Thing', name: exam.name,
+            ...(exam.info?.exam_full_name ? { alternateName: exam.info.exam_full_name } : {}) },
+    }} />;
+}
+
+export function Article({ path, title, description, published, modified, lang = 'en' }) {
+    const publisher = { '@type': 'Organization', '@id': site + '/#organization', name: brand, url: site + '/about' };
+    return <JsonLd data={{
+        '@type': 'Article', headline: title, description, inLanguage: lang + '-IN',
+        mainEntityOfPage: site + path, image: site + '/opengraph-image',
+        ...(published ? { datePublished: published } : {}), dateModified: modified,
+        author: publisher, publisher,
     }} />;
 }
 

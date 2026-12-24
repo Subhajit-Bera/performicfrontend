@@ -7,7 +7,7 @@ import { localPath } from '../search/site';
 const COPY = {
     en: {
         title: 'Admission counselling & exam guides',
-        intro: 'Practical, independent planning checklists for Indian entrance counselling, choice filling, degree cost comparison, and post-Class-12 pathways.',
+        intro: 'Dates, fees, ranks and checklists for families choosing a college in West Bengal and the rest of India. Each guide lists its sources.',
         breadcrumb: 'Guides',
         readCta: 'Read guide →',
         ctaTitle: 'Need one-on-one help in Kolkata?',
@@ -15,16 +15,19 @@ const COPY = {
         ctaPrimary: 'How counselling works',
         ctaSecondary: 'Explore universities',
         guides: [
-            { href: '/guides/wbjee-choice-filling', title: 'WBJEE Choice Filling Guide', summary: 'How to read opening and closing ranks, check seat matrices on WBJEEB, compare annual costs, and verify preferences before locking.' },
-            { href: '/guides/neet-counselling', title: 'NEET UG Counselling Guide', summary: 'Understand All India Quota (MCC) versus West Bengal state quota (WBMCC), bond and fee checks, and required verification documents.' },
-            { href: '/guides/jee-main-josaa-counselling', title: 'JEE Main & JoSAA Counselling Guide', summary: 'Plan NIT, IIIT, and GFTI preferences, track JoSAA and CSAB notices, and compare total degree cost across campuses.' },
-            { href: '/guides/college-fee-comparison', title: 'College Fee & Total Cost Comparison Checklist', summary: 'Compare tuition, hostel, mess, refundable deposits, scholarships, and education loan terms on an apples-to-apples basis.' },
-            { href: '/guides/after-class-12-career-options', title: 'Career & Degree Options After Class 12', summary: 'Overview of Engineering, Medical, Management, Design, and Data Science routes matched with relevant courses and entrance exams.' },
+            { href: '/guides/wbjee-choice-filling', title: 'How to fill WBJEE choices', summary: 'Put your colleges in the right order, using the 2026 round dates and real closing ranks.' },
+            { href: '/guides/engineering-colleges-kolkata', title: 'Engineering colleges in Kolkata', summary: 'Compare fees, closing ranks and entrance routes for the city’s best-known colleges.' },
+            { href: '/guides/wbjee-vs-jee-main', title: 'WBJEE or JEE Main?', summary: 'See how the two exams differ in syllabus, marking, colleges and counselling.' },
+            { href: '/guides/jee-main-josaa-counselling', title: 'JEE Main, JoSAA and CSAB counselling', summary: 'Follow the round calendar and decide when to choose Freeze, Float or Slide.' },
+            { href: '/guides/neet-counselling', title: 'NEET UG counselling in West Bengal', summary: 'Learn which seats MCC and WBMCC fill, when to register and what to carry.' },
+            { href: '/guides/private-mbbs-fees-west-bengal', title: 'Private MBBS fees in West Bengal', summary: 'Compare state-quota and management-quota fees at 16 private medical colleges.' },
+            { href: '/guides/college-fee-comparison', title: 'Compare the full cost of a degree', summary: 'Add up all four years, and check refund dates, scholarships and loans.' },
+            { href: '/guides/after-class-12-career-options', title: 'What to study after Class 12', summary: 'Find degrees that match your subjects, with the length and entrance exam for each.' },
         ],
     },
     bn: {
         title: 'ভর্তি কাউন্সেলিং ও প্রবেশিকা পরীক্ষার গাইড',
-        intro: 'ভারতের প্রবেশিকা কাউন্সেলিং, চয়েস ফিলিং, মোট খরচ তুলনা এবং দ্বাদশ শ্রেণির পর ক্যারিয়ার পরিকল্পনার ব্যবহারিক চেকলিস্ট।',
+        intro: 'পশ্চিমবঙ্গ ও ভারতের অন্য রাজ্যে কলেজ বাছাইয়ের জন্য তারিখ, ফি, র‍্যাঙ্ক ও চেকলিস্ট। প্রতিটি গাইডে তথ্যসূত্র দেওয়া আছে। WBJEE গাইডটি বাংলায়, বাকিগুলি ইংরেজিতে।',
         breadcrumb: 'গাইড',
         readCta: 'গাইড পড়ুন →',
         ctaTitle: 'কলকাতায় সরাসরি পরামর্শ দরকার?',
@@ -32,16 +35,19 @@ const COPY = {
         ctaPrimary: 'কাউন্সেলিং পদ্ধতি',
         ctaSecondary: 'বিশ্ববিদ্যালয় দেখুন',
         guides: [
-            { href: '/guides/wbjee-choice-filling', title: 'WBJEE চয়েস ফিলিং গাইড', summary: 'ওপেনিং ও ক্লোজিং র‍্যাঙ্ক দেখা, WBJEEB সিট ম্যাট্রিক্স যাচাই, বার্ষিক খরচ তুলনা এবং লক করার আগে পছন্দক্রম মিলিয়ে নেওয়ার পদ্ধতি।' },
-            { href: '/guides/neet-counselling', title: 'NEET UG কাউন্সেলিং গাইড', summary: 'অল ইন্ডিয়া কোটা (MCC) বনাম পশ্চিমবঙ্গ স্টেট কোটা (WBMCC), ফি ও বন্ড যাচাই এবং প্রয়োজনীয় কাগজপত্রের তালিকা।' },
-            { href: '/guides/jee-main-josaa-counselling', title: 'JEE Main ও JoSAA কাউন্সেলিং গাইড', summary: 'NIT, IIIT ও GFTI পছন্দক্রম তৈরি, JoSAA ও CSAB বিজ্ঞপ্তি দেখা এবং মোট ডিগ্রি খরচ তুলনা করার পদ্ধতি।' },
-            { href: '/guides/college-fee-comparison', title: 'কলেজ ফি ও মোট খরচ তুলনা চেকলিস্ট', summary: 'টিউশন, হস্টেল, মেস, রিফান্ডেবল ডিপোজিট, স্কলারশিপ ও এডুকেশন লোনের শর্ত সঠিকভাবে তুলনা করুন।' },
-            { href: '/guides/after-class-12-career-options', title: 'দ্বাদশ শ্রেণির পর ক্যারিয়ার ও কোর্স বিকল্প', summary: 'ইঞ্জিনিয়ারিং, মেডিকেল, ম্যানেজমেন্ট, ডিজাইন ও ডেটা সায়েন্সের প্রধান পথ ও প্রবেশিকা পরীক্ষাগুলোর সংক্ষিপ্ত ধারণা।' },
+            { href: '/guides/wbjee-choice-filling', title: 'WBJEE চয়েস ফিলিং কীভাবে করবেন', summary: '২০২৬ সালের রাউন্ডের তারিখ ও আসল ক্লোজিং র‍্যাঙ্ক দেখে কলেজগুলি ঠিক ক্রমে সাজান।' },
+            { href: '/guides/engineering-colleges-kolkata', title: 'কলকাতার ইঞ্জিনিয়ারিং কলেজ', summary: 'পরিচিত কলেজগুলির ফি, ক্লোজিং র‍্যাঙ্ক ও ভর্তির পথ তুলনা করুন।' },
+            { href: '/guides/wbjee-vs-jee-main', title: 'WBJEE নাকি JEE Main?', summary: 'সিলেবাস, নম্বর, কলেজ ও কাউন্সেলিংয়ে দুটি পরীক্ষার পার্থক্য দেখুন।' },
+            { href: '/guides/jee-main-josaa-counselling', title: 'JEE Main, JoSAA ও CSAB কাউন্সেলিং', summary: 'রাউন্ডের সময়সূচি দেখুন এবং Freeze, Float বা Slide কখন বাছবেন জানুন।' },
+            { href: '/guides/neet-counselling', title: 'পশ্চিমবঙ্গে NEET UG কাউন্সেলিং', summary: 'MCC ও WBMCC কোন সিট দেয়, কখন রেজিস্ট্রেশন করতে হয় এবং কী কাগজ লাগে জানুন।' },
+            { href: '/guides/private-mbbs-fees-west-bengal', title: 'পশ্চিমবঙ্গে বেসরকারি MBBS-এর ফি', summary: '১৬টি বেসরকারি মেডিকেল কলেজের স্টেট ও ম্যানেজমেন্ট কোটার ফি তুলনা করুন।' },
+            { href: '/guides/college-fee-comparison', title: 'পুরো কোর্সের খরচ তুলনা', summary: 'চার বছরের খরচ যোগ করুন। রিফান্ডের তারিখ, স্কলারশিপ ও ঋণের শর্তও দেখুন।' },
+            { href: '/guides/after-class-12-career-options', title: 'দ্বাদশ শ্রেণির পরে কী পড়বেন', summary: 'আপনার বিষয় অনুযায়ী ডিগ্রি, কোর্সের সময় ও প্রবেশিকা পরীক্ষা দেখুন।' },
         ],
     },
     hi: {
         title: 'प्रवेश काउंसलिंग और परीक्षा गाइड',
-        intro: 'भारतीय प्रवेश काउंसलिंग, चॉइस फिलिंग, कुल कॉलेज शुल्क की तुलना और कक्षा 12 के बाद करियर विकल्पों की व्यावहारिक चेकलिस्ट।',
+        intro: 'पश्चिम बंगाल और भारत के अन्य राज्यों में कॉलेज चुनने के लिए तिथियां, फीस, रैंक और चेकलिस्ट। हर गाइड में स्रोत दिए गए हैं। WBJEE गाइड हिंदी में है, बाकी अंग्रेज़ी में हैं।',
         breadcrumb: 'गाइड',
         readCta: 'गाइड पढ़ें →',
         ctaTitle: 'कोलकाता में व्यक्तिगत मार्गदर्शन चाहिए?',
@@ -49,11 +55,14 @@ const COPY = {
         ctaPrimary: 'काउंसलिंग प्रक्रिया',
         ctaSecondary: 'विश्वविद्यालय देखें',
         guides: [
-            { href: '/guides/wbjee-choice-filling', title: 'WBJEE चॉइस फिलिंग गाइड', summary: 'ओपनिंग/क्लोज़िंग रैंक समझें, WBJEEB सीट मैट्रिक्स जांचें, वार्षिक लागत की तुलना करें और लॉक करने से पहले प्राथमिकताएं जांचें।' },
-            { href: '/guides/neet-counselling', title: 'NEET UG काउंसलिंग गाइड', summary: 'ऑल इंडिया कोटा (MCC) बनाम पश्चिम बंगाल स्टेट कोटा (WBMCC), शुल्क व बॉन्ड जांच और जरूरी दस्तावेज़।' },
-            { href: '/guides/jee-main-josaa-counselling', title: 'JEE Main और JoSAA काउंसलिंग गाइड', summary: 'NIT, IIIT और GFTI प्राथमिकता क्रम, JoSAA व CSAB सूचनाएं और कुल डिग्री लागत की तुलना।' },
-            { href: '/guides/college-fee-comparison', title: 'कॉलेज शुल्क और कुल खर्च तुलना चेकलिस्ट', summary: 'ट्यूशन, हॉस्टल, मेस, रिफंडेबल डिपॉज़िट, छात्रवृत्ति और एजुकेशन लोन की शर्तों की सही तुलना करें।' },
-            { href: '/guides/after-class-12-career-options', title: 'कक्षा 12 के बाद करियर और डिग्री विकल्प', summary: 'इंजीनियरिंग, मेडिकल, मैनेजमेंट, डिज़ाइन और डेटा साइंस के प्रमुख मार्ग व संबंधित प्रवेश परीक्षाएं।' },
+            { href: '/guides/wbjee-choice-filling', title: 'WBJEE चॉइस फिलिंग कैसे करें', summary: '2026 की राउंड तिथियों और असली क्लोज़िंग रैंक के आधार पर कॉलेज सही क्रम में रखें।' },
+            { href: '/guides/engineering-colleges-kolkata', title: 'कोलकाता के इंजीनियरिंग कॉलेज', summary: 'प्रमुख कॉलेजों की फीस, क्लोज़िंग रैंक और प्रवेश के रास्तों की तुलना करें।' },
+            { href: '/guides/wbjee-vs-jee-main', title: 'WBJEE या JEE Main?', summary: 'सिलेबस, अंकन, कॉलेज और काउंसलिंग में दोनों परीक्षाओं का अंतर देखें।' },
+            { href: '/guides/jee-main-josaa-counselling', title: 'JEE Main, JoSAA और CSAB काउंसलिंग', summary: 'राउंड का कार्यक्रम देखें और जानें कि Freeze, Float या Slide कब चुनें।' },
+            { href: '/guides/neet-counselling', title: 'पश्चिम बंगाल में NEET UG काउंसलिंग', summary: 'जानें कि MCC और WBMCC कौन सी सीटें देते हैं, पंजीकरण कब होता है और कौन से दस्तावेज़ चाहिए।' },
+            { href: '/guides/private-mbbs-fees-west-bengal', title: 'पश्चिम बंगाल में निजी MBBS की फीस', summary: '16 निजी मेडिकल कॉलेजों में स्टेट और मैनेजमेंट कोटा की फीस की तुलना करें।' },
+            { href: '/guides/college-fee-comparison', title: 'पूरे कोर्स के खर्च की तुलना', summary: 'चार साल का खर्च जोड़ें। रिफंड की तिथियां, छात्रवृत्ति और लोन की शर्तें भी देखें।' },
+            { href: '/guides/after-class-12-career-options', title: 'कक्षा 12 के बाद क्या पढ़ें', summary: 'अपने विषयों के अनुसार डिग्री, कोर्स की अवधि और प्रवेश परीक्षा देखें।' },
         ],
     },
 };
@@ -73,7 +82,7 @@ export default function GuidesView({ locale = 'en' }) {
                     {c.guides.map((guide) => (
                         <Link
                             key={guide.href}
-                            href={guide.href}
+                            href={localPath(guide.href, locale)}
                             className="surface surface-hover flex flex-col justify-between p-6 transition-colors"
                         >
                             <div>

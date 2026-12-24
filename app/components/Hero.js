@@ -3,23 +3,16 @@ import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-    ArrowRight, CalendarCheck, Search, ShieldCheck, Sparkles, Star,
-    GraduationCap, Target, Clock3, CheckCircle2, TrendingUp,
+    ArrowRight, CalendarCheck, Search, MapPin,
+    Target, Clock3, CheckCircle2, UserRound, Wallet,
 } from 'lucide-react';
-import { CountUp } from './ui';
 import { useLanguage } from '../context/LanguageContext';
 
+// Illustration only. These are not real colleges or predictions.
 const MATCHES = [
-    { name: 'Bharath University', course: 'B.Pharm · Chennai', match: 94, bar: 'bg-[#0B417A] dark:bg-brand-400' },
-    { name: 'Dhanalakshmi Srinivasan', course: 'MBBS · Chennai', match: 88, bar: 'bg-[#16569C] dark:bg-brand-300' },
-    { name: 'Chanakya University', course: 'B.Tech · Bangalore', match: 81, bar: 'bg-[#3B74B8] dark:bg-slate-400' },
-];
-
-const AVATARS = [
-    { initials: 'AR', bg: 'bg-[#0B417A]' },
-    { initials: 'SK', bg: 'bg-[#334155]' },
-    { initials: 'MP', bg: 'bg-[#B45309]' },
-    { initials: 'DV', bg: 'bg-[#0F766E]' },
+    { name: 'Campus A', course: 'B.Tech · Kolkata', match: 94, bar: 'bg-[#0B417A] dark:bg-brand-400' },
+    { name: 'Campus B', course: 'B.Tech · Durgapur', match: 88, bar: 'bg-[#16569C] dark:bg-brand-300' },
+    { name: 'Campus C', course: 'B.Tech · Bangalore', match: 81, bar: 'bg-[#3B74B8] dark:bg-slate-400' },
 ];
 
 function MatchRow({ item }) {
@@ -49,11 +42,11 @@ export default function Hero() {
     const sectionRef = useRef(null);
     const panelRef = useRef(null);
 
-    const STATS = [
-        { value: 2400, suffix: '+', label: t('hero.statCounselled') },
-        { value: 98, suffix: '%', label: t('hero.statConversion') },
-        { value: 120, suffix: '+', label: t('hero.statCampuses') },
-        { value: 14, suffix: t('hero.statYearsSuffix'), label: t('hero.statExperience') },
+    const FACTS = [
+        { value: t('hero.factStudentsValue'), label: t('hero.factStudentsLabel') },
+        { value: t('hero.factOffersValue'), label: t('hero.factOffersLabel') },
+        { value: t('hero.factCampusesValue'), label: t('hero.factCampusesLabel') },
+        { value: t('hero.factYearsValue'), label: t('hero.factYearsLabel') },
     ];
 
     const handleTilt = (e) => {
@@ -93,7 +86,7 @@ export default function Hero() {
                                 {t('hero.badgeOpen')}
                             </span>
                             <span className="chip">
-                                <ShieldCheck size={13} className="text-brand-600 dark:text-brand-400" /> {t('hero.badgeVerified')}
+                                <MapPin size={13} className="text-brand-600 dark:text-brand-400" /> {t('hero.badgeVerified')}
                             </span>
                         </div>
 
@@ -136,25 +129,10 @@ export default function Hero() {
                         </div>
 
                         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                            <div className="flex items-center">
-                                <div className="flex -space-x-2.5">
-                                    {AVATARS.map((a) => (
-                                        <span
-                                            key={a.initials}
-                                            className={`flex h-9 w-9 items-center justify-center rounded-full ${a.bg} ring-2 ring-ink-900 text-[11px] font-bold text-white`}
-                                        >
-                                            {a.initials}
-                                        </span>
-                                    ))}
-                                </div>
-                                <div className="ml-3">
-                                    <div className="flex items-center gap-1 text-amber-500">
-                                        {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={13} className="fill-current" />)}
-                                        <span className="ml-1 text-xs font-semibold text-text">4.9</span>
-                                    </div>
-                                    <p className="text-xs text-text-secondary">{t('hero.socialProof')}</p>
-                                </div>
-                            </div>
+                            <p className="flex items-center gap-2 text-xs text-text-secondary">
+                                <CheckCircle2 size={15} className="text-emerald" />
+                                {t('hero.freeCall')}
+                            </p>
                             <div className="hidden h-8 w-px bg-ink-600 sm:block" />
                             <p className="flex items-center gap-2 text-xs text-text-secondary">
                                 <CheckCircle2 size={15} className="text-emerald" />
@@ -208,10 +186,10 @@ export default function Hero() {
                             {/* Grounded summary callouts */}
                             <div className="pointer-events-none absolute -left-4 -top-7 hidden sm:block">
                                 <div className="surface flex items-center gap-2.5 !rounded-lg px-3.5 py-2 shadow-lift">
-                                    <TrendingUp size={16} className="text-emerald" />
+                                    <Wallet size={16} className="text-emerald" />
                                     <div>
-                                        <p className="font-display text-xs font-bold text-text">{t('hero.offerRateTitle')}</p>
-                                        <p className="text-[10px] text-text-secondary">{t('hero.offerRateSub')}</p>
+                                        <p className="font-display text-xs font-bold text-text">{t('hero.costTitle')}</p>
+                                        <p className="text-[10px] text-text-secondary">{t('hero.costSub')}</p>
                                     </div>
                                 </div>
                             </div>
@@ -219,11 +197,11 @@ export default function Hero() {
                             <div className="pointer-events-none absolute -bottom-7 -right-4 hidden sm:block">
                                 <div className="surface flex items-center gap-2.5 !rounded-lg px-3.5 py-2 shadow-lift">
                                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B417A] dark:bg-brand-500 text-[10px] font-bold text-white">
-                                        RK
+                                        <UserRound size={14} />
                                     </span>
                                     <div>
-                                        <p className="text-xs font-semibold text-text">{t('hero.counsellorName')}</p>
-                                        <p className="text-[10px] text-text-secondary">{t('hero.counsellorRole')}</p>
+                                        <p className="text-xs font-semibold text-text">{t('hero.personTitle')}</p>
+                                        <p className="text-[10px] text-text-secondary">{t('hero.personSub')}</p>
                                     </div>
                                 </div>
                             </div>
@@ -231,18 +209,15 @@ export default function Hero() {
                     </div>
                 </div>
 
-                {/* KPI strip */}
-                <div className="surface mt-16 grid grid-cols-2 divide-y divide-ink-600 md:mt-20 md:grid-cols-4 md:divide-y-0 md:divide-x">
-                    {STATS.map((s) => (
-                        <div key={s.label} className="flex flex-col items-center gap-1 px-4 py-6 text-center">
-                            <p className="font-display text-3xl font-extrabold text-text md:text-4xl">
-                                <CountUp to={s.value} />
-                                <span className="text-gradient-gold">{s.suffix}</span>
-                            </p>
-                            <p className="text-xs uppercase tracking-[0.14em] text-text-secondary">{s.label}</p>
+                {/* Service facts */}
+                <dl className="surface mt-16 grid grid-cols-2 divide-y divide-ink-600 md:mt-20 md:grid-cols-4 md:divide-y-0 md:divide-x">
+                    {FACTS.map((fact) => (
+                        <div key={fact.label} className="flex flex-col-reverse items-center justify-end gap-1 px-4 py-6 text-center">
+                            <dt className="text-xs text-text-secondary">{fact.label}</dt>
+                            <dd className="font-display text-2xl font-extrabold text-text md:text-3xl">{fact.value}</dd>
                         </div>
                     ))}
-                </div>
+                </dl>
             </div>
         </section>
     );

@@ -1,5 +1,6 @@
 import { collection, card } from './search/catalogue';
 import { Organization, WebSite } from './search/StructuredData';
+import { showTestimonials } from './search/site';
 import { translatedMeta } from './search/metadata';
 import React from 'react';
 import Header from './components/Header';
@@ -32,7 +33,7 @@ export default async function Home() {
         <UpcomingExams initial={exams} />
         <CareerOptions initial={courses} />
         <CareerPartners initial={partners} />
-        <Testimonials />
+        {showTestimonials && <Testimonials />}
         <FaqSection />
         <CtaBand />
       </main>

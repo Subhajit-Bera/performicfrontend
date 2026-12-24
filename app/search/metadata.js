@@ -1,5 +1,6 @@
+import { brandedTitle, detailCopy } from './detailCopy';
 import { indexable } from './review';
-import { brand, languages, localPath, site, translated, sections } from './site';
+import { brand, languages, localPath, site, translated } from './site';
 
 export const noIndex = { index: false, follow: true };
 
@@ -11,7 +12,7 @@ export function pageMeta(path, title, description, lang = 'en') {
             [code + '-IN', site + localPath(path, code)]));
         alternates.languages['x-default'] = site + path;
     }
-    const fullTitle = title + ' · PerFormic';
+    const fullTitle = brandedTitle(title);
     const images = [{ url: site + '/opengraph-image', width: 1200, height: 630, alt: 'PerFormic Consultancy Services' }];
     return {
         title: { absolute: fullTitle }, description, alternates,
@@ -43,9 +44,14 @@ const copy = {
         hi: ['कोलकाता में कॉलेज प्रवेश काउंसलिंग', 'PerFormic के काउंसलर आपके अंक, पसंदीदा शहर और बजट के अनुसार कोर्स व कॉलेज की तुलना और आवेदन की योजना बनाने में मदद करते हैं।'],
     },
     '/guides': {
-        en: ['Admission counselling & exam guides', 'Practical, independent planning checklists for Indian entrance counselling, choice filling, degree cost comparison, and post-Class-12 pathways.'],
-        bn: ['ভর্তি কাউন্সেলিং ও প্রবেশিকা পরীক্ষার গাইড', 'ভারতের প্রবেশিকা কাউন্সেলিং, চয়েস ফিলিং, মোট খরচ তুলনা এবং দ্বাদশ শ্রেণির পর ক্যারিয়ার পরিকল্পনার ব্যবহারিক চেকলিস্ট।'],
-        hi: ['प्रवेश काउंसलिंग और परीक्षा गाइड', 'भारतीय प्रवेश काउंसलिंग, चॉइस फिलिंग, कुल कॉलेज शुल्क की तुलना और कक्षा 12 के बाद करियर विकल्पों की व्यावहारिक चेकलिस्ट।'],
+        en: ['Admission counselling & exam guides', 'Guides to WBJEE, JEE Main and NEET counselling, college fees in West Bengal and degree choices after Class 12, with dates, tables and sources.'],
+        bn: ['ভর্তি কাউন্সেলিং ও প্রবেশিকা পরীক্ষার গাইড', 'WBJEE, JEE Main ও NEET কাউন্সেলিং, পশ্চিমবঙ্গের কলেজের খরচ এবং দ্বাদশ শ্রেণির পরে কোর্স বাছাইয়ের গাইড। তারিখ, তালিকা ও তথ্যসূত্র সহ।'],
+        hi: ['प्रवेश काउंसलिंग और परीक्षा गाइड', 'WBJEE, JEE Main और NEET काउंसलिंग, पश्चिम बंगाल के कॉलेजों का खर्च और कक्षा 12 के बाद कोर्स चुनने की गाइड। तिथियों, तालिकाओं और स्रोतों के साथ।'],
+    },
+    '/guides/wbjee-choice-filling': {
+        en: ['WBJEE choice filling: how to build your list', 'Order your WBJEE choices with confidence. See the 2026 round dates, how to read closing ranks, a cost example and what to check before you lock.'],
+        bn: ['WBJEE চয়েস ফিলিং: তালিকা কীভাবে তৈরি করবেন', 'WBJEE চয়েস কোন ক্রমে সাজাবেন জানুন। ২০২৬ সালের রাউন্ডের তারিখ, ক্লোজিং র‍্যাঙ্ক পড়ার নিয়ম, খরচের উদাহরণ ও লক করার আগের চেকলিস্ট দেখুন।'],
+        hi: ['WBJEE चॉइस फिलिंग: अपनी सूची कैसे बनाएं', 'WBJEE के विकल्प सही क्रम में रखें। 2026 की राउंड तिथियां, क्लोज़िंग रैंक पढ़ने का तरीका, खर्च का उदाहरण और लॉक करने से पहले की चेकलिस्ट देखें।'],
     },
 };
 
@@ -55,15 +61,14 @@ export function translatedMeta(path, lang = 'en') {
 
 export function detailMeta(section, data) {
     const item = data?.course ?? data;
-    if (!item) return { title: sections[section], robots: noIndex };
-    const [suffix, fallbackDescription] = {
-        universities: ['Courses, fees and admissions', 'Explore courses, fees and admission information for ' + item.name + (item.location ? ' in ' + item.location : '') + '.'],
-        courses: ['Course overview and colleges', 'Explore ' + item.name + ' and compare universities offering this course in India.'],
-        exams: ['Exam overview and important dates', 'Review ' + item.name + ' exam information, application details, dates and preparation topics.'],
-    }[section];
-    const title = item.seo_title?.trim() || (item.name + ' – ' + suffix);
-    const description = item.seo_description?.trim() || fallbackDescription;
+    const { title, description } = detailCopy(section, item);
     const meta = pageMeta('/' + section + '/' + item.slug, title, description);
-    if (!indexable(section, data)) meta.robots = noIndex;
+    if (!indexable(section, data)) {
+        meta.robots = noIndex;
+    } else {
+        const url = site + '/social/' + section + '/' + item.slug;
+        meta.openGraph.images = [{ url, width: 1200, height: 630, alt: item.name + ' · PerFormic' }];
+        meta.twitter.images = [url];
+    }
     return meta;
 }

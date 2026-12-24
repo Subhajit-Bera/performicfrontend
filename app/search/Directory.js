@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import { collection, validSlug } from './catalogue';
+import { collection, required, validSlug } from './catalogue';
 import { pageMeta, noIndex } from './metadata';
 import { Breadcrumbs } from './StructuredData';
 import { sections } from './site';
@@ -13,13 +13,12 @@ const copy = {
 
 export async function directoryMeta(section) {
     const meta = pageMeta('/' + section, ...copy[section]);
-    if (!(await collection(section))?.length) meta.robots = noIndex;
+    if (!required(await collection(section)).length) meta.robots = noIndex;
     return meta;
 }
 
 export default async function Directory({ section }) {
-    const list = await collection(section);
-    if (!list) throw new Error('Catalogue temporarily unavailable');
+    const list = required(await collection(section));
     const [title, intro] = copy[section];
     return <>
         <Header />

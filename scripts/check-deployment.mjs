@@ -47,6 +47,23 @@ await check('Public API returns JSON', async () => {
     assert.ok(Array.isArray(await response.json()), 'Invalid course data');
 });
 
+await check('Public review fields and exam content checks', async () => {
+    for (const section of ['universities', 'courses', 'exams']) {
+        const response = await request(api + '/' + section);
+        assert.equal(response.status, 200);
+        const rows = await response.json();
+        assert.ok(Array.isArray(rows) && rows.length, 'No public records to verify for ' + section);
+        for (const row of rows) {
+            assert.equal(typeof row.noindex, 'boolean', section + ' is missing the noindex setting');
+            for (const field of ['verified_at', 'next_review_at']) {
+                assert.ok(row[field] === null || /^\d{4}-\d{2}-\d{2}$/.test(row[field]),
+                    section + ' needs calendar dates for ' + field);
+            }
+            if (section === 'exams') assert.equal(typeof row.has_placeholder, 'boolean', 'Exam review flag missing');
+        }
+    }
+});
+
 await check('Browser access to public catalogue', async () => {
     const response = await request(api + '/courses', { headers: { Origin: site } });
     assert.equal(response.status, 200);

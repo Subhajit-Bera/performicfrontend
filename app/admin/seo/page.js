@@ -6,6 +6,9 @@ import {
     CheckCircle2, AlertTriangle, EyeOff, ExternalLink, Edit3, X,
     Search, CalendarCheck, Globe, ShieldCheck,
 } from 'lucide-react';
+import { brandedTitle, detailCopy } from '../../search/detailCopy';
+import { site } from '../../search/site';
+import { todayInIndia } from '../../search/calendar';
 import api from '../../utils/api';
 import { StatCardsSkeleton, TableSkeleton } from '../../components/Skeleton';
 
@@ -27,7 +30,9 @@ const STATUS_OPTIONS = [
 
 const addMonthsIso = (isoDate, months) => {
     const base = new Date(`${isoDate}T00:00:00Z`);
-    base.setUTCMonth(base.getUTCMonth() + months);
+    const day = base.getUTCDate();
+    base.setUTCMonth(base.getUTCMonth() + months + 1, 0);
+    base.setUTCDate(Math.min(day, base.getUTCDate()));
     return base.toISOString().slice(0, 10);
 };
 
@@ -40,6 +45,7 @@ function StatusBadges({ flags }) {
     }
     return (
         <div className="flex flex-wrap gap-1.5">
+            {flags.placeholder && <span className="text-xs font-semibold text-red-600">Replace test content</span>}
             {flags.missingSeo && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                     <AlertTriangle size={11} /> SEO missing
@@ -91,6 +97,7 @@ export default function AdminSeoPage() {
             const params = new URLSearchParams({ section, status });
             if (debouncedSearch) params.set('search', debouncedSearch);
             const res = await api.get(`/admin/seo?${params.toString()}`, { signal });
+            if (signal?.aborted) return;
             setRows(Array.isArray(res.data?.data) ? res.data.data : []);
             setSummary(res.data?.summary || { total: 0, ready: 0, missingSeo: 0, unverified: 0, overdue: 0, noindexed: 0 });
             setApiError('');
@@ -103,7 +110,7 @@ export default function AdminSeoPage() {
                 setApiError(err?.response?.data?.message || 'Failed to load SEO records.');
             }
         } finally {
-            setLoading(false);
+            if (!signal?.aborted) setLoading(false);
         }
     }, [section, status, debouncedSearch]);
 
@@ -128,11 +135,11 @@ export default function AdminSeoPage() {
     };
 
     const handleMarkVerifiedToday = () => {
-        const today = new Date().toISOString().slice(0, 10);
+        const today = todayInIndia();
         setForm((prev) => ({
             ...prev,
             verified_at: today,
-            next_review_at: prev.next_review_at || addMonthsIso(today, 6),
+            next_review_at: prev.next_review_at >= today ? prev.next_review_at : addMonthsIso(today, 6),
         }));
     };
 
@@ -173,9 +180,10 @@ export default function AdminSeoPage() {
         );
     }
 
-    const previewTitle = form.seo_title.trim() || `${editing?.name || ''} · PerFormic`;
-    const previewDesc = form.seo_description.trim() || `Explore verified details, fees, and admissions information for ${editing?.name || ''}.`;
-    const previewUrl = editing ? `https://performic.in/${editing.section}/${editing.slug}` : 'https://performic.in/';
+    const preview = editing && detailCopy(editing.section, { ...editing, ...form });
+    const previewTitle = preview && brandedTitle(preview.title);
+    const previewDesc = preview?.description;
+    const previewUrl = editing && site + '/' + editing.section + '/' + editing.slug;
 
     return (
         <div className="space-y-6">
@@ -425,6 +433,7 @@ export default function AdminSeoPage() {
                                     <input
                                         id="seo-verified-at"
                                         type="date"
+                                        max={todayInIndia()}
                                         value={form.verified_at}
                                         onChange={(e) => setForm((p) => ({ ...p, verified_at: e.target.value }))}
                                         className="mt-1 w-full rounded-lg border border-secondary bg-background px-3 py-2 text-sm text-text focus:border-accent focus:outline-none"
@@ -435,6 +444,7 @@ export default function AdminSeoPage() {
                                     <input
                                         id="seo-next-review"
                                         type="date"
+                                        min={form.verified_at || undefined}
                                         value={form.next_review_at}
                                         onChange={(e) => setForm((p) => ({ ...p, next_review_at: e.target.value }))}
                                         className="mt-1 w-full rounded-lg border border-secondary bg-background px-3 py-2 text-sm text-text focus:border-accent focus:outline-none"

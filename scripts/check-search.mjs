@@ -1,5 +1,7 @@
 // Usage: npm run check:search -- http://localhost:3000
 import { strict as assert } from 'node:assert';
+import { guidePath, guides } from '../app/search/guides.js';
+import { translated } from '../app/search/site.js';
 
 const origin = new URL(process.argv[2] || 'http://localhost:3000').origin;
 const canonicalHost = 'https://performic.in';
@@ -8,6 +10,8 @@ const titles = new Set();
 const descriptions = new Set();
 const links = new Set();
 const reviewHolds = [];
+const references = new Map();
+const detail = /^\/(universities|courses|exams)\//;
 const fetchPath = async path => {
     const url = new URL(path, origin);
     assert.equal(url.origin, origin);
@@ -31,6 +35,9 @@ for (const asset of ['/llms.txt', '/llms-full.txt']) {
     await checked(asset, async () => {
         const res = await fetchPath(asset);
         assert.equal(res.status, 200);
+        assert.match(res.robots, /noindex/i);
+        references.set(asset, new Set([...res.html.matchAll(/\]\((https:\/\/performic\.in\/[^)]*)\)/g)]
+            .map(match => new URL(match[1]).pathname).filter(path => detail.test(path))));
         assert.ok(res.html.includes(canonicalHost), 'Missing canonical host in ' + asset);
     });
 }
@@ -49,8 +56,12 @@ const paths = [...sitemap.html.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, value])
     return url.pathname + url.search;
 });
 assert.equal(new Set(paths).size, paths.length, 'Duplicate sitemap entries');
-for (const path of ['/', '/universities', '/courses', '/exams', '/guides', '/guides/neet-counselling', '/guides/jee-main-josaa-counselling', '/guides/college-fee-comparison', '/guides/after-class-12-career-options', '/hi', '/bn', '/hi/guides', '/bn/guides', '/contact']) {
+for (const path of ['/', '/universities', '/courses', '/exams', ...guides.map(g => guidePath(g.slug)), ...translated.flatMap(path => [path, '/bn' + (path === '/' ? '' : path), '/hi' + (path === '/' ? '' : path)])]) {
     assert.ok(paths.includes(path), 'Missing ' + path);
+}
+for (const [asset, urls] of references) {
+    for (const url of urls) assert.ok(paths.includes(url), asset + ' lists a held or missing page ' + url);
+    if (asset === '/llms-full.txt') assert.deepEqual(urls, new Set(paths.filter(p => detail.test(p))));
 }
 for (const path of paths) {
     await checked(path, async () => {
@@ -76,22 +87,39 @@ for (const path of paths) {
         assert.equal(imgsMissingAlt.length, 0, 'Found image without alt attribute');
         const lang = path.match(/^\/(bn|hi)(?:\/|$)/)?.[1] || 'en';
         assert.ok(html.includes('<html lang="' + lang + '"'), 'Wrong server language');
-        if (lang !== 'en' || ['/', '/about', '/contact', '/admission-counselling-kolkata', '/guides'].includes(path)) {
+        if (lang !== 'en' || translated.includes(path)) {
             for (const alt of ['en-IN', 'bn-IN', 'hi-IN', 'x-default']) {
-                assert.ok(html.toLowerCase().includes('hreflang="' + alt.toLowerCase() + '"'), 'Missing ' + alt);
+                const base = path.replace(/^\/(bn|hi)(?=\/|$)/, '');
+                const prefix = ['en-IN', 'x-default'].includes(alt) ? '' : '/' + alt.slice(0, 2);
+                const href = attr(tag(html, 'link', 'hreflang', alt), 'href');
+                assert.equal(new URL(href).href, canonicalHost + (prefix + (base === '/' ? '' : base) || '/'), 'Wrong ' + alt);
             }
         }
         const structured = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
             .map(m => JSON.parse(m[1]));
         if (path === '/') {
-            assert.ok(structured.some(data => data['@type'] === 'Organization'), 'Missing Organization schema');
+            assert.ok(structured.some(data => data['@type'] === 'LocalBusiness'), 'Missing LocalBusiness schema');
             assert.ok(structured.some(data => data['@type'] === 'WebSite'), 'Missing WebSite schema');
             for (const section of ['universities', 'courses', 'exams']) {
                 assert.ok(html.includes('href="/' + section + '/'), 'Missing ' + section + ' links');
             }
         }
-        if (['/about', '/contact', '/admission-counselling-kolkata', '/guides', '/guides/wbjee-choice-filling', '/guides/neet-counselling', '/guides/jee-main-josaa-counselling', '/guides/college-fee-comparison', '/guides/after-class-12-career-options'].includes(path)) {
-            assert.ok(structured.some(data => data['@type'] === 'Organization'), 'Missing Organization schema');
+        if (/^\/(?:(?:bn|hi)\/)?(about|contact|admission-counselling-kolkata|guides)(\/|$)/.test(path)) {
+            assert.ok(structured.some(data => data['@type'] === 'LocalBusiness'), 'Missing LocalBusiness schema');
+        }
+        if (/\/guides\/[^/]+$/.test(path)) {
+            const article = structured.find(data => data['@type'] === 'Article');
+            assert.ok(article?.dateModified, 'Missing Article schema');
+            const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+            const dates = [article.datePublished, article.dateModified].filter(Boolean);
+            assert.ok(dates.every(date => /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today), 'Invalid or future article date');
+            assert.deepEqual(dates, dates.toSorted(), 'Published after it was modified');
+            if (origin === canonicalHost) assert.ok(article.datePublished, 'Set `published` in app/search/guides.js');
+            assert.equal(article.inLanguage?.slice(0, 2), lang, 'Wrong article language');
+            assert.ok(html.includes('id="sources"'), 'Missing source list');
+        }
+        if (/^\/(universities|top-universities|exams|courses)(\?|$)/.test(path)) {
+            assert.doesNotMatch(html, /<div hidden="" id="S:/, 'List is hidden until JavaScript runs');
         }
         if (/^\/universities\//.test(path)) {
             assert.ok(structured.some(data => data['@type'] === 'CollegeOrUniversity'), 'Missing CollegeOrUniversity schema');
@@ -100,14 +128,25 @@ for (const path of paths) {
             assert.ok(structured.some(data => data['@type'] === 'CollectionPage'), 'Missing CollectionPage schema');
         }
         if (/^\/exams\//.test(path)) {
+            assert.ok(structured.some(row => row['@type'] === 'WebPage' && row.url === canonical));
+            assert.ok(!structured.some(row => row['@type'] === 'Event'), 'Unverified event listing');
             assert.ok(html.includes('id="exam-panel-syllabus"'), 'Exam Syllabus panel missing from SSR HTML');
             assert.ok(html.includes('id="exam-panel-exam-pattern"'), 'Exam Pattern panel missing from SSR HTML');
         }
         if (/^\/universities\//.test(path)) {
-            assert.ok(html.includes('id="uni-panel-placements"'), 'Placements panel missing from SSR HTML');
+            assert.ok(html.includes('id="uni-panel-courses"'), 'Courses panel missing from SSR HTML');
         }
         if (/^\/(universities|exams|courses)\//.test(path)) {
             assert.ok(structured.some(data => data['@type'] === 'BreadcrumbList'), 'Missing breadcrumbs');
+            const card = '/social' + path;
+            assert.equal(attr(tag(html, 'meta', 'property', 'og:image'), 'content'), canonicalHost + card);
+            assert.equal(attr(tag(html, 'meta', 'name', 'twitter:image'), 'content'), canonicalHost + card);
+            const image = await fetch(origin + card, { signal: AbortSignal.timeout(20000) });
+            assert.equal(image.status, 200);
+            assert.match(image.headers.get('content-type') || '', /^image\/png/i);
+            const png = Buffer.from(await image.arrayBuffer());
+            assert.equal(png.readUInt32BE(16), 1200);
+            assert.equal(png.readUInt32BE(20), 630);
         }
     });
 }
@@ -127,6 +166,7 @@ for (const path of links) {
         assert.ok(status >= 200 && status < 400, 'Broken internal link, status ' + status);
         if (/^\/(courses|exams|universities)\//.test(path)) {
             assert.match(robots + tag(html, 'meta', 'name', 'robots'), /noindex/i, 'Indexable detail absent from sitemap');
+            assert.equal((await fetchPath('/social' + path)).status, 404);
             reviewHolds.push(path);
         }
     });

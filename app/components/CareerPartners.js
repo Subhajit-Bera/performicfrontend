@@ -93,13 +93,7 @@ export default function CareerPartners({ initial }) {
                     <Marquee duration={80}>
                         {partners.map((p) => <PartnerTile key={p.id} partner={p} exploreLabel={t('partners.explore')} />)}
                     </Marquee>
-                ) : (
-                    <div className="container mx-auto px-6">
-                        <div className="surface p-8 text-center text-sm text-text-secondary">
-                            {t('partners.refreshingMessage')}
-                        </div>
-                    </div>
-                )}
+                ) : null}
             </Reveal>
 
             <div className="container relative mx-auto mt-12 px-5 sm:px-6">

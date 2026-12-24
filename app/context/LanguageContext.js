@@ -104,7 +104,8 @@ export function LanguageProvider({ children, initialLocale = 'en' }) {
                 }
                 const isInternalWorkspace =
                     pathname?.startsWith('/admin') || pathname?.startsWith('/agent');
-                if (!isInternalWorkspace) {
+                // Visitors who arrive on an inner page from search see its content first.
+                if (!isInternalWorkspace && pathname === '/') {
                     setIsManualLanguageModal(false);
                     setShowLanguageModal(true);
                 }

@@ -1,27 +1,15 @@
-import { indexable } from './search/review';
-import { catalogue, allUniversities, collection, validSlug, PAGE_SIZE } from './search/catalogue';
+import { inventory } from './search/inventory';
+import { collection, validSlug, PAGE_SIZE } from './search/catalogue';
 import { languages, localPath, site, translated } from './search/site';
-import { cityKey, cityMatches } from './search/cities';
+import { cityKey, cityKeys, cityPageReady } from './search/cities';
+import { guidePath, guides, modified } from './search/guides';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap() {
-    const [universities, courses, exams, partners, top] = await Promise.all([
-        allUniversities(), collection('courses'), collection('exams'), collection('partners'),
-        collection('universities/top-by-stream'),
-    ]);
-    if (!universities || !courses || !exams || !partners || !top) {
-        throw new Error('Cannot build the sitemap from an incomplete catalogue');
-    }
-    // Exam summaries omit syllabus and other fields that may still contain draft placeholders.
-    const examDetails = new Map();
-    for (let i = 0; i < exams.length; i += 5) {
-        await Promise.all(exams.slice(i, i + 5).filter(row => validSlug(row.slug)).map(async row => {
-            const { data } = await catalogue('exams/' + row.slug);
-            if (!data?.slug) throw new Error('Incomplete exam inventory');
-            examDetails.set(row.slug, data);
-        }));
-    }
+    const [snapshot, partners] = await Promise.all([inventory(), collection('partners')]);
+    if (!snapshot || !partners) throw new Error('Cannot build the sitemap from an incomplete catalogue');
+    const { universities, directories, eligible } = snapshot;
     const lastModifiedMap = new Map();
     const recordLastMod = (path, row) => {
         const raw = row?.updated_at;
@@ -32,33 +20,37 @@ export default async function sitemap() {
     const paths = new Set(translated.flatMap(path => languages.map(code => localPath(path, code))));
     paths
         .add('/privacy-policy')
-        .add('/terms')
-        .add('/guides/wbjee-choice-filling')
-        .add('/guides/neet-counselling')
-        .add('/guides/jee-main-josaa-counselling')
-        .add('/guides/college-fee-comparison')
-        .add('/guides/after-class-12-career-options');
-    if (top.length) paths.add('/top-universities');
-    for (const [section, rows] of Object.entries({ universities, courses, exams })) {
-        if (rows.length) paths.add('/' + section);
+        .add('/terms');
+    for (const guide of guides) {
+        const path = guidePath(guide.slug);
+        for (const localized of guide.translated ? languages.map(code => localPath(path, code)) : [path]) {
+            paths.add(localized);
+            lastModifiedMap.set(localized, new Date(modified(guide)));
+        }
+    }
+    for (const path of directories) paths.add(path);
+    for (const [section, rows] of Object.entries(eligible)) {
         for (const row of rows) {
-            const item = section === 'exams' ? examDetails.get(row.slug) : row;
-            if (validSlug(row.slug) && indexable(section, item)) {
-                const path = '/' + section + '/' + row.slug;
-                paths.add(path);
-                recordLastMod(path, item);
-            }
+            const path = '/' + section + '/' + row.slug;
+            paths.add(path);
+            recordLastMod(path, row);
         }
     }
     for (let page = 2; page <= Math.ceil(universities.length / PAGE_SIZE); page++) {
         paths.add('/universities?page=' + page);
     }
-    for (const partner of partners) {
-        const city = cityKey(partner.link_city_slug);
-        const stream = cityKey(partner.link_stream_slug);
-        if (!validSlug(city) || !validSlug(stream)) continue;
-        const matches = universities.filter(u => cityMatches(u, city) && u.stream_slugs?.includes(stream));
-        if (matches.length >= 2) paths.add('/colleges/' + city + '/' + stream);
+    const linked = new Set(partners.map(p => cityKey(p.link_city_slug) + '/' + cityKey(p.link_stream_slug)));
+    const groups = new Map();
+    for (const university of universities) {
+        for (const city of cityKeys(university)) {
+            for (const stream of university.stream_slugs ?? []) {
+                const key = city + '/' + stream;
+                groups.set(key, (groups.get(key) ?? 0) + 1);
+            }
+        }
+    }
+    for (const [key, count] of groups) {
+        if (key.split('/').every(validSlug) && cityPageReady(count, linked.has(key))) paths.add('/colleges/' + key);
     }
     return [...paths].map(path => ({
         url: site + path,

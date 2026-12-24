@@ -2,6 +2,7 @@
 import React from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import { ConsentReset } from '../search/Analytics';
 import { useLanguage } from '../context/LanguageContext';
 
 const PolicySection = ({ title, children }) => (
@@ -36,6 +37,11 @@ export default function PrivacyPolicyPage() {
 
                     <PolicySection title={t('legal.p4Title')}>
                         <p>{t('legal.p4Body')}</p>
+                    </PolicySection>
+
+                    <PolicySection title={t('legal.p6Title')}>
+                        <p>{t('legal.p6Body')}</p>
+                        <ConsentReset label={t('legal.p6Change')} />
                     </PolicySection>
 
                     <PolicySection title={t('legal.p5Title')}>

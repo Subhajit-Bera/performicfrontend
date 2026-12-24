@@ -55,9 +55,9 @@ export default function UniversityCard({ university }) {
                             {t('card.admissionOpen', { year: university.admission_year })}
                         </span>
                     )}
-                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md border border-black/10 bg-white/95 px-2 py-0.5 text-xs font-bold text-[#111827] shadow-sm">
+                    {Number(university.rating) > 0 && <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md border border-black/10 bg-white/95 px-2 py-0.5 text-xs font-bold text-[#111827] shadow-sm">
                         <Star size={11} className="fill-[#D97706] text-[#D97706]" /> {university.rating}
-                    </span>
+                    </span>}
                 </div>
 
                 <div className="flex flex-1 flex-col p-4">
@@ -81,14 +81,14 @@ export default function UniversityCard({ university }) {
                         <span className="btn-ghost btn-sm flex-1 !py-1.5 !px-2.5 text-xs whitespace-nowrap justify-center">
                             {t('card.details')} <ArrowUpRight size={13} className="shrink-0" />
                         </span>
-                        <button
+                        {university.admission_open !== false && <button
                             onClick={handleApplyClick}
                             disabled={preparing}
                             className="btn-primary btn-sm flex-1 !py-1.5 !px-2.5 text-xs whitespace-nowrap justify-center disabled:opacity-60"
                         >
                             {preparing ? <Loader2 size={14} className="shrink-0 animate-spin" /> : <BadgeCheck size={14} className="shrink-0" />}
                             <span>{t('card.applyNow')}</span>
-                        </button>
+                        </button>}
                     </div>
                 </div>
             </Link>

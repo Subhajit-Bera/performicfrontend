@@ -12,7 +12,10 @@ const EXAM_COPY = {
     'jee-mains': 'Joint Entrance Examination — the national gateway to NITs, IIITs and GFTIs, held in two sessions a year.',
     neet: 'National Eligibility cum Entrance Test — the single national gate for MBBS, BDS and AYUSH seats.',
     cat: 'Common Admission Test — the IIM gateway for MBA and postgraduate management intake.',
-    mat: 'Management Aptitude Test — accepted by 600+ B-schools across four seasonal cycles.',
+    wbjee: 'West Bengal Joint Entrance Examination, for engineering and pharmacy seats in the state.',
+    bitsat: 'BITS Admission Test, for degree programmes at the BITS campuses in India.',
+    'nid-dat': 'NID Design Aptitude Test, for B.Des and M.Des at the National Institutes of Design.',
+    mat: 'Management Aptitude Test, used by many business schools for MBA and PGDM admission.',
 };
 
 function ExamSkeletonCard() {

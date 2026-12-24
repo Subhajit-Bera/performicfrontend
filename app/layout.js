@@ -2,7 +2,8 @@ import { Inter, Sora, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import Measurement from './search/Measurement';
 import { headers } from 'next/headers';
-import { site } from './search/site';
+import Analytics from './search/Analytics';
+import { site, translated } from './search/site';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -24,7 +25,7 @@ export const metadata = {
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION, other: process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : {} },
   openGraph: {
     title: "PerFormic — Admissions & Career Consultancy",
-    description: "Dedicated counsellors, verified university data and end-to-end application management.",
+    description: "Compare universities, courses and entrance exams, and plan your applications with a PerFormic counsellor.",
     siteName: "PerFormic Consultancy Services",
     type: "website",
   },
@@ -70,7 +71,7 @@ export default async function RootLayout({ children }) {
                 }
                 var storedLang = localStorage.getItem('performic_lang') || readCookie('performic_lang');
                 var basePath = location.pathname.replace(/^\\/(bn|hi)(?=\\/|$)/, '') || '/';
-                var isTranslatedRoute = ['/', '/about', '/contact', '/admission-counselling-kolkata', '/guides'].indexOf(basePath) !== -1;
+                var isTranslatedRoute = ${JSON.stringify(translated)}.indexOf(basePath) !== -1;
                 if (!isTranslatedRoute && document.documentElement.lang === 'en' && ['en', 'bn', 'hi'].includes(storedLang)) {
                   document.documentElement.lang = storedLang;
                 }
@@ -84,6 +85,7 @@ export default async function RootLayout({ children }) {
           <LanguageProvider initialLocale={locale}>
             <AuthProvider>
               <Measurement />
+              <Analytics />
               {children}
               <LanguageSelectorModal />
               <Toaster

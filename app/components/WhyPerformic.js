@@ -6,7 +6,7 @@ import {
     ShieldCheck, Wallet, CalendarClock, Users, FileSearch, ArrowRight,
     PhoneCall, ListChecks, Send, BadgeCheck,
 } from 'lucide-react';
-import { SectionHeading, Reveal, CountUp } from './ui';
+import { SectionHeading, Reveal } from './ui';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function WhyPerformic() {
@@ -18,7 +18,7 @@ export default function WhyPerformic() {
             title: t('why.v1Title'),
             body: t('why.v1Body'),
             span: 'lg:col-span-2 lg:row-span-2',
-            stat: { value: 120, suffix: '+', label: t('why.v1StatLabel') },
+            tags: [t('why.v1TagFees'), t('why.v1TagCutoffs'), t('why.v1TagPlacements')],
         },
         {
             icon: Wallet,
@@ -74,20 +74,13 @@ export default function WhyPerformic() {
                             </span>
                             <h3 className="mt-5 font-display text-lg font-bold text-text">{v.title}</h3>
                             <p className="mt-2 text-sm leading-relaxed text-text-secondary">{v.body}</p>
-                            {v.stat && (
-                                <div className="mt-auto pt-8">
-                                    <p className="font-display text-5xl font-extrabold text-text">
-                                        <CountUp to={v.stat.value} />
-                                        <span className="text-gradient-gold">{v.stat.suffix}</span>
-                                    </p>
-                                    <p className="mt-1 text-xs uppercase tracking-[0.16em] text-text-secondary">{v.stat.label}</p>
-                                    <div className="mt-6 grid grid-cols-3 gap-2">
-                                        {[t('why.v1TagFees'), t('why.v1TagCutoffs'), t('why.v1TagPlacements')].map((label) => (
-                                            <span key={label} className="rounded-md border border-ink-600 bg-ink-700/70 px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-wide text-text-secondary">
-                                                {label}
-                                            </span>
-                                        ))}
-                                    </div>
+                            {v.tags && (
+                                <div className="mt-auto grid grid-cols-3 gap-2 pt-8">
+                                    {v.tags.map((label) => (
+                                        <span key={label} className="rounded-md border border-ink-600 bg-ink-700/70 px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-wide text-text-secondary">
+                                            {label}
+                                        </span>
+                                    ))}
                                 </div>
                             )}
                         </motion.div>

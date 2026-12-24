@@ -4,8 +4,8 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { useLanguage } from '../context/LanguageContext';
 
-const PolicySection = ({ title, children }) => (
-    <section className="mb-8">
+const PolicySection = ({ title, id, children }) => (
+    <section id={id} className="mb-8 scroll-mt-28">
         <h2 className="text-2xl font-bold mb-3">{title}</h2>
         <div className="space-y-3 text-text-secondary leading-relaxed">{children}</div>
     </section>
@@ -39,6 +39,11 @@ export default function TermsAndConditionsPage() {
 
                     <PolicySection title={t('legal.t5Title')}>
                         <p>{t('legal.t5Body')}</p>
+                    </PolicySection>
+
+                    <PolicySection title={t('legal.t6Title')} id="refunds">
+                        <p>{t('legal.t6Body1')}</p>
+                        <p>{t('legal.t6Body2')}</p>
                     </PolicySection>
                 </div>
             </main>

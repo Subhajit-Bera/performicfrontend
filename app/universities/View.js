@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import Header from '../components/Header';
@@ -36,7 +36,8 @@ const toSlug = (value = '') =>
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-+|-+$)/g, '');
 
-// A new component to handle the logic, wrapped in Suspense
+// The page is rendered per request, so the list needs no Suspense boundary. React
+// hides large suspended content until JavaScript runs, which some crawlers never do.
 const UniversityFilterComponent = ({ initial, initialStreams, page }) => {
     const { t, translateLabel } = useLanguage();
     const searchParams = useSearchParams();
@@ -350,6 +351,7 @@ const UniversityFilterComponent = ({ initial, initialStreams, page }) => {
                             </p>
                         </div>
 
+                        <h2 className="sr-only">{t('nav.allUniversities')}</h2>
                         <div className={`mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 transition-opacity duration-150 ${isRefreshing ? 'opacity-60' : 'opacity-100'}`}>
                             {universities.length > 0 ? (
                                 universities.map((uni) => <UniversityCard key={uni.id} university={uni} />)
@@ -420,20 +422,8 @@ export default function UniversitiesPage(props) {
     return (
         <>
             <Header />
-            <main className="pt-24 min-h-screen bg-background">
-                <Suspense fallback={
-                    <div className="container mx-auto px-5 py-14 sm:px-6 md:py-20 space-y-8 animate-pulse">
-                        <div className="space-y-4">
-                            <div className="h-6 w-36 rounded bg-ink-700" />
-                            <div className="h-10 w-80 max-w-full rounded bg-ink-700" />
-                            <div className="h-4 w-96 max-w-full rounded bg-ink-700/70" />
-                        </div>
-                        <div className="surface h-20 w-full" />
-                        <GridCardsSkeleton count={PAGE_SIZE} />
-                    </div>
-                }>
-                    <UniversityFilterComponent {...props} />
-                </Suspense>
+            <main id="main-content" className="pt-24 min-h-screen bg-background">
+                <UniversityFilterComponent {...props} />
             </main>
             <Footer />
         </>

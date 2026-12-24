@@ -9,6 +9,8 @@
     "lint": "eslint",
     "check:lighthouse": "npx --yes --package=@lhci/cli@0.18.0 lhci autorun --config=.lighthouserc.cjs",
     "check:search": "node scripts/check-search.mjs",
+    "check:outage": "node scripts/check-outage.mjs",
+    "indexnow": "node scripts/submit-indexnow.mjs",
     "check:deployment": "node scripts/check-deployment.mjs"
   },
   "dependencies": {

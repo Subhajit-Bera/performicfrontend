@@ -123,6 +123,10 @@ export default function UniversityDetailPage({ initial, children }) {
     if (error) return <div className="min-h-screen flex items-center justify-center bg-background">{error}</div>;
     if (!university) return null;
 
+    const canApply = university.admission_open !== false;
+    const placements = university.placements ?? {};
+    const hasPlacements = Boolean(placements.highest_package || placements.average_package || placements.top_recruiters?.some(Boolean));
+
     return (
         <>
             <Header />
@@ -130,7 +134,9 @@ export default function UniversityDetailPage({ initial, children }) {
                 <div className="container mx-auto px-4 py-8">
                     {/* --- Header Section --- */}
                     <div className="relative w-full h-64 md:h-80 rounded-xl overflow-hidden mb-8">
-                        <Image sizes="100vw" src={university.image_url} alt={university.name} fill unoptimized={isR2AssetUrl(university.image_url)} style={{ objectFit: 'cover' }} priority />
+                        {university.image_url
+                            ? <Image sizes="100vw" src={university.image_url} alt={university.name} fill unoptimized={isR2AssetUrl(university.image_url)} style={{ objectFit: 'cover' }} priority />
+                            : <div className="absolute inset-0 bg-[#0B417A]" />}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
                         
                         {university.admission_open && (
@@ -144,18 +150,18 @@ export default function UniversityDetailPage({ initial, children }) {
                             <p className="flex items-center gap-2 mt-2 text-sm sm:text-base text-white/90"><MapPin size={18} /> {university.location}</p>
                         </div>
                         
-                        <div className="absolute top-4 right-4 hidden md:block">
+                        {canApply && <div className="absolute top-4 right-4 hidden md:block">
                              <button onClick={handleApplyClick} disabled={preparing} className="btn-primary btn-lg shadow-sm disabled:opacity-60">
                                 {preparing ? t('uniDetail.checkingCourses') : t('uniDetail.applyNow')}
                             </button>
-                        </div>
+                        </div>}
                     </div>
                      {/* Mobile Apply Button */}
-                    <div className="md:hidden mb-8 flex justify-center">
+                    {canApply && <div className="md:hidden mb-8 flex justify-center">
                         <button onClick={handleApplyClick} disabled={preparing} className="btn-primary btn-md w-full disabled:opacity-60">
                             {preparing ? t('uniDetail.checkingCourses') : t('uniDetail.applyNow')}
                         </button>
-                    </div>
+                    </div>}
 
                     {/* --- Main Content Grid --- */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -168,10 +174,10 @@ export default function UniversityDetailPage({ initial, children }) {
                             <div className="surface p-6">
                                 <h2 className="text-2xl font-bold mb-6">{t('uniDetail.detailsTitle')}</h2>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-8">
-                                    <DetailItem icon={<Award size={22} className="text-accent" />} label={t('uniDetail.establishedYear')} value={university.details?.established_year || 'N/A'} />
-                                    <DetailItem icon={<Building size={22} className="text-accent" />} label={t('uniDetail.universityType')} value={university.details?.university_type || 'N/A'} />
-                                    <DetailItem icon={<CheckCircle size={22} className="text-accent" />} label={t('uniDetail.accreditedBy')} value={university.details?.accredited_by || 'N/A'} />
-                                    <DetailItem icon={<Ruler size={22} className="text-accent" />} label={t('uniDetail.campusSize')} value={university.details?.campus_size_acres ? t('uniDetail.acres', { count: university.details.campus_size_acres }) : 'N/A'} />
+                                    {university.details?.established_year && <DetailItem icon={<Award size={22} className="text-accent" />} label={t('uniDetail.establishedYear')} value={university.details?.established_year} />}
+                                    {university.details?.university_type && <DetailItem icon={<Building size={22} className="text-accent" />} label={t('uniDetail.universityType')} value={university.details?.university_type} />}
+                                    {university.details?.accredited_by && <DetailItem icon={<CheckCircle size={22} className="text-accent" />} label={t('uniDetail.accreditedBy')} value={university.details?.accredited_by} />}
+                                    {university.details?.campus_size_acres && <DetailItem icon={<Ruler size={22} className="text-accent" />} label={t('uniDetail.campusSize')} value={t('uniDetail.acres', { count: university.details.campus_size_acres })} />}
                                 </div>
                             </div>
                             
@@ -188,7 +194,7 @@ export default function UniversityDetailPage({ initial, children }) {
                                     >
                                         <BookOpen className="inline-block mr-2" size={18} /> {t('uniDetail.tabCourses')}
                                     </button>
-                                    <button
+                                    {hasPlacements && <button
                                         id="uni-tab-placements"
                                         type="button"
                                         role="tab"
@@ -198,13 +204,13 @@ export default function UniversityDetailPage({ initial, children }) {
                                         className={`py-3.5 px-5 sm:px-6 text-sm sm:text-base font-semibold whitespace-nowrap transition-colors ${activeTab === 'Placements' ? 'text-accent border-b-2 border-accent' : 'text-text-secondary hover:text-text'}`}
                                     >
                                         <Briefcase className="inline-block mr-2" size={18} /> {t('uniDetail.tabPlacements')}
-                                    </button>
+                                    </button>}
                                 </div>
                                 <div className="p-4 sm:p-6">
                                     <div id="uni-panel-courses" role="tabpanel" aria-labelledby="uni-tab-courses" hidden={activeTab !== 'Courses'}>
                                         <CoursesTable rows={buildCourseRows(university)} t={t} />
                                     </div>
-                                    <div id="uni-panel-placements" role="tabpanel" aria-labelledby="uni-tab-placements" hidden={activeTab !== 'Placements'}>
+                                    {hasPlacements && <div id="uni-panel-placements" role="tabpanel" aria-labelledby="uni-tab-placements" hidden={activeTab !== 'Placements'}>
                                         <div className="space-y-4">
                                             <h3 className="text-xl font-bold">{t('uniDetail.placementTitle')}</h3>
                                             <p><strong>{t('uniDetail.highestPackage')}</strong> <span className="text-text-secondary">{university.placements?.highest_package || 'N/A'}</span></p>
@@ -222,7 +228,7 @@ export default function UniversityDetailPage({ initial, children }) {
                                                 )}
                                             </div>
                                         </div>
-                                    </div>
+                                    </div>}
                                 </div>
                             </div>
 
@@ -254,16 +260,16 @@ export default function UniversityDetailPage({ initial, children }) {
                                     </div>
                                 </div>
                             </div>
-                           <div className="surface p-6">
+                            {university.facilities?.length > 0 && <div className="surface p-6">
                                 <h3 className="text-xl font-bold mb-4"><Sparkles size={20} className="inline-block mr-2 text-accent" /> {t('uniDetail.facilitiesTitle')}</h3>
                                 <ul className="space-y-2">
-                                    {university.facilities && university.facilities.map(facility => (
+                                    {university.facilities.map(facility => (
                                         <li key={facility} className="flex items-center gap-2 text-text-secondary text-sm">
                                             <CheckCircle size={16} className="text-accent" /> {facility}
                                         </li>
                                     ))}
                                 </ul>
-                            </div>
+                            </div>}
                         </div>
                     </div>
                     {children}

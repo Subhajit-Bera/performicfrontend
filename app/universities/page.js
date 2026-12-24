@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
-import { card, collection, universityPage } from '../search/catalogue';
+import { card, collection, required, universityPage } from '../search/catalogue';
 import { pageMeta, noIndex } from '../search/metadata';
+import { Breadcrumbs } from '../search/StructuredData';
 import View from './View';
 
 function options(query) {
@@ -20,19 +21,24 @@ function options(query) {
 
 export async function generateMetadata({ searchParams }) {
     const params = options(await searchParams);
-    if (Object.keys(params).length > 1 || !(await universityPage(params))?.data.length) {
+    if (Object.keys(params).length > 1 || !required(await universityPage(params)).data.length) {
         return { title: 'University search results', robots: noIndex };
     }
     const first = params.page === '1';
     return pageMeta('/universities' + (first ? '' : '?page=' + params.page),
         'Universities in India' + (first ? '' : ' – Page ' + params.page),
-        'Find universities by name, city, state or stream. Compare courses, fees and admission options.');
+        'Find universities by name, city, state or stream. Compare courses, fees and admission options.' +
+        (first ? '' : ' Page ' + params.page + ' of the university directory.'));
 }
 
 export default async function Page({ searchParams }) {
     const params = options(await searchParams);
     const [initial, streams] = await Promise.all([universityPage(params), collection('streams')]);
-    if (initial && Number(params.page) > Math.max(1, initial.meta.totalPages)) notFound();
-    return <View key={JSON.stringify(params)} page={Number(params.page)} initialStreams={streams}
-        initial={initial && { data: initial.data.map(card), meta: initial.meta }} />;
+    required(initial);
+    if (Number(params.page) > Math.max(1, initial.meta.totalPages)) notFound();
+    return <>
+        <Breadcrumbs items={[['Universities', '/universities']]} />
+        <View key={JSON.stringify(params)} page={Number(params.page)} initialStreams={streams}
+            initial={{ data: initial.data.map(card), meta: initial.meta }} />
+    </>;
 }

@@ -219,6 +219,7 @@ export default function Header() {
             </div>
             <Link href={localized("/#exams")} className={navClass('/#exams')}>{t('nav.exams')}<Underline active={isActive('/#exams')} /></Link>
             <Link href={localized("/#careers")} className={navClass('/#careers')}>{t('nav.careers')}<Underline active={isActive('/#careers')} /></Link>
+            <Link href={localized("/guides")} className={navClass('/guides')}>{t('nav.guides')}<Underline active={isActive('/guides')} /></Link>
             <Link href={localized("/contact")} className={navClass('/contact')}>{t('nav.contact')}<Underline active={isActive('/contact')} /></Link>
             {isAuthenticated && user?.role === 'admin' && (
                 <Link href="/admin" className={`${navClass('/admin')} flex items-center gap-1.5`}>
@@ -325,6 +326,7 @@ export default function Header() {
                                         { href: '/', label: t('nav.home') },
                                         { href: '/#exams', label: t('nav.exams') },
                                         { href: '/#careers', label: t('nav.careerOptions') },
+                                        { href: '/guides', label: t('nav.guides') },
                                         { href: '/#partners', label: t('nav.partnerCampuses') },
                                         { href: '/#faq', label: t('nav.faq') },
                                         { href: '/contact', label: t('nav.contact') },

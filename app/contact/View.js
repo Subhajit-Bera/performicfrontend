@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { motion } from 'framer-motion';
-import { Phone, Mail, MapPin, Loader2 } from 'lucide-react';
+import { Phone, Clock, Mail, MapPin, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '../context/LanguageContext';
 import api from '../utils/api';
@@ -81,11 +81,12 @@ export default function ContactUsPage() {
                                     <a href="tel:+918207283226" className="flex items-center gap-3 hover:text-accent"><Phone size={18} /> +91 82072 83226</a>
                                     <a href="mailto:performic45@gmail.com" className="flex items-center gap-3 hover:text-accent"><Mail size={18} /> performic45@gmail.com</a>
                                     <p className="flex items-start gap-3"><MapPin size={18} className="mt-1" /> {t('contact.address')}</p>
+                                    <p className="flex items-start gap-3"><Clock size={18} className="mt-1" /> {t('contact.hours')}</p>
                                 </div>
                             </div>
                             <div className="rounded-xl overflow-hidden border border-secondary">
                                 <iframe
-                                    title="Map showing the Performic office at 2/1 Russel St, Park Street area, Kolkata"
+                                    title="Map showing the PerFormic office at 2/1 Russel St, Park Street area, Kolkata"
                                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3684.331490288806!2d88.3503382759367!3d22.566637833075677!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a02770252516625%3A0x33b33b72c676ef5c!2s2%2F1%2C%20Russel%20St%2C%20Park%20Street%20area%2C%20Kolkata%2C%20West%20Bengal%20700071!5e0!3m2!1sen!2sin!4v1726487965902!5m2!1sen!2sin"
                                     width="100%"
                                     height="300"

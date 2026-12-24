@@ -24,6 +24,17 @@ const ICONS = {
     "Cut Off": <BarChart2 size={16} className="shrink-0" />,
 };
 
+const FIELDS = {
+    Info: 'info',
+    "Application Form": 'application_form',
+    "Important Dates": 'important_dates',
+    Syllabus: 'syllabus',
+    "Exam Pattern": 'exam_pattern',
+    "Admit Card": 'admit_card_details',
+    Result: 'result_details',
+    "Cut Off": 'cutoff_details',
+};
+
 const parseMaybeJson = (raw) => {
     if (raw === null || raw === undefined) return null;
     if (typeof raw !== 'string') return raw;
@@ -58,6 +69,13 @@ const formatCellValue = (val) => {
     return String(val).trim();
 };
 
+const hasContent = (raw) => {
+    const value = parseMaybeJson(raw);
+    if (Array.isArray(value)) return value.some(hasContent);
+    if (value && typeof value === 'object') return Object.values(value).some(hasContent);
+    return value !== null && String(value).trim() !== '';
+};
+
 const EmptyTabState = ({ title, message }) => (
     <div className="rounded-xl border border-dashed border-ink-600 bg-ink-700/35 p-6 text-center">
         <p className="font-display text-base font-bold text-text">{title}</p>
@@ -65,7 +83,7 @@ const EmptyTabState = ({ title, message }) => (
     </div>
 );
 
-const InfoGrid = ({ data, title, emptyMessage = 'Details for this section are being updated for the current cycle.' }) => {
+const InfoGrid = ({ data, title, emptyMessage = 'Details for this section are being updated.' }) => {
     const parsed = parseMaybeJson(data);
 
     if (typeof parsed === 'string') {
@@ -118,7 +136,7 @@ const SyllabusSection = ({ rawSyllabus, examName }) => {
     const parsed = parseMaybeJson(rawSyllabus);
 
     if (!parsed) {
-        return <EmptyTabState title={`${examName} Syllabus`} message="Syllabus topics for this exam are being updated for the 2026 cycle." />;
+        return <EmptyTabState title={`${examName} Syllabus`} message="Syllabus topics for this exam are being updated." />;
     }
 
     if (typeof parsed === 'string') {
@@ -137,7 +155,7 @@ const SyllabusSection = ({ rawSyllabus, examName }) => {
                 </ul>
             </div>
         ) : (
-            <EmptyTabState title={`${examName} Syllabus`} message="Syllabus topics for this exam are being updated for the 2026 cycle." />
+            <EmptyTabState title={`${examName} Syllabus`} message="Syllabus topics for this exam are being updated." />
         );
     }
 
@@ -225,7 +243,7 @@ export default function ExamDetailPage({ initial, children }) {
     const [exam, setExam] = useState(initial);
     const [loading, setLoading] = useState(!initial);
     const [error, setError] = useState(null);
-    const [activeTab, setActiveTab] = useState(TABS[0]);
+    const [chosenTab, setActiveTab] = useState(TABS[0]);
     const [isMobileDropdownOpen, setIsMobileDropdownOpen] = useState(false);
     const { slug } = useParams();
 
@@ -358,7 +376,7 @@ export default function ExamDetailPage({ initial, children }) {
                             {t('examDetail.notFoundBody')}
                         </p>
                         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                            <Link href="/#exams" className="btn-primary btn-sm">{t('examDetail.backToExams')}</Link>
+                            <Link href="/exams" className="btn-primary btn-sm">{t('examDetail.backToExams')}</Link>
                             <Link href="/universities" className="btn-ghost btn-sm">{t('examDetail.browseUniversities')}</Link>
                         </div>
                     </div>
@@ -367,6 +385,10 @@ export default function ExamDetailPage({ initial, children }) {
             </>
         );
     }
+
+    // Empty sections would only repeat "being updated", so leave them out.
+    const tabs = TABS.filter((tab) => hasContent(exam[FIELDS[tab]]));
+    const activeTab = tabs.includes(chosenTab) ? chosenTab : tabs[0];
 
     const tabLabel = (tab) => {
         switch (tab) {
@@ -389,7 +411,7 @@ export default function ExamDetailPage({ initial, children }) {
                 <div className="container mx-auto px-4 sm:px-6 py-8 md:py-12">
                     <div className="mb-8 min-w-0">
                         <Link
-                            href="/#exams"
+                            href="/exams"
                             className="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text transition-colors mb-4"
                         >
                             <ArrowLeft size={16} /> {t('examDetail.backToExams')}
@@ -403,7 +425,7 @@ export default function ExamDetailPage({ initial, children }) {
                         <div className="mt-4 flex flex-wrap items-center gap-2.5">
                             {exam.exam_level && <span className="chip whitespace-nowrap">{exam.exam_level}</span>}
                             {exam.exam_date && (
-                                <span className="chip whitespace-nowrap text-[#C2590F] dark:text-amber-400">
+                                <span className="chip whitespace-nowrap text-[#A04709] dark:text-amber-400">
                                     <CalendarDays size={13} className="shrink-0" /> {exam.exam_date}
                                 </span>
                             )}
@@ -427,7 +449,7 @@ export default function ExamDetailPage({ initial, children }) {
                         {isMobileDropdownOpen && (
                             <div className="surface !rounded-t-none border-t-0 overflow-hidden">
                                 <nav className="flex flex-col divide-y divide-ink-600/60" aria-label="Exam sections">
-                                    {TABS.map((tab) => (
+                                    {tabs.map((tab) => (
                                         <button
                                             key={tab}
                                             type="button"
@@ -455,7 +477,7 @@ export default function ExamDetailPage({ initial, children }) {
                         <div className="hidden lg:block lg:col-span-1 min-w-0">
                             <div className="surface p-3.5 sticky top-28 space-y-4">
                                 <nav className="flex flex-col space-y-1" role="tablist" aria-orientation="vertical" aria-label="Exam sections">
-                                    {TABS.map((tab) => {
+                                    {tabs.map((tab) => {
                                         const tabId = `exam-tab-${tab.toLowerCase().replace(/\s+/g, '-')}`;
                                         const panelId = `exam-panel-${tab.toLowerCase().replace(/\s+/g, '-')}`;
                                         return (
@@ -490,7 +512,8 @@ export default function ExamDetailPage({ initial, children }) {
                         {/* Content Area — render every tab panel in SSR HTML so crawlers and AI readers can access all exam sections */}
                         <div className="lg:col-span-3 min-w-0">
                             <div className="surface min-w-0 overflow-hidden p-5 sm:p-6 md:p-8">
-                                {TABS.map((tab) => {
+                                {tabs.length === 0 && <p className="text-text-secondary">{t('examDetail.pending')}</p>}
+                                {tabs.map((tab) => {
                                     const slugId = tab.toLowerCase().replace(/\s+/g, '-');
                                     return (
                                         <div
