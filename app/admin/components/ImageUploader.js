@@ -5,6 +5,11 @@ import { toast } from 'sonner';
 import api from '../../utils/api';
 import { validateImageFile, UPLOAD_RULES } from '../../utils/media';
 
+// Sending many photos on a slow connection takes longer than the usual one-minute limit.
+const UPLOAD_TIMEOUT_MS = 5 * 60 * 1000;
+// Keeps one request below the 100 MB that Cloudflare accepts.
+const MAX_PHOTOS_PER_UPLOAD = 12;
+
 export function SingleImageUploader({
     label,
     category,
@@ -36,6 +41,7 @@ export function SingleImageUploader({
         setProgress(0);
         try {
             const { data } = await api.post('/admin/uploads', formData, {
+                timeout: UPLOAD_TIMEOUT_MS,
                 onUploadProgress: (evt) => {
                     if (evt.total) setProgress(Math.round((evt.loaded / evt.total) * 100));
                 },
@@ -206,6 +212,11 @@ export function GalleryUploader({
             toast.error(`Maximum of ${maxPhotos} gallery photos reached.`);
             return;
         }
+        if (Math.min(incoming.length, remaining) > MAX_PHOTOS_PER_UPLOAD) {
+            toast.error(`Please add at most ${MAX_PHOTOS_PER_UPLOAD} photos at a time.`);
+            if (inputRef.current) inputRef.current.value = '';
+            return;
+        }
         const selected = incoming.slice(0, remaining);
         for (const file of selected) {
             const err = validateImageFile(file, 'university-gallery');
@@ -223,6 +234,7 @@ export function GalleryUploader({
         setProgress(0);
         try {
             const { data } = await api.post('/admin/uploads', formData, {
+                timeout: UPLOAD_TIMEOUT_MS,
                 onUploadProgress: (evt) => {
                     if (evt.total) setProgress(Math.round((evt.loaded / evt.total) * 100));
                 },
@@ -319,7 +331,7 @@ export function GalleryUploader({
                             Drag &amp; drop one or multiple campus photos
                         </p>
                         <p className="mt-1 text-xs text-text-secondary">
-                            JPEG, PNG, or WebP · Max 5 MB each · Up to {maxPhotos} photos ({photos.length} added)
+                            JPEG, PNG, or WebP · Max 5 MB each · {MAX_PHOTOS_PER_UPLOAD} at a time · Up to {maxPhotos} photos ({photos.length} added)
                         </p>
                     </>
                 )}

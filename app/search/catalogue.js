@@ -9,9 +9,17 @@ const origin = (process.env.CATALOGUE_API_URL || process.env.NEXT_PUBLIC_API_URL
 export const validSlug = value => typeof value === 'string' &&
     /^[a-z0-9][a-z0-9_-]{0,254}$/i.test(value);
 
+// Lets the API tell this server apart from visitors, whose requests are rate limited.
+// The API accepts the secret only from its own machine, so it is never sent to another one.
+const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(origin);
+const headers = local && process.env.INTERNAL_SSR_SECRET
+    ? { 'X-Internal-SSR-Secret': process.env.INTERNAL_SSR_SECRET }
+    : undefined;
+
 export const catalogue = cache(async (path) => {
     try {
         const response = await fetch(origin + '/' + path, {
+            headers,
             next: { revalidate: 120 },
             signal: AbortSignal.timeout(10000),
         });

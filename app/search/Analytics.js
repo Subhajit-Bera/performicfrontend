@@ -6,7 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 
 const ID = process.env.NEXT_PUBLIC_GA_ID;
 const KEY = 'performic_statistics';
-const PRIVATE = /^\/(admin|agent|auth|profile|login|register)(\/|$)/;
+const PRIVATE = /^\/(admin|agent|auth|profile|login|register|forgot-password)(\/|$)/;
 
 const readChoice = () => {
     try { return localStorage.getItem(KEY); } catch { return null; }

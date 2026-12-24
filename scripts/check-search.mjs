@@ -65,7 +65,7 @@ for (const [asset, urls] of references) {
 }
 for (const path of paths) {
     await checked(path, async () => {
-        assert.doesNotMatch(path, /^\/(profile|agent|admin|auth|book-appointment|register|login)\b/);
+        assert.doesNotMatch(path, /^\/(profile|agent|admin|auth|book-appointment|register|login|forgot-password)\b/);
         const { html, status, robots } = await fetchPath(path);
         assert.equal(status, 200);
         for (const [, path] of html.matchAll(/<a\b[^>]*\bhref="(\/(?!\/)[^"]*)"/gi)) {
@@ -150,7 +150,7 @@ for (const path of paths) {
         }
     });
 }
-for (const path of ['/login', '/register', '/auth/callback', '/admin', '/profile', '/agent', '/book-appointment', '/universities?search=example']) {
+for (const path of ['/login', '/register', '/forgot-password', '/auth/callback', '/admin', '/profile', '/agent', '/book-appointment', '/universities?search=example']) {
     await checked(path, async () => {
         const { html, robots } = await fetchPath(path);
         assert.match(robots + tag(html, 'meta', 'name', 'robots'), /noindex/i);

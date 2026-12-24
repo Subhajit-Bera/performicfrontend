@@ -7,7 +7,7 @@ import { measure } from './events';
 export default function Measurement() {
     const path = usePathname();
     useEffect(() => {
-        if (/^\/(admin|agent|auth|profile|login|register)(\/|$)/.test(path)) return;
+        if (/^\/(admin|agent|auth|profile|login|register|forgot-password)(\/|$)/.test(path)) return;
         if (/^(\/(bn|hi))?\/admission-counselling-kolkata$/.test(path)) measure('counselling_view');
         const click = event => {
             const link = event.target.closest?.('a');

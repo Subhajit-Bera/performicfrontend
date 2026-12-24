@@ -101,6 +101,8 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { resolveBaseUrl } from '../utils/api';
 import CompleteProfileModal from '../components/CompleteProfileModal';
+import EmailCodeFields from '../components/EmailCodeFields';
+import { authErrorMessage, errorCode, usePendingCode } from '../utils/emailCode';
 
 const GoogleButton = ({ label }) => (
     <a href={`${resolveBaseUrl()}/auth/google`} className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-secondary hover:bg-secondary/70 rounded-lg transition-colors">
@@ -118,6 +120,8 @@ export default function RegisterPage() {
     const { login, isAuthenticated } = useAuth();
     const router = useRouter();
     const [showProfileModal, setShowProfileModal] = useState(false);
+    const { pending, start, clear } = usePendingCode('performic_signup');
+    const [code, setCode] = useState('');
     
     useEffect(() => {
         if (!isAuthenticated) return undefined;
@@ -135,16 +139,78 @@ export default function RegisterPage() {
         }
         try {
             const { data } = await api.post('/auth/register', { fullName, email, password });
-            login(data);
+            start(email, data);
+            setPassword('');
         } catch (error) {
-            toast.error(error.response?.data?.message || t('auth.registerFailed'));
+            toast.error(authErrorMessage(error, t, 'auth.registerFailed'));
         } finally {
             setLoading(false);
         }
     };
+
+    const backToForm = () => {
+        clear();
+        setCode('');
+    };
+
+    const runCodeStep = async (work) => {
+        setLoading(true);
+        try {
+            await work();
+        } catch (error) {
+            // These two cannot be solved by entering another code.
+            if (error.response?.status === 409 || errorCode(error) === 'SIGNUP_EXPIRED') backToForm();
+            toast.error(authErrorMessage(error, t, 'auth.registerFailed'));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleVerify = (e) => {
+        e.preventDefault();
+        if (code.length !== 6) {
+            toast.error(t('auth.codeLengthError'));
+            return;
+        }
+        runCodeStep(async () => {
+            const { data } = await api.post('/auth/verify-otp', { requestToken: pending.requestToken, code });
+            clear();
+            login(data);
+        });
+    };
+
+    const handleResend = () => runCodeStep(async () => {
+        const { data } = await api.post('/auth/send-otp', { requestToken: pending.requestToken });
+        start(pending.email, data);
+        toast.success(t('auth.codeSentAgain'));
+    });
     
     if (showProfileModal) {
         return <CompleteProfileModal isOpen={true} onClose={() => { setShowProfileModal(false); router.push('/'); }} />;
+    }
+
+    if (pending) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-background p-4">
+                <div className="bg-primary rounded-2xl p-8 max-w-md w-full shadow-2xl border border-secondary">
+                    <h2 className="text-3xl font-bold text-text text-center mb-2">{t('auth.checkEmail')}</h2>
+                    <p className="text-text-secondary text-center mb-6 break-words">{t('auth.signupCodeSent', { email: pending.email })}</p>
+                    <form onSubmit={handleVerify} className="space-y-4">
+                        <EmailCodeFields
+                            code={code}
+                            onCodeChange={setCode}
+                            resendAt={pending.resendAt}
+                            busy={loading}
+                            onResend={handleResend}
+                            onChangeEmail={backToForm}
+                        />
+                        <button type="submit" disabled={loading} className="w-full bg-accent text-white font-bold py-3 rounded-lg hover:bg-accent-hover transition-all flex items-center justify-center disabled:bg-accent/50">
+                            {loading ? <Loader2 className="animate-spin" /> : t('auth.verifyCode')}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        );
     }
 
     return (

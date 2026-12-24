@@ -6,7 +6,7 @@ const nextConfig = {
     // Account pages keep the private default.
     async headers() {
         return [{
-            source: '/((?!admin|agent|auth|login|register|profile|book-appointment|api|_next|social|opengraph-image|twitter-image|.*\\.).*)',
+            source: '/((?!admin|agent|auth|login|register|forgot-password|profile|book-appointment|api|_next|social|opengraph-image|twitter-image|.*\\.).*)',
             headers: [
                 { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
                 { key: 'Vercel-CDN-Cache-Control', value: 'max-age=120, stale-while-revalidate=600' },

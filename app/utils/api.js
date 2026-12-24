@@ -44,7 +44,10 @@ const api = axios.create({ baseURL: API_URL, withCredentials: true, timeout: 600
 // re-enter the interceptor and loop.
 const authClient = axios.create({ baseURL: API_URL, withCredentials: true, timeout: 45000 });
 
-const AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout', '/auth/oauth/exchange'];
+const AUTH_PATHS = [
+    '/auth/login', '/auth/register', '/auth/send-otp', '/auth/verify-otp', '/auth/reset-password',
+    '/auth/refresh', '/auth/logout', '/auth/oauth/exchange',
+];
 const isAuthPath = (url = '') => AUTH_PATHS.some((path) => url.startsWith(path));
 
 const ensureRemoteBaseUrl = (config) => {

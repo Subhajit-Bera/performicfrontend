@@ -148,6 +148,9 @@ export default function LoginPage() {
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={20} />
                         <input type="password" placeholder={t('auth.password')} value={password} onChange={e => setPassword(e.target.value)} required className="w-full bg-secondary/50 border-2 border-secondary rounded-lg p-3 pl-10 focus:outline-none focus:border-accent transition-colors" />
                     </div>
+                    <div className="text-right text-sm">
+                        <Link href="/forgot-password" className="text-accent hover:underline font-medium">{t('auth.forgotPassword')}</Link>
+                    </div>
                     <button type="submit" disabled={loading} className="w-full bg-accent text-white font-bold py-3 rounded-lg hover:bg-accent-hover transition-all duration-300 flex items-center justify-center disabled:bg-accent/50">
                         {loading ? <Loader2 className="animate-spin" /> : t('auth.signIn')}
                     </button>
@@ -157,6 +160,7 @@ export default function LoginPage() {
                 <p className="text-center text-text-secondary mt-6 text-sm">
                     {t('auth.noAccount')} <Link href="/register" className="text-accent hover:underline font-medium">{t('auth.signUp')}</Link>
                 </p>
+                <p className="text-center text-text-secondary mt-2 text-sm">{t('auth.unfinishedSignup')}</p>
             </div>
         </div>
     );
