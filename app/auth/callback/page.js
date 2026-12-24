@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import api, { setAccessToken } from '../../utils/api';
-import { homePathForRole } from '../../context/AuthContext';
+import { homePathForRole, useAuth } from '../../context/AuthContext';
 import { AuthCallbackSkeleton } from '../../components/Skeleton';
 
 function CallbackHandler() {
     const router = useRouter();
     const searchParams = useSearchParams();
+    const { revalidateUser } = useAuth();
     const [error, setError] = useState(null);
     const started = useRef(false);
 
@@ -27,9 +28,12 @@ function CallbackHandler() {
             try {
                 const { data } = await api.post('/auth/oauth/exchange', { code });
                 setAccessToken(data.accessToken);
-                const me = await api.get('/users/me');
-                const role = me.data?.role;
-                router.replace(homePathForRole(role));
+                const nextUser = await revalidateUser();
+                if (!nextUser) {
+                    setError('Google sign-in could not load your account. Please try again.');
+                    return;
+                }
+                router.replace(homePathForRole(nextUser.role));
             } catch (exchangeError) {
                 setError(
                     exchangeError?.response?.data?.message ||
@@ -39,7 +43,7 @@ function CallbackHandler() {
         };
 
         finish();
-    }, [router, searchParams]);
+    }, [revalidateUser, router, searchParams]);
 
     if (error) {
         return (

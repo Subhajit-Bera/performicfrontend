@@ -67,13 +67,45 @@
 // }
 
 "use client";
-import React, { useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import api, { resolveBaseUrl } from '../utils/api';
 import { Mail, Lock, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+
+const OAUTH_ERROR_MESSAGES = {
+    oauth_state: 'Your Google sign-in session expired or did not match. Please try again.',
+    oauth_cancelled: 'Google sign-in was cancelled.',
+    oauth_no_email: 'Your Google account did not share an email address.',
+    oauth_unverified_email: 'Please verify your Google email address before signing in.',
+    oauth_account_conflict: 'This email is already linked to a different Google account.',
+    oauth_failed: 'Google sign-in failed. Please try again or use email and password.',
+};
+
+const OAuthErrorNotice = () => {
+    const searchParams = useSearchParams();
+    const errorCode = searchParams.get('error');
+    const message = errorCode ? OAUTH_ERROR_MESSAGES[errorCode] : null;
+    const toastedRef = useRef(null);
+
+    useEffect(() => {
+        if (message && toastedRef.current !== errorCode) {
+            toastedRef.current = errorCode;
+            toast.error(message);
+        }
+    }, [errorCode, message]);
+
+    if (!message) return null;
+
+    return (
+        <div role="alert" className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+            {message}
+        </div>
+    );
+};
 
 const GoogleButton = ({ label }) => (
     <a href={`${resolveBaseUrl()}/auth/google`} className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-secondary hover:bg-secondary/70 rounded-lg transition-colors">
@@ -104,6 +136,9 @@ export default function LoginPage() {
             <div className="bg-primary rounded-2xl p-8 max-w-md w-full shadow-2xl border border-secondary">
                 <h2 className="text-3xl font-bold text-text text-center mb-2">{t('auth.welcomeBack')}</h2>
                 <p className="text-text-secondary text-center mb-6">{t('auth.signInSub')}</p>
+                <Suspense fallback={null}>
+                    <OAuthErrorNotice />
+                </Suspense>
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={20} />
